@@ -1,0 +1,18 @@
+/*
+ * map-3d.css — Sección del mapa 3D. Escenario claro enmarcado sobre fondo verde.
+ */
+
+.map-3d__stage {
+  position: relative;
+  padding: var(--space-xl);
+  background-color: var(--color-surface);
+  border: 1px solid var(--line-champagne-soft);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+}
+
+/* La escena WebGL (Fase 5) ocupará este alto; el plano de respaldo se centra. */
+.map-3d__stage .floor-plan__svg {
+  max-width: 48rem;
+  margin-inline: auto;
+}

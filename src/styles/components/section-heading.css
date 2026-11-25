@@ -1,0 +1,44 @@
+/*
+ * section-heading.css — Encabezado de sección (etiqueta + línea + título + intro).
+ */
+
+.section-heading {
+  max-width: 48rem;
+  margin-bottom: var(--space-2xl);
+}
+
+.section-heading__rule {
+  display: block;
+  width: 3.5rem;
+  height: 2px;
+  margin-bottom: var(--space-md);
+  background-color: var(--color-champagne);
+}
+
+.section-heading__eyebrow {
+  color: var(--color-green);
+  margin-bottom: var(--space-sm);
+}
+
+.section-heading__title {
+  font-size: var(--text-3xl);
+}
+
+.section-heading__intro {
+  margin-top: var(--space-md);
+  font-size: var(--text-lg);
+  color: var(--color-ink-soft);
+}
+
+/* Sobre fondo verde: etiqueta en champán, título e intro claros. */
+.section-heading--on-dark .section-heading__eyebrow {
+  color: var(--color-champagne);
+}
+
+.section-heading--on-dark .section-heading__title {
+  color: var(--color-white);
+}
+
+.section-heading--on-dark .section-heading__intro {
+  color: var(--color-silver);
+}

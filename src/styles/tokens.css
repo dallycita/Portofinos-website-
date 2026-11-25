@@ -24,6 +24,7 @@
      son el ámbar un paso más profundo y un velo tenue de champán. */
   --color-amber-strong: #c0912f; /* Ámbar en hover de botón primario */
   --overlay-champagne: rgba(200, 176, 138, 0.14); /* Velo de champán en hover */
+  --overlay-amber: rgba(212, 162, 60, 0.12); /* Relleno tenue para resaltar disponible */
 
   /* Líneas de champán translúcidas para separadores sobre verde profundo */
   --line-champagne-strong: rgba(200, 176, 138, 0.3);

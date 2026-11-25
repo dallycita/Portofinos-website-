@@ -1,0 +1,126 @@
+/*
+ * connectivity.css — Plano SVG animado y lista de rutas.
+ */
+
+.connectivity__layout {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: var(--space-2xl);
+  align-items: center;
+}
+
+/* --- Plano SVG (estética de línea: trazo, sin relleno) --- */
+.floor-plan__svg {
+  width: 100%;
+  height: auto;
+}
+
+.floor-plan__perimeter,
+.floor-plan__road,
+.floor-plan__access,
+.floor-plan__block,
+.floor-plan__patio,
+.floor-plan__gate {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.floor-plan__perimeter {
+  stroke: var(--color-green);
+  stroke-width: 2.5;
+}
+
+.floor-plan__road {
+  stroke: var(--color-champagne);
+  stroke-width: 2;
+}
+
+.floor-plan__access {
+  stroke: var(--color-green);
+  stroke-width: 2;
+}
+
+.floor-plan__block {
+  stroke: var(--color-green);
+  stroke-width: 2;
+  /* Relleno plata muy tenue para leerlas como volúmenes, no solo líneas. */
+  fill: var(--color-surface);
+}
+
+/* Bodega disponible: resaltada en ámbar (único uso del ámbar: señal de acción). */
+.floor-plan__block--available {
+  stroke: var(--color-amber);
+  fill: var(--overlay-amber);
+}
+
+.floor-plan__patio,
+.floor-plan__gate {
+  stroke: var(--color-ink-soft);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+}
+
+.floor-plan__gate {
+  fill: var(--color-green);
+  stroke: var(--color-green);
+  stroke-dasharray: none;
+}
+
+.floor-plan__highway {
+  stroke: var(--color-silver);
+  stroke-width: 4;
+}
+
+/* Etiquetas del plano: fuente de datos, no de marca. */
+.floor-plan__label {
+  font-family: var(--font-data-condensed);
+  font-size: 13px;
+  fill: var(--color-ink-soft);
+  letter-spacing: 0.04em;
+}
+
+.floor-plan__label--highway {
+  fill: var(--color-ink-soft);
+  letter-spacing: 0.18em;
+}
+
+.floor-plan__block-label {
+  font-family: var(--font-data-condensed);
+  font-size: 22px;
+  fill: var(--color-green);
+}
+
+/* --- Rutas y tiempos --- */
+.routes__title {
+  font-size: var(--text-xl);
+  color: var(--color-green);
+  margin-bottom: var(--space-md);
+}
+
+.routes__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding-block: var(--space-sm);
+  border-bottom: var(--border-hairline);
+}
+
+.routes__destination {
+  color: var(--color-ink);
+}
+
+.routes__time {
+  color: var(--color-green);
+  font-size: var(--text-lg);
+  text-align: right;
+}
+
+/* Apila el plano y las rutas en pantallas medianas y pequeñas. */
+@media (max-width: 60rem) {
+  .connectivity__layout {
+    grid-template-columns: 1fr;
+    gap: var(--space-xl);
+  }
+}

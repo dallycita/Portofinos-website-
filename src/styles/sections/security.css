@@ -1,0 +1,48 @@
+/*
+ * security.css — Cuadrícula de características de seguridad y operación.
+ */
+
+.security-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-lg);
+}
+
+.security-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding: var(--space-lg);
+  background-color: var(--color-white);
+  border: var(--border-hairline);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.security-card__number {
+  font-size: var(--text-xl);
+  font-weight: 500;
+  color: var(--color-champagne);
+}
+
+.security-card__title {
+  font-size: var(--text-lg);
+  color: var(--color-green);
+}
+
+.security-card__description {
+  color: var(--color-ink-soft);
+  font-size: var(--text-base);
+}
+
+@media (max-width: 60rem) {
+  .security-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 40rem) {
+  .security-grid {
+    grid-template-columns: 1fr;
+  }
+}

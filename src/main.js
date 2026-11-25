@@ -12,14 +12,37 @@
 
 import './styles/main.css';
 import { createSiteHeader } from './components/site-header.js';
+import { createSiteFooter } from './components/site-footer.js';
 import { createHeroSection } from './sections/hero.js';
 import { createStatsSection } from './sections/stats.js';
+import { createSecuritySection } from './sections/security.js';
+import { createConnectivitySection } from './sections/connectivity.js';
+import { createWarehousesSection } from './sections/warehouses.js';
+import { createMap3dSection } from './sections/map-3d.js';
+import { createIdealSection } from './sections/ideal.js';
+import { createBackingSection } from './sections/backing.js';
+import { createContactSection } from './sections/contact.js';
+import { setupFloorPlanDraw } from './animations/floor-plan-draw.js';
 import { query } from './utils/dom.js';
 
 /**
- * Inicializa el sitio: monta el menú antes del contenido y las secciones de la
- * primera pantalla dentro de `<main>`. Las secciones siguientes se agregan en
- * las fases posteriores.
+ * Activa la animación de dibujo del plano de la sección de conectividad.
+ * El plano del mapa 3D (respaldo estático) se deja sin animar aquí; la Fase 5
+ * decidirá su comportamiento al montar la escena WebGL.
+ * @returns {void}
+ */
+function setupConnectivityPlan() {
+  const svg = /** @type {SVGSVGElement | null} */ (
+    query('.connectivity .floor-plan__svg')
+  );
+  if (svg) {
+    setupFloorPlanDraw(svg);
+  }
+}
+
+/**
+ * Inicializa el sitio: monta el menú, todas las secciones dentro de `<main>` y
+ * el pie, y activa las animaciones que no dependen de carga diferida.
  * @returns {void}
  */
 function initSite() {
@@ -30,7 +53,20 @@ function initSite() {
   }
 
   document.body.prepend(createSiteHeader());
-  main.append(createHeroSection(), createStatsSection());
+  main.append(
+    createHeroSection(),
+    createStatsSection(),
+    createSecuritySection(),
+    createConnectivitySection(),
+    createWarehousesSection(),
+    createMap3dSection(),
+    createIdealSection(),
+    createBackingSection(),
+    createContactSection()
+  );
+  document.body.append(createSiteFooter());
+
+  setupConnectivityPlan();
 }
 
 initSite();

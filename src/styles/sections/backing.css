@@ -1,0 +1,13 @@
+/*
+ * backing.css — Sección de respaldo sobre plata.
+ * Sobre plata el texto va en verde (nunca blanco ni gris de bajo contraste).
+ */
+
+.backing .section-heading {
+  margin-bottom: 0;
+  max-width: 54rem;
+}
+
+.backing .section-heading__intro {
+  color: var(--color-green);
+}

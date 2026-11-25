@@ -1,0 +1,77 @@
+/*
+ * site-footer.css — Pie de página en verde profundo.
+ */
+
+.site-footer {
+  background-color: var(--color-green-deep);
+  color: var(--color-silver);
+  padding-block: var(--space-2xl);
+}
+
+.site-footer__top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-xl);
+  padding-bottom: var(--space-xl);
+  border-bottom: 1px solid var(--line-champagne-soft);
+}
+
+.site-footer__brand-name {
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-heading);
+  color: var(--color-white);
+  letter-spacing: var(--tracking-wide);
+}
+
+.site-footer__brand-kicker {
+  font-size: var(--text-sm);
+  color: var(--color-champagne);
+}
+
+/* Datos de contacto del pie */
+.site-footer__details {
+  display: grid;
+  gap: var(--space-sm);
+  min-width: 18rem;
+}
+
+.site-footer__datum {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+
+.site-footer__label {
+  font-size: var(--text-sm);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-wide);
+  color: var(--color-champagne);
+}
+
+.site-footer__value {
+  color: var(--color-silver);
+  text-align: right;
+}
+
+.site-footer__legal {
+  margin-top: var(--space-lg);
+  max-width: none;
+  font-size: var(--text-sm);
+  font-style: italic;
+  color: var(--color-silver);
+}
+
+.site-footer__credits {
+  margin-top: var(--space-sm);
+  max-width: none;
+  font-size: var(--text-sm);
+  color: var(--color-silver);
+}
+
+@media (max-width: 40rem) {
+  .site-footer__details {
+    min-width: 0;
+    width: 100%;
+  }
+}

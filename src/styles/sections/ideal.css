@@ -1,0 +1,32 @@
+/*
+ * ideal.css — Cuadrícula de perfiles objetivo.
+ */
+
+.ideal-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-lg);
+}
+
+.ideal-card {
+  padding: var(--space-lg);
+  border-top: 3px solid var(--color-champagne);
+  background-color: var(--color-surface);
+  border-radius: 0 0 var(--radius-md) var(--radius-md);
+}
+
+.ideal-card__title {
+  font-size: var(--text-lg);
+  color: var(--color-green);
+  margin-bottom: var(--space-sm);
+}
+
+.ideal-card__description {
+  color: var(--color-ink-soft);
+}
+
+@media (max-width: 60rem) {
+  .ideal-grid {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,49 @@
+/*
+ * warehouses.css — Cuadrícula de bodegas, resumen y aviso legal.
+ */
+
+.warehouses__summary {
+  margin-bottom: var(--space-xl);
+  max-width: none;
+  font-size: var(--text-lg);
+  color: var(--color-ink-soft);
+}
+
+.warehouses__summary-figure {
+  color: var(--color-green);
+  font-weight: 500;
+}
+
+.warehouses__grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-lg);
+}
+
+.warehouses__item {
+  display: flex;
+}
+
+.warehouses__item .warehouse-card {
+  flex: 1;
+}
+
+.warehouses__legal {
+  margin-top: var(--space-xl);
+  max-width: none;
+  font-size: var(--text-sm);
+  color: var(--color-ink-soft);
+  font-style: italic;
+}
+
+@media (max-width: 68rem) {
+  .warehouses__grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 38rem) {
+  .warehouses__grid {
+    grid-template-columns: 1fr;
+  }
+}

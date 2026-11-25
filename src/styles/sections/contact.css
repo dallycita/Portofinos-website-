@@ -1,0 +1,109 @@
+/*
+ * contact.css — Formulario de contacto y canales.
+ */
+
+.contact__layout {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: var(--space-2xl);
+  align-items: start;
+}
+
+/* --- Formulario --- */
+.contact-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.contact-form__label {
+  display: block;
+  margin-bottom: var(--space-2xs);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-label);
+  color: var(--color-green);
+}
+
+.contact-form__required {
+  color: var(--color-amber-ink);
+}
+
+.contact-form__control {
+  width: 100%;
+  padding: var(--space-sm) var(--space-md);
+  font-family: var(--font-brand);
+  font-size: var(--text-base);
+  color: var(--color-ink);
+  background-color: var(--color-white);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  transition: border-color var(--duration-fast) var(--ease-standard);
+}
+
+.contact-form__control:focus {
+  border-color: var(--color-green);
+  outline: none;
+}
+
+.contact-form__control:focus-visible {
+  outline: 3px solid var(--color-amber);
+  outline-offset: 1px;
+}
+
+textarea.contact-form__control {
+  resize: vertical;
+}
+
+.contact-form .button {
+  align-self: flex-start;
+}
+
+.contact-form__status {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-ink-soft);
+  min-height: 1.5em;
+}
+
+.contact-form__status--pending {
+  color: var(--color-green);
+}
+
+/* --- Canales de contacto --- */
+.contact-details {
+  padding: var(--space-lg);
+  background-color: var(--color-surface);
+  border-radius: var(--radius-lg);
+}
+
+.contact-details__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding-block: var(--space-sm);
+  border-bottom: var(--border-hairline);
+}
+
+.contact-details__row:last-child {
+  border-bottom: none;
+}
+
+.contact-details__label {
+  font-size: var(--text-sm);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-wide);
+  color: var(--color-ink-soft);
+}
+
+.contact-details__value {
+  color: var(--color-green);
+  text-align: right;
+}
+
+@media (max-width: 60rem) {
+  .contact__layout {
+    grid-template-columns: 1fr;
+    gap: var(--space-xl);
+  }
+}
