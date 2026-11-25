@@ -16,6 +16,7 @@ import { createPendingTag } from './pending-tag.js';
 import { formatSquareMeters } from '../utils/format.js';
 import { findWarehouseById, isPending } from '../data/warehouses.js';
 import { selectionStore, MAX_COMPARISON } from '../state/selection-store.js';
+import { pushPageInert, popPageInert } from '../utils/page-inert.js';
 
 /** Mínimo de bodegas para que la comparación tenga sentido. */
 const MIN_TO_COMPARE = 2;
@@ -213,6 +214,7 @@ export function setupComparator() {
     backdrop.classList.add('comparator__backdrop--visible');
     dialog.setAttribute('aria-hidden', 'false');
     document.body.classList.add('has-open-panel');
+    pushPageInert();
     dialogClose.focus();
   }
 
@@ -221,10 +223,14 @@ export function setupComparator() {
    * @returns {void}
    */
   function closeDialog() {
+    const wasOpen = dialog.classList.contains('comparator--open');
     dialog.classList.remove('comparator--open');
     backdrop.classList.remove('comparator__backdrop--visible');
     dialog.setAttribute('aria-hidden', 'true');
     document.body.classList.remove('has-open-panel');
+    if (wasOpen) {
+      popPageInert();
+    }
     if (lastFocusedElement) {
       lastFocusedElement.focus();
     }

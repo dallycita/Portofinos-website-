@@ -17,6 +17,7 @@ import { createPendingTag } from './pending-tag.js';
 import { formatSquareMeters } from '../utils/format.js';
 import { findWarehouseById, isPending } from '../data/warehouses.js';
 import { selectionStore } from '../state/selection-store.js';
+import { pushPageInert, popPageInert } from '../utils/page-inert.js';
 
 /** Selector de elementos enfocables, para atrapar el foco dentro del panel. */
 const FOCUSABLE_SELECTOR =
@@ -209,21 +210,29 @@ export function setupWarehousePanel() {
     );
   }
 
+  /** Si el panel está abierto (evita inertar/reactivar el fondo dos veces). */
+  let isOpen = false;
+
   /**
-   * Abre el panel y mueve el foco al botón de cierre.
+   * Abre el panel, inerta el fondo y mueve el foco al botón de cierre.
+   * Es idempotente: al cambiar de bodega con el panel ya abierto, no reinerta.
    * @returns {void}
    */
   function open() {
-    lastFocusedElement = /** @type {HTMLElement | null} */ (document.activeElement);
     dialog.classList.add('warehouse-panel--open');
     backdrop.classList.add('warehouse-panel__backdrop--visible');
     dialog.setAttribute('aria-hidden', 'false');
     document.body.classList.add('has-open-panel');
+    if (!isOpen) {
+      lastFocusedElement = /** @type {HTMLElement | null} */ (document.activeElement);
+      pushPageInert();
+      isOpen = true;
+    }
     closeButton.focus();
   }
 
   /**
-   * Cierra el panel y devuelve el foco a quien lo abrió.
+   * Cierra el panel, reactiva el fondo y devuelve el foco a quien lo abrió.
    * @returns {void}
    */
   function close() {
@@ -231,6 +240,10 @@ export function setupWarehousePanel() {
     backdrop.classList.remove('warehouse-panel__backdrop--visible');
     dialog.setAttribute('aria-hidden', 'true');
     document.body.classList.remove('has-open-panel');
+    if (isOpen) {
+      popPageInert();
+      isOpen = false;
+    }
     if (lastFocusedElement) {
       lastFocusedElement.focus();
     }
