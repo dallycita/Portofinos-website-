@@ -37,3 +37,6 @@
 @import './sections/ideal.css';
 @import './sections/backing.css';
 @import './sections/contact.css';
+
+/* Capa de tono: al final para que su transparencia gane a los fondos de sección. */
+@import './components/page-tone.css';

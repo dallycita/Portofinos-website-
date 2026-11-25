@@ -1,0 +1,24 @@
+/*
+ * page-tone.css — Capa de fondo fija para las transiciones de tono.
+ * El contenido va por encima; las secciones claras "gestionadas" se vuelven
+ * transparentes para dejarla ver (ver tone-transitions.js).
+ */
+
+.page-tone {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* El contenido y el pie quedan por encima de la capa de tono. */
+.has-tone-layer #contenido,
+.has-tone-layer .site-footer {
+  position: relative;
+  z-index: 1;
+}
+
+/* Secciones claras gestionadas: transparentes para revelar la capa de tono. */
+.is-tone-managed {
+  background-color: transparent;
+}

@@ -41,7 +41,7 @@
  */
 export const features = {
   smoothScroll: true,
-  toneTransitions: false,
+  toneTransitions: true,
   splitHeadings: true,
   animatedCounters: true,
   magneticButtons: true,

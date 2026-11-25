@@ -15,6 +15,10 @@
   --color-amber: #d4a23c; /* SOLO acciones: botones, estado "Disponible" */
   --color-amber-ink: #2b2006; /* Texto sobre ámbar */
   --color-surface: #f4f6f5; /* Fondo claro de secciones */
+  /* Tonos neutros muy sutiles para las transiciones de fondo entre secciones.
+     Derivados del claro, apenas perceptibles: juegan con los shades sin ruido. */
+  --tone-warm: #efeae1; /* claro con un velo de champán */
+  --tone-cool: #edf0ef; /* claro con un velo de plata */
   --color-line: #dfe5e2; /* Bordes y separadores */
   --color-ink: #262d2a; /* Texto principal */
   --color-ink-soft: #4a524f; /* Texto secundario */

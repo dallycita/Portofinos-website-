@@ -35,6 +35,7 @@ import { setupPreloader } from './components/preloader.js';
 import { setupSmartHeader } from './animations/smart-header.js';
 import { setupCustomCursor } from './animations/custom-cursor.js';
 import { setupSmoothScroll } from './animations/smooth-scroll.js';
+import { setupToneTransitions } from './animations/tone-transitions.js';
 import { setupFloorPlanDraw } from './animations/floor-plan-draw.js';
 import { setupScrollReveals } from './animations/scroll-reveals.js';
 import { setupSplitHeadings } from './animations/split-headings.js';
@@ -95,6 +96,9 @@ function setupInteractions(header) {
   }
   if (features.customCursor) {
     setupCustomCursor();
+  }
+  if (features.toneTransitions) {
+    setupToneTransitions();
   }
   if (features.smartHeader) {
     setupSmartHeader(header);
