@@ -1,0 +1,48 @@
+/*
+ * preloader.css — Preloader breve de primera visita.
+ */
+
+.is-preloading {
+  overflow: hidden;
+}
+
+.preloader {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-overlay);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-lg);
+  background-color: var(--color-green-deep);
+}
+
+.preloader__plan {
+  width: min(42rem, 72vw);
+}
+
+.preloader__plan .floor-plan__svg {
+  width: 100%;
+}
+
+/* El contorno completo se dibuja en champán; se ocultan rellenos y etiquetas. */
+.preloader__plan [data-draw] {
+  stroke: var(--color-champagne);
+  fill: none;
+}
+
+.preloader__plan text {
+  display: none;
+}
+
+.preloader__counter {
+  font-size: var(--text-2xl);
+  color: var(--color-champagne);
+  letter-spacing: var(--tracking-wide);
+}
+
+.preloader__counter::after {
+  content: ' %';
+  font-size: var(--text-lg);
+}

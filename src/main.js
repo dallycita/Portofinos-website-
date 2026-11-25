@@ -31,7 +31,9 @@ import { createContactSection } from './sections/contact.js';
 import { setupWarehousePanel } from './components/warehouse-panel.js';
 import { setupComparator } from './components/comparator.js';
 import { setupChapterProgress } from './components/chapter-progress.js';
+import { setupPreloader } from './components/preloader.js';
 import { setupSmartHeader } from './animations/smart-header.js';
+import { setupCustomCursor } from './animations/custom-cursor.js';
 import { setupSmoothScroll } from './animations/smooth-scroll.js';
 import { setupFloorPlanDraw } from './animations/floor-plan-draw.js';
 import { setupScrollReveals } from './animations/scroll-reveals.js';
@@ -89,6 +91,9 @@ function setupInteractions(header) {
   if (features.smoothScroll) {
     setupSmoothScroll();
   }
+  if (features.customCursor) {
+    setupCustomCursor();
+  }
   if (features.smartHeader) {
     setupSmartHeader(header);
   }
@@ -135,6 +140,12 @@ function initSite() {
   if (!(main instanceof HTMLElement)) {
     // El punto de montaje debe existir en index.html; si falta, es un error de build.
     throw new Error('No se encontró el contenedor principal #contenido.');
+  }
+
+  // El preloader (primera visita) se muestra antes de montar; el sitio se
+  // construye debajo y nunca queda bloqueado.
+  if (features.preloader) {
+    setupPreloader();
   }
 
   const header = mountStructure(main);

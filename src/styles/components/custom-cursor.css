@@ -1,0 +1,89 @@
+/*
+ * custom-cursor.css — Punto y anillo champán del cursor personalizado.
+ * Solo se activa cuando el sitio añade la clase .has-custom-cursor.
+ */
+
+/* Oculta el cursor del sistema, salvo en campos de formulario. */
+.has-custom-cursor {
+  cursor: none;
+}
+
+.has-custom-cursor a,
+.has-custom-cursor button,
+.has-custom-cursor [data-cursor] {
+  cursor: none;
+}
+
+.has-custom-cursor input,
+.has-custom-cursor textarea,
+.has-custom-cursor select {
+  cursor: auto;
+}
+
+.cursor-dot,
+.cursor-ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: var(--z-overlay);
+  pointer-events: none;
+  /* quickTo escribe translateX/Y; se centra con el translate base. */
+  translate: -50% -50%;
+  transition: opacity var(--duration-fast) var(--ease-standard);
+}
+
+.cursor-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: var(--color-champagne);
+}
+
+.cursor-ring {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--color-champagne);
+  border-radius: 999px;
+  transition:
+    width var(--duration-base) var(--ease-emphasized),
+    height var(--duration-base) var(--ease-emphasized),
+    background-color var(--duration-base) var(--ease-standard),
+    opacity var(--duration-fast) var(--ease-standard);
+}
+
+.cursor-ring--active {
+  width: 48px;
+  height: 48px;
+  background-color: var(--overlay-champagne);
+}
+
+.cursor-ring__label {
+  font-family: var(--font-data-condensed);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-wide);
+  color: var(--color-green);
+  opacity: 0;
+  white-space: nowrap;
+}
+
+.cursor-ring--labeled {
+  width: 76px;
+  height: 76px;
+  background-color: var(--color-champagne);
+}
+
+.cursor-ring--labeled .cursor-ring__label {
+  opacity: 1;
+}
+
+/* En táctil o con movimiento reducido no se usa; se asegura por si acaso. */
+@media (hover: none), (prefers-reduced-motion: reduce) {
+  .cursor-dot,
+  .cursor-ring {
+    display: none;
+  }
+}

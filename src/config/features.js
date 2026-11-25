@@ -53,8 +53,8 @@ export const features = {
   // El mapa libre vivirá en /experiencia-3d; por eso map3d queda apagado aquí.
   map3d: false,
   scrollJourney3d: true,
-  customCursor: false,
-  preloader: false,
+  customCursor: true,
+  preloader: true,
   horizontalGallery: false,
   nearbyMap3d: false,
 };

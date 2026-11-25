@@ -17,6 +17,8 @@ import '../styles/pages/experiencia-3d.css';
 import { createElement, query } from '../utils/dom.js';
 import { setupWarehousePanel } from '../components/warehouse-panel.js';
 import { setupComparator } from '../components/comparator.js';
+import { setupCustomCursor } from '../animations/custom-cursor.js';
+import { features } from '../config/features.js';
 import { legalNotice } from '../data/site-content.js';
 import { isWebglAvailable } from '../utils/webgl.js';
 
@@ -92,6 +94,10 @@ async function initExperience() {
   }
 
   root.append(createBar());
+
+  if (features.customCursor) {
+    setupCustomCursor();
+  }
 
   if (!isWebglAvailable()) {
     root.append(createNoWebglNotice());

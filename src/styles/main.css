@@ -20,6 +20,8 @@
 @import './components/comparator.css';
 @import './components/chapter-progress.css';
 @import './components/split-text.css';
+@import './components/custom-cursor.css';
+@import './components/preloader.css';
 @import './components/site-footer.css';
 
 /* Secciones */
