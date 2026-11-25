@@ -1,0 +1,58 @@
+// @ts-check
+
+/**
+ * features.js — Interruptores de las interacciones del sitio.
+ *
+ * Cada efecto vive en su propio módulo y se enciende o apaga desde aquí, en un
+ * solo lugar (ver BRIEF §4.1–4.3). Si una interacción da problemas, se pone en
+ * `false` sin tocar su módulo ni el resto del sitio. Los efectos aún no
+ * construidos quedan en `false` hasta que su módulo exista.
+ *
+ * @module config/features
+ */
+
+/**
+ * Banderas de las interacciones.
+ * @typedef {object} FeatureFlags
+ * @property {boolean} smoothScroll - Scroll suave con Lenis.
+ * @property {boolean} toneTransitions - Interpolación del fondo entre tonos por sección.
+ * @property {boolean} splitHeadings - Titulares que suben desde una máscara (SplitText).
+ * @property {boolean} animatedCounters - Cifras que cuentan hacia su valor.
+ * @property {boolean} magneticButtons - Botones de acción con atracción sutil al cursor.
+ * @property {boolean} chapterProgress - Indicador de progreso por capítulos.
+ * @property {boolean} smartHeader - Menú que se oculta al bajar y se translúcida al hacer scroll.
+ * @property {boolean} fullscreenMenu - Menú a pantalla completa con enlaces numerados.
+ * @property {boolean} warehouseTilt - Inclinación sutil de las tarjetas de bodega.
+ * @property {boolean} scrollReveals - Revelado de bloques al entrar en pantalla.
+ * @property {boolean} floorPlanDraw - Dibujo del plano SVG al entrar en pantalla.
+ * @property {boolean} map3d - Mapa 3D del parque.
+ * @property {boolean} customCursor - Cursor personalizado (aún no implementado).
+ * @property {boolean} preloader - Preloader breve de primera visita (aún no implementado).
+ * @property {boolean} horizontalGallery - Galería horizontal de bodegas (aún no implementado).
+ * @property {boolean} scrollJourney3d - Recorrido 3D guiado por scroll (aún no implementado).
+ * @property {boolean} nearbyMap3d - Mapa 3D "Qué hay cerca" (aún no implementado).
+ */
+
+/**
+ * Configuración activa de interacciones.
+ * @type {FeatureFlags}
+ */
+export const features = {
+  smoothScroll: true,
+  toneTransitions: false,
+  splitHeadings: true,
+  animatedCounters: true,
+  magneticButtons: true,
+  chapterProgress: true,
+  smartHeader: true,
+  fullscreenMenu: true,
+  warehouseTilt: true,
+  scrollReveals: true,
+  floorPlanDraw: true,
+  map3d: true,
+  customCursor: false,
+  preloader: false,
+  horizontalGallery: false,
+  scrollJourney3d: false,
+  nearbyMap3d: false,
+};

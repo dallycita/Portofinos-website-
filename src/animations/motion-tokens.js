@@ -1,18 +1,18 @@
 // @ts-check
 
 /**
- * motion-tokens.js — Tokens de movimiento compartidos entre CSS y GSAP.
+ * motion-tokens.js — Integración de las constantes de movimiento con GSAP.
  *
- * Las duraciones se leen de las variables de `tokens.css` para no duplicar los
- * valores, y las curvas de aceleración se registran en GSAP como `CustomEase`
- * con los MISMOS puntos de control que usa el CSS. Así todo el movimiento del
- * sitio (CSS y GSAP) sale de un solo lugar.
+ * Toma las duraciones de `tokens.css` (con los respaldos de `config/motion.js`)
+ * y registra en GSAP las mismas curvas que usa el CSS, como `CustomEase`. Así
+ * todo el movimiento del sitio (CSS y GSAP) sale de un solo lugar.
  *
  * @module animations/motion-tokens
  */
 
 import { gsap } from 'gsap';
 import { CustomEase } from 'gsap/CustomEase';
+import { DURATIONS_FALLBACK, EASE_CONTROL_POINTS } from '../config/motion.js';
 
 gsap.registerPlugin(CustomEase);
 
@@ -31,18 +31,17 @@ function readCssDurationSeconds(variableName, fallbackSeconds) {
 }
 
 /**
- * Duraciones en segundos, leídas de `tokens.css`.
+ * Duraciones en segundos, leídas de `tokens.css` con respaldo de `config/motion.js`.
  * @type {{ fast: number, base: number, slow: number }}
  */
 export const DURATIONS = {
-  fast: readCssDurationSeconds('--duration-fast', 0.18),
-  base: readCssDurationSeconds('--duration-base', 0.32),
-  slow: readCssDurationSeconds('--duration-slow', 0.62),
+  fast: readCssDurationSeconds('--duration-fast', DURATIONS_FALLBACK.fast),
+  base: readCssDurationSeconds('--duration-base', DURATIONS_FALLBACK.base),
+  slow: readCssDurationSeconds('--duration-slow', DURATIONS_FALLBACK.slow),
 };
 
-// Curvas con los mismos puntos de control que --ease-standard/--ease-emphasized.
-CustomEase.create('portofino-standard', '0.4,0,0.2,1');
-CustomEase.create('portofino-emphasized', '0.2,0,0,1');
+CustomEase.create('portofino-standard', EASE_CONTROL_POINTS.standard);
+CustomEase.create('portofino-emphasized', EASE_CONTROL_POINTS.emphasized);
 
 /**
  * Nombres de las curvas registradas en GSAP.
@@ -53,10 +52,4 @@ export const EASES = {
   emphasized: 'portofino-emphasized',
 };
 
-/**
- * Indica si el usuario prefiere movimiento reducido.
- * @returns {boolean} `true` si se debe evitar el movimiento.
- */
-export function prefersReducedMotion() {
-  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-}
+export { prefersReducedMotion } from '../utils/environment.js';
