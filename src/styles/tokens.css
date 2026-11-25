@@ -26,6 +26,12 @@
   --overlay-champagne: rgba(200, 176, 138, 0.14); /* Velo de champán en hover */
   --overlay-amber: rgba(212, 162, 60, 0.12); /* Relleno tenue para resaltar disponible */
   --overlay-scrim: rgba(9, 41, 31, 0.5); /* Velo verde profundo tras diálogos */
+  --overlay-header: rgba(
+    9,
+    41,
+    31,
+    0.82
+  ); /* Barra superior translúcida al hacer scroll */
 
   /* Líneas de champán translúcidas para separadores sobre verde profundo */
   --line-champagne-strong: rgba(200, 176, 138, 0.3);

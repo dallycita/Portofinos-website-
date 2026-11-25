@@ -18,11 +18,14 @@
 @import './components/warehouse-card.css';
 @import './components/warehouse-panel.css';
 @import './components/comparator.css';
+@import './components/chapter-progress.css';
+@import './components/split-text.css';
 @import './components/site-footer.css';
 
 /* Secciones */
 @import './sections/hero.css';
 @import './sections/stats.css';
+@import './sections/brand-statement.css';
 @import './sections/security.css';
 @import './sections/connectivity.css';
 @import './sections/warehouses.css';

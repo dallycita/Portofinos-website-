@@ -1,0 +1,14 @@
+/*
+ * split-text.css — Máscaras para el ascenso de líneas de los titulares.
+ * Cada línea vive dentro de una máscara de overflow oculto (ver split-headings.js).
+ */
+
+.split-mask {
+  display: block;
+  overflow: hidden;
+}
+
+.split-line {
+  display: block;
+  will-change: transform;
+}

@@ -23,7 +23,6 @@ gsap.registerPlugin(ScrollTrigger);
  * @type {string}
  */
 const REVEAL_SELECTOR = [
-  '.section-heading',
   '.stats__item',
   '.security-card',
   '.floor-plan',

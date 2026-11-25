@@ -1,0 +1,89 @@
+/*
+ * chapter-progress.css — Riel de capítulos fijo a la derecha.
+ * Los números siempre visibles; la etiqueta aparece en el capítulo activo o al hover.
+ */
+
+.chapter-progress {
+  position: fixed;
+  top: 50%;
+  right: var(--space-lg);
+  z-index: var(--z-header);
+  transform: translateY(-50%);
+}
+
+.chapter-progress__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.chapter-progress__link {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  background: none;
+  border: none;
+  padding: var(--space-2xs) 0;
+  color: var(--color-ink-soft);
+  opacity: 0.5;
+  transition:
+    color var(--duration-fast) var(--ease-standard),
+    opacity var(--duration-fast) var(--ease-standard);
+}
+
+.chapter-progress__number {
+  position: relative;
+  padding-left: var(--space-md);
+  font-size: var(--text-sm);
+}
+
+/* Línea champán a la izquierda del número, que crece en el capítulo activo. */
+.chapter-progress__number::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 10px;
+  height: 1px;
+  background-color: var(--color-champagne);
+  transform: translateY(-50%) scaleX(0.4);
+  transform-origin: left;
+  transition: transform var(--duration-base) var(--ease-standard);
+}
+
+.chapter-progress__label {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-label);
+  max-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  opacity: 0;
+  transition:
+    max-width var(--duration-base) var(--ease-standard),
+    opacity var(--duration-base) var(--ease-standard);
+}
+
+.chapter-progress__link:hover,
+.chapter-progress__link:focus-visible,
+.chapter-progress__link--active {
+  opacity: 1;
+  color: var(--color-green);
+}
+
+.chapter-progress__link:hover .chapter-progress__label,
+.chapter-progress__link:focus-visible .chapter-progress__label,
+.chapter-progress__link--active .chapter-progress__label {
+  max-width: 16rem;
+  opacity: 1;
+}
+
+.chapter-progress__link--active .chapter-progress__number::before {
+  transform: translateY(-50%) scaleX(1);
+}
+
+/* En pantallas sin espacio lateral, el riel se oculta (el menú cubre la navegación). */
+@media (max-width: 64rem) {
+  .chapter-progress {
+    display: none;
+  }
+}

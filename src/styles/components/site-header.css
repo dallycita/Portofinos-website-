@@ -1,6 +1,5 @@
 /*
- * site-header.css — Menú principal fijo en verde profundo.
- * Desktop: marca + navegación horizontal. Móvil: navegación colapsable.
+ * site-header.css — Barra superior inteligente y menú a pantalla completa.
  */
 
 .site-header {
@@ -8,10 +7,26 @@
   top: 0;
   z-index: var(--z-header);
   background-color: var(--color-green-deep);
-  border-bottom: 1px solid var(--line-champagne-soft); /* línea champán tenue */
+  border-bottom: 1px solid var(--line-champagne-soft);
+  transition:
+    transform var(--duration-base) var(--ease-emphasized),
+    background-color var(--duration-base) var(--ease-standard);
+  will-change: transform;
 }
 
-.site-header__inner {
+/* Al hacer scroll: fondo translúcido con desenfoque sobre el contenido. */
+.site-header--scrolled {
+  background-color: var(--overlay-header);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+/* Al bajar: la barra se oculta hacia arriba. */
+.site-header--hidden {
+  transform: translateY(-100%);
+}
+
+.site-header__bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -41,93 +56,141 @@
   color: var(--color-champagne);
 }
 
-/* --- Navegación (desktop) --- */
-.site-header__list {
+/* --- Herramientas de la derecha --- */
+.site-header__tools {
   display: flex;
   align-items: center;
-  gap: var(--space-lg);
+  gap: var(--space-md);
 }
 
-.site-header__link {
-  display: inline-block;
+.site-header__langs {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2xs);
+}
+
+.site-header__lang {
+  padding: var(--space-2xs) var(--space-xs);
+  font-family: var(--font-data-condensed);
+  font-size: var(--text-sm);
+  letter-spacing: var(--tracking-wide);
+  color: var(--color-silver);
+  background: none;
+  border: none;
+  border-radius: var(--radius-sm);
+  transition: color var(--duration-fast) var(--ease-standard);
+}
+
+.site-header__lang[aria-pressed='true'] {
+  color: var(--color-white);
+}
+
+.site-header__lang:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.site-header__schedule {
+  padding: var(--space-xs) var(--space-md);
+  font-size: var(--text-sm);
+}
+
+.site-header__menu-toggle {
   padding: var(--space-2xs) 0;
+  font-family: var(--font-brand);
   font-size: var(--text-sm);
   font-weight: var(--weight-label);
-  color: var(--color-silver);
-  letter-spacing: var(--tracking-wide);
-  border-bottom: 2px solid transparent;
-  transition:
-    color var(--duration-fast) var(--ease-standard),
-    border-color var(--duration-fast) var(--ease-standard);
-}
-
-.site-header__link:hover,
-.site-header__link:focus-visible {
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-label);
   color: var(--color-white);
-  border-bottom-color: var(--color-champagne);
+  background: none;
+  border: none;
+  border-bottom: 2px solid var(--color-champagne);
 }
 
-/* --- Botón de menú (solo móvil) --- */
-.site-header__toggle {
-  display: none;
+/* En pantallas angostas, el botón "Agendar visita" cede espacio. */
+@media (max-width: 34rem) {
+  .site-header__schedule {
+    display: none;
+  }
+}
+
+/* --- Menú a pantalla completa --- */
+.site-menu {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-overlay);
+  background-color: var(--color-green-deep);
+  /* Revelado con máscara: entra desde arriba. */
+  clip-path: inset(0 0 100% 0);
+  visibility: hidden;
+  transition:
+    clip-path var(--duration-slow) var(--ease-emphasized),
+    visibility var(--duration-slow) var(--ease-emphasized);
+}
+
+.site-menu--open {
+  clip-path: inset(0 0 0 0);
+  visibility: visible;
+}
+
+.site-menu__inner {
+  position: relative;
+  display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 5px;
-  width: 44px;
-  height: 44px;
-  padding: 0 10px;
-  background: transparent;
-  border: 1px solid var(--line-champagne-strong);
-  border-radius: var(--radius-sm);
+  min-height: 100%;
+  padding-block: var(--space-3xl);
 }
 
-.site-header__toggle span {
-  display: block;
-  height: 2px;
-  width: 100%;
+.site-menu__eyebrow {
+  color: var(--color-champagne);
+  margin-bottom: var(--space-lg);
+}
+
+.site-menu__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.site-menu__link {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-md);
+  padding-block: var(--space-xs);
+  color: var(--color-silver);
+  transition: color var(--duration-fast) var(--ease-standard);
+}
+
+.site-menu__link:hover,
+.site-menu__link:focus-visible {
+  color: var(--color-white);
+}
+
+.site-menu__number {
+  font-size: var(--text-lg);
+  color: var(--color-champagne);
+}
+
+.site-menu__label {
+  font-size: var(--text-4xl);
+  font-weight: var(--weight-heading);
+  line-height: var(--leading-tight);
+}
+
+.site-menu__close {
+  position: absolute;
+  top: var(--space-xl);
+  right: 0;
+  padding: var(--space-xs) var(--space-md);
+  font-family: var(--font-brand);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-label);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-label);
+  color: var(--color-green-deep);
   background-color: var(--color-champagne);
-  transition: transform var(--duration-fast) var(--ease-standard);
-}
-
-/* --- Responsive: colapsa la navegación bajo el botón --- */
-@media (max-width: 52rem) {
-  .site-header__toggle {
-    display: flex;
-  }
-
-  .site-header__nav {
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: var(--header-height);
-    background-color: var(--color-green-deep);
-    border-bottom: 1px solid var(--line-champagne-soft);
-    /* Oculto por defecto; se revela al abrir el menú. */
-    display: grid;
-    grid-template-rows: 0fr;
-    transition: grid-template-rows var(--duration-base) var(--ease-standard);
-  }
-
-  .site-header__list {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 0;
-    overflow: hidden;
-    padding-inline: var(--gutter);
-  }
-
-  .site-header__item {
-    border-top: 1px solid var(--line-champagne-faint);
-  }
-
-  .site-header__link {
-    display: block;
-    padding: var(--space-md) 0;
-    font-size: var(--text-base);
-    border-bottom: none;
-  }
-
-  .site-header--open .site-header__nav {
-    grid-template-rows: 1fr;
-  }
+  border: none;
+  border-radius: var(--radius-sm);
 }

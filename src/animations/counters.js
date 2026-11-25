@@ -1,0 +1,78 @@
+// @ts-check
+
+/**
+ * counters.js — Cifras que cuentan hacia su valor al entrar en pantalla.
+ *
+ * Anima las cifras de la banda plata desde cero hasta su valor final, con el
+ * mismo formato (separador de miles y decimales) que tienen en los datos. Las
+ * cifras no numéricas (p. ej. "Directo") se dejan intactas. Con movimiento
+ * reducido no se anima: la cifra se muestra de una vez.
+ *
+ * @module animations/counters
+ */
+
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { DURATIONS } from './motion-tokens.js';
+import { prefersReducedMotion } from '../utils/environment.js';
+
+gsap.registerPlugin(ScrollTrigger);
+
+/** Selector de las cifras a animar. */
+const COUNTER_SELECTOR = '.stats__value';
+
+/**
+ * Anima una cifra desde cero hasta su valor, respetando su formato original.
+ * @param {HTMLElement} element - Elemento con la cifra como texto.
+ * @returns {void}
+ */
+function animateCounter(element) {
+  const originalText = element.textContent ?? '';
+  const target = Number.parseFloat(originalText.replace(/,/g, ''));
+  if (!Number.isFinite(target)) {
+    return; // Cifras no numéricas (p. ej. "Directo") se quedan como están.
+  }
+
+  const decimals = originalText.includes('.')
+    ? (originalText.split('.')[1] ?? '').length
+    : 0;
+  const formatter = new Intl.NumberFormat('en-US', {
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
+  });
+
+  const state = { value: 0 };
+  element.textContent = formatter.format(0);
+
+  ScrollTrigger.create({
+    trigger: element,
+    start: 'top 90%',
+    once: true,
+    onEnter: () => {
+      gsap.to(state, {
+        value: target,
+        duration: DURATIONS.slow,
+        ease: 'power1.out',
+        onUpdate: () => {
+          element.textContent = formatter.format(state.value);
+        },
+      });
+    },
+  });
+}
+
+/**
+ * Activa el contador animado en todas las cifras de la banda.
+ * @returns {void}
+ * @example
+ * setupCounters();
+ */
+export function setupCounters() {
+  const counters = /** @type {HTMLElement[]} */ (
+    Array.from(document.querySelectorAll(COUNTER_SELECTOR))
+  );
+  if (prefersReducedMotion()) {
+    return; // Las cifras ya están en su valor final en el HTML.
+  }
+  counters.forEach(animateCounter);
+}

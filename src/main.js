@@ -3,18 +3,20 @@
 /**
  * main.js — Punto de entrada de la aplicación.
  *
- * Su única responsabilidad es inicializar el sitio: importar los estilos y, en
- * fases posteriores, montar cada sección. No contiene lógica de negocio; esa
- * vive en los módulos de `sections/`, `components/`, `state/` y `three/`.
+ * Monta el menú, las secciones (en orden narrativo) y el pie, y luego activa
+ * cada interacción solo si su bandera en `config/features.js` lo permite. Así,
+ * apagar un efecto es cambiar un `false` y su ausencia nunca rompe el resto.
  *
  * @module main
  */
 
 import './styles/main.css';
+import { features } from './config/features.js';
 import { createSiteHeader } from './components/site-header.js';
 import { createSiteFooter } from './components/site-footer.js';
 import { createHeroSection } from './sections/hero.js';
 import { createStatsSection } from './sections/stats.js';
+import { createBrandStatementSection } from './sections/brand-statement.js';
 import { createSecuritySection } from './sections/security.js';
 import { createConnectivitySection } from './sections/connectivity.js';
 import { createWarehousesSection } from './sections/warehouses.js';
@@ -24,15 +26,19 @@ import { createBackingSection } from './sections/backing.js';
 import { createContactSection } from './sections/contact.js';
 import { setupWarehousePanel } from './components/warehouse-panel.js';
 import { setupComparator } from './components/comparator.js';
+import { setupChapterProgress } from './components/chapter-progress.js';
+import { setupSmartHeader } from './animations/smart-header.js';
+import { setupSmoothScroll } from './animations/smooth-scroll.js';
 import { setupFloorPlanDraw } from './animations/floor-plan-draw.js';
 import { setupScrollReveals } from './animations/scroll-reveals.js';
+import { setupSplitHeadings } from './animations/split-headings.js';
+import { setupCounters } from './animations/counters.js';
+import { setupMagneticButtons } from './animations/magnetic-buttons.js';
 import { setupCardTilt } from './animations/card-tilt.js';
 import { query } from './utils/dom.js';
 
 /**
  * Activa la animación de dibujo del plano de la sección de conectividad.
- * El plano del mapa 3D (respaldo estático) se deja sin animar aquí; la Fase 5
- * decidirá su comportamiento al montar la escena WebGL.
  * @returns {void}
  */
 function setupConnectivityPlan() {
@@ -45,23 +51,19 @@ function setupConnectivityPlan() {
 }
 
 /**
- * Inicializa el sitio: monta el menú, todas las secciones dentro de `<main>` y
- * el pie, y activa las animaciones que no dependen de carga diferida.
- * @returns {void}
+ * Monta el menú, las secciones (orden narrativo 01–05) y el pie.
+ * @param {HTMLElement} main - Contenedor principal `<main>`.
+ * @returns {HTMLElement} El encabezado montado (para las interacciones de barra).
  */
-function initSite() {
-  const main = query('#contenido');
-  if (!main) {
-    // El punto de montaje debe existir en index.html; si falta, es un error de build.
-    throw new Error('No se encontró el contenedor principal #contenido.');
-  }
-
-  document.body.prepend(createSiteHeader());
+function mountStructure(main) {
+  const header = createSiteHeader();
+  document.body.prepend(header);
   main.append(
     createHeroSection(),
     createStatsSection(),
-    createSecuritySection(),
+    createBrandStatementSection(),
     createConnectivitySection(),
+    createSecuritySection(),
     createWarehousesSection(),
     createMap3dSection(),
     createIdealSection(),
@@ -69,18 +71,66 @@ function initSite() {
     createContactSection()
   );
   document.body.append(createSiteFooter());
+  return header;
+}
 
-  // Interacción: panel lateral de ficha y comparador (ambos leen del store).
+/**
+ * Activa cada interacción respetando su bandera en `config/features.js`.
+ * @param {HTMLElement} header - Encabezado montado.
+ * @returns {void}
+ */
+function setupInteractions(header) {
+  // El scroll suave primero: otras animaciones se acompasan a él.
+  if (features.smoothScroll) {
+    setupSmoothScroll();
+  }
+  if (features.smartHeader) {
+    setupSmartHeader(header);
+  }
+  if (features.chapterProgress) {
+    setupChapterProgress();
+  }
+
+  // Fichas y comparador (leen del store compartido).
   setupWarehousePanel();
   setupComparator();
 
-  // Animaciones: dibujo del plano, tilt de tarjetas y revelado al hacer scroll.
-  setupConnectivityPlan();
-  setupCardTilt();
-  setupScrollReveals();
+  if (features.floorPlanDraw) {
+    setupConnectivityPlan();
+  }
+  if (features.scrollReveals) {
+    setupScrollReveals();
+  }
+  if (features.splitHeadings) {
+    setupSplitHeadings();
+  }
+  if (features.animatedCounters) {
+    setupCounters();
+  }
+  if (features.magneticButtons) {
+    setupMagneticButtons();
+  }
+  if (features.warehouseTilt) {
+    setupCardTilt();
+  }
+  if (features.map3d) {
+    setupMap3d();
+  }
+}
 
-  // Mapa 3D: se carga de forma diferida al entrar en pantalla (ver su módulo).
-  setupMap3d();
+/**
+ * Inicializa el sitio: estructura primero, interacciones después.
+ * @returns {void}
+ */
+function initSite() {
+  const main = query('#contenido');
+  if (!(main instanceof HTMLElement)) {
+    // El punto de montaje debe existir en index.html; si falta, es un error de build.
+    throw new Error('No se encontró el contenedor principal #contenido.');
+  }
+
+  const header = mountStructure(main);
+  setupInteractions(header);
 }
 
 initSite();

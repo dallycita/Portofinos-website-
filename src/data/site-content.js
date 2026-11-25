@@ -43,6 +43,55 @@ export const navItems = [
 ];
 
 /**
+ * Un capítulo de la narrativa del sitio (menú a pantalla completa y progreso).
+ * @typedef {object} Chapter
+ * @property {string} number - Número de capítulo de dos dígitos ("01".."05").
+ * @property {string} label - Título del capítulo.
+ * @property {string} targetId - Id de la sección de destino (sin '#').
+ */
+
+/**
+ * Capítulos numerados 01–05, en orden de recorrido (ver BRIEF §4.2).
+ * @type {Chapter[]}
+ */
+export const chapters = [
+  { number: '01', label: 'Ubicación y conectividad', targetId: 'conectividad' },
+  { number: '02', label: 'Seguridad y operación', targetId: 'seguridad' },
+  { number: '03', label: 'Bodegas', targetId: 'bodegas' },
+  { number: '04', label: 'Experiencia 3D', targetId: 'mapa-3d' },
+  { number: '05', label: 'Visita', targetId: 'contacto' },
+];
+
+/**
+ * Idiomas disponibles. El contenido en inglés se agrega después; por ahora solo
+ * se deja lista la estructura del selector (ver BRIEF §4.2).
+ * @type {Array<{ code: string, label: string, available: boolean }>}
+ */
+export const languages = [
+  { code: 'es', label: 'ES', available: true },
+  { code: 'en', label: 'EN', available: false },
+];
+
+/**
+ * Textos de la barra superior.
+ * @type {{ menuOpen: string, menuClose: string, scheduleVisit: string }}
+ */
+export const topBar = {
+  menuOpen: 'Menú',
+  menuClose: 'Cerrar',
+  scheduleVisit: 'Agendar visita',
+};
+
+/**
+ * Frase de marca grande entre la banda de cifras y el primer capítulo.
+ * @type {{ eyebrow: string, text: string }}
+ */
+export const brandStatement = {
+  eyebrow: 'Parque Industrial Portofino',
+  text: 'Un parque pensado para operaciones que no pueden detenerse: conectado a la autopista, cerrado y vigilado, listo para crecer.',
+};
+
+/**
  * Contenido de la portada (primera pantalla).
  * `image` es la ruta de la foto de portada en `public/images`. Mientras el
  * cliente no entregue la foto se deja en `null`: el panel se apoya sobre el

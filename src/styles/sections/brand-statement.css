@@ -1,0 +1,21 @@
+/*
+ * brand-statement.css — Gran frase tipográfica de marca.
+ */
+
+.brand-statement__inner {
+  max-width: 60rem;
+}
+
+.brand-statement__eyebrow {
+  color: var(--color-green);
+  margin-bottom: var(--space-lg);
+}
+
+.brand-statement__text {
+  max-width: none;
+  font-family: var(--font-brand);
+  font-weight: var(--weight-heading);
+  font-size: var(--text-4xl);
+  line-height: var(--leading-tight);
+  color: var(--color-green);
+}
