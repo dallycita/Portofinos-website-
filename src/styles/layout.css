@@ -1,0 +1,40 @@
+/*
+ * layout.css — Contenedores y envolturas de sección reutilizables.
+ * Depende de tokens.css.
+ */
+
+/* Contenedor central con ancho máximo y padding lateral responsivo */
+.container {
+  width: 100%;
+  max-width: var(--content-max);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+/* Espaciado vertical estándar de una sección */
+.section {
+  padding-block: var(--space-3xl);
+}
+
+.section--tight {
+  padding-block: var(--space-2xl);
+}
+
+/* Variantes de fondo: alternan verde / plata / claro / blanco (ver brief §2) */
+.section--green {
+  background: var(--gradient-green);
+  color: var(--color-white);
+}
+
+.section--silver {
+  background-color: var(--color-silver);
+  color: var(--color-green);
+}
+
+.section--surface {
+  background-color: var(--color-surface);
+}
+
+.section--white {
+  background-color: var(--color-white);
+}

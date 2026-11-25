@@ -1,0 +1,11 @@
+/*
+ * main.css — Punto de entrada de estilos.
+ *
+ * Importa en orden: tokens (variables), base (reset y tipografía) y layout
+ * (contenedores). Los estilos de cada componente y sección se agregarán aquí
+ * conforme se construyan, para mantener un único grafo de importación de CSS.
+ */
+
+@import './tokens.css';
+@import './base.css';
+@import './layout.css';

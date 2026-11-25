@@ -1,0 +1,29 @@
+{
+  "name": "portofino-web",
+  "version": "0.1.0",
+  "description": "Sitio web del Parque Industrial Portofino, Salcajá, Quetzaltenango.",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "lint": "eslint \"src/**/*.js\"",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "tsc --noEmit -p jsconfig.json"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.15.0",
+    "eslint": "^9.15.0",
+    "globals": "^15.12.0",
+    "prettier": "^3.4.1",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.1"
+  },
+  "dependencies": {
+    "gsap": "^3.12.5",
+    "three": "^0.171.0",
+    "vanilla-tilt": "^1.8.1"
+  }
+}
