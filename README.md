@@ -31,20 +31,39 @@ npm install
 | `npm run format:check` | Verifica el formato sin modificar archivos.                |
 | `npm run typecheck`    | Verifica tipos con JSDoc + `checkJs`.                      |
 
+## Páginas
+
+Sitio **multipágina**:
+
+- `index.html` — portada con la narrativa por capítulos (01–05), el recorrido 3D
+  guiado por scroll y las fichas de bodega.
+- `experiencia-3d/index.html` — mapa 3D libre a pantalla completa (girar, acercar,
+  seleccionar bodega), enlazado desde la portada como "Explorar en 3D".
+
 ## Estructura
 
 ```
 src/
-├── data/         Única fuente de datos y textos (warehouses.js, site-content.js)
-├── styles/       tokens.css (paleta/tipografía), base, layout, componentes, secciones
+├── config/       features.js (encender/apagar cada interacción), motion.js
+├── data/         Única fuente de datos y textos (warehouses, site-content, nearby-places, map/)
+├── styles/       tokens.css (paleta/tipografía), base, layout, componentes, secciones, pages
 ├── components/   Piezas reutilizables de UI
 ├── sections/     Un módulo por sección de la página
-├── three/        Mapa 3D (site-map-3d/)
-├── animations/   Tokens y animaciones de scroll
+├── pages/        Entradas de páginas adicionales (experiencia-3d.js)
+├── three/        Escena 3D compartida (site-map-3d/: recorrido y mapa libre)
+├── animations/   Scroll suave, revelados, SplitText, cursor, magnéticos, tono…
 ├── state/        Estado compartido (bodega seleccionada, comparador)
 ├── utils/        Funciones pequeñas y puras
-└── main.js       Punto de entrada
+└── main.js       Punto de entrada de la portada
 ```
+
+## Interacciones (configurables)
+
+Cada interacción (scroll suave con Lenis, menú inteligente, transiciones de tono,
+SplitText, cifras animadas, botones magnéticos, cursor personalizado, preloader,
+galería horizontal, recorrido 3D…) vive en su propio módulo y se enciende o apaga
+desde **`src/config/features.js`**. Todas respetan `prefers-reduced-motion` y se
+desactivan en táctil cuando corresponde; el 3D se carga de forma diferida.
 
 ## Datos y textos
 
