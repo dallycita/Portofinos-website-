@@ -18,7 +18,7 @@ import { createStatsSection } from './sections/stats.js';
 import { createSecuritySection } from './sections/security.js';
 import { createConnectivitySection } from './sections/connectivity.js';
 import { createWarehousesSection } from './sections/warehouses.js';
-import { createMap3dSection } from './sections/map-3d.js';
+import { createMap3dSection, setupMap3d } from './sections/map-3d.js';
 import { createIdealSection } from './sections/ideal.js';
 import { createBackingSection } from './sections/backing.js';
 import { createContactSection } from './sections/contact.js';
@@ -78,6 +78,9 @@ function initSite() {
   setupConnectivityPlan();
   setupCardTilt();
   setupScrollReveals();
+
+  // Mapa 3D: se carga de forma diferida al entrar en pantalla (ver su módulo).
+  setupMap3d();
 }
 
 initSite();

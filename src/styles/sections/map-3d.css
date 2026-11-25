@@ -11,8 +11,45 @@
   box-shadow: var(--shadow-lg);
 }
 
-/* La escena WebGL (Fase 5) ocupará este alto; el plano de respaldo se centra. */
-.map-3d__stage .floor-plan__svg {
+/* Host del lienzo WebGL: sin alto hasta que el mapa se activa. */
+.map-3d__canvas {
+  display: none;
+  width: 100%;
+  height: clamp(320px, 60vh, 560px);
+}
+
+.map-3d__canvas-el {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius-md);
+}
+
+/* Con el mapa activo: se muestra el lienzo y se oculta el plano de respaldo. */
+.map-3d__stage--live .map-3d__canvas {
+  display: block;
+}
+
+.map-3d__stage--live .map-3d__fallback {
+  display: none;
+}
+
+/* Respaldo estático (plano SVG) centrado. */
+.map-3d__fallback .floor-plan__svg {
   max-width: 48rem;
   margin-inline: auto;
+}
+
+/* Pista de interacción: solo útil cuando el mapa 3D está activo. */
+.map-3d__hint {
+  display: none;
+  margin-top: var(--space-md);
+  max-width: none;
+  text-align: center;
+  font-size: var(--text-sm);
+  color: var(--color-champagne);
+}
+
+.map-3d__stage--live ~ .map-3d__hint {
+  display: block;
 }

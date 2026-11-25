@@ -16,5 +16,8 @@ export default defineConfig({
     target: 'es2020',
     outDir: 'dist',
     assetsInlineLimit: 4096,
+    // Three.js supera los 500 KB, pero va en su propio chunk de carga diferida
+    // (solo se descarga al ver el mapa 3D), así que se sube el umbral del aviso.
+    chunkSizeWarningLimit: 700,
   },
 });
