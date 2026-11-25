@@ -51,9 +51,9 @@ export function createMap3dSection() {
     className: 'map-3d__actions',
     children: [
       createButton({
-        label: 'Ver el recorrido guiado',
-        variant: 'secondary',
-        href: '#recorrido',
+        label: 'Explorar en 3D',
+        variant: 'primary',
+        href: 'experiencia-3d/',
       }),
     ],
   });
