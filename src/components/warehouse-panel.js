@@ -11,6 +11,8 @@
  * @module components/warehouse-panel
  */
 
+import { gsap } from 'gsap';
+import { Flip } from 'gsap/Flip';
 import { createElement } from '../utils/dom.js';
 import { createButton } from './button.js';
 import { createPendingTag } from './pending-tag.js';
@@ -18,6 +20,43 @@ import { formatSquareMeters } from '../utils/format.js';
 import { findWarehouseById, isPending } from '../data/warehouses.js';
 import { selectionStore } from '../state/selection-store.js';
 import { pushPageInert, popPageInert } from '../utils/page-inert.js';
+import { features } from '../config/features.js';
+import { prefersReducedMotion } from '../utils/environment.js';
+
+gsap.registerPlugin(Flip);
+
+/**
+ * Anima el panel para que parezca que crece desde la tarjeta que lo abrió.
+ * Usa GSAP Flip: coloca el panel sobre la tarjeta y lo lleva a su posición
+ * natural. Si algo falla, el panel simplemente aparece sin la transición.
+ * @param {HTMLElement} dialog - El panel.
+ * @param {string} warehouseId - Id de la bodega abierta.
+ * @returns {void}
+ */
+function expandFromCard(dialog, warehouseId) {
+  if (!features.flipFichas || prefersReducedMotion()) {
+    return;
+  }
+  const card = document.querySelector(
+    `.warehouse-card[data-warehouse-id="${warehouseId}"]`
+  );
+  if (!(card instanceof HTMLElement)) {
+    return;
+  }
+  try {
+    Flip.fit(dialog, card, { scale: true });
+    const fromCardState = Flip.getState(dialog);
+    gsap.set(dialog, { clearProps: 'transform,width,height' });
+    Flip.from(fromCardState, {
+      duration: 0.55,
+      ease: 'power3.inOut',
+      absolute: true,
+    });
+  } catch {
+    // Ante cualquier incompatibilidad, se deja el panel en su posición natural.
+    gsap.set(dialog, { clearProps: 'transform,width,height' });
+  }
+}
 
 /** Selector de elementos enfocables, para atrapar el foco dentro del panel. */
 const FOCUSABLE_SELECTOR =
@@ -226,6 +265,10 @@ export function setupWarehousePanel() {
     if (!isOpen) {
       lastFocusedElement = /** @type {HTMLElement | null} */ (document.activeElement);
       pushPageInert();
+      const openId = selectionStore.getState().selectedWarehouseId;
+      if (openId) {
+        expandFromCard(dialog, openId);
+      }
       isOpen = true;
     }
     closeButton.focus();

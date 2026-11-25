@@ -30,6 +30,7 @@
  * @property {boolean} preloader - Preloader breve de primera visita.
  * @property {boolean} horizontalGallery - Galería horizontal de bodegas.
  * @property {boolean} idealFloatingImage - Medio flotante en la lista "Ideal para".
+ * @property {boolean} flipFichas - La ficha se expande desde la tarjeta (GSAP Flip).
  * @property {boolean} scrollJourney3d - Recorrido 3D guiado por scroll.
  * @property {boolean} nearbyMap3d - Mapa 3D "Qué hay cerca" (aún no implementado).
  */
@@ -58,5 +59,6 @@ export const features = {
   preloader: true,
   horizontalGallery: true,
   idealFloatingImage: true,
+  flipFichas: true,
   nearbyMap3d: false,
 };
