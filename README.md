@@ -55,9 +55,26 @@ nunca deben reemplazarse por valores supuestos.
 
 ## Publicar
 
-El build en `dist/` es estático y se puede publicar en GitHub Pages o Netlify. La ruta
-base está configurada como relativa (`./`), por lo que funciona tanto en la raíz de un
-dominio como en una subruta.
+El build en `dist/` es estático. La ruta base es relativa (`./`), por lo que funciona
+tanto en la raíz de un dominio como en una subruta. Hay dos opciones listas:
+
+### GitHub Pages
+
+El flujo de trabajo [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) publica
+el sitio en cada `push` a `main`. Para activarlo: en el repositorio, **Settings → Pages →
+Source: GitHub Actions**. El sitio queda en `https://<usuario>.github.io/<repositorio>/`.
+
+### Netlify
+
+Con [`netlify.toml`](netlify.toml) ya configurado, basta conectar el repositorio en Netlify
+(o arrastrar la carpeta `dist/` tras `npm run build`). Netlify detecta el comando de build
+y la carpeta a publicar.
+
+## Imágenes
+
+La foto de portada va en `public/images/` y se enlaza desde `src/data/site-content.js`
+(campo `hero.image`). Conviene exportarla en WebP/AVIF y a varios anchos para `srcset`.
+Mientras no exista, el panel de portada se apoya sobre el verde de marca.
 
 ## Aviso
 

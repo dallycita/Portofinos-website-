@@ -1,0 +1,9 @@
+# Configuración para publicar en Netlify.
+# Netlify instala dependencias, ejecuta el build y publica la carpeta dist.
+
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "20"
