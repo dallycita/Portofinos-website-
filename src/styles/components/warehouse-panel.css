@@ -1,0 +1,130 @@
+/*
+ * warehouse-panel.css — Panel lateral (diálogo) con la ficha de bodega.
+ */
+
+/* Evita el scroll del fondo mientras el panel está abierto. */
+body.has-open-panel {
+  overflow: hidden;
+}
+
+.warehouse-panel__backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-panel);
+  background-color: var(--overlay-scrim);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--duration-base) var(--ease-standard),
+    visibility var(--duration-base) var(--ease-standard);
+}
+
+.warehouse-panel__backdrop--visible {
+  opacity: 1;
+  visibility: visible;
+}
+
+.warehouse-panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  z-index: var(--z-panel);
+  display: flex;
+  flex-direction: column;
+  width: min(420px, 92vw);
+  height: 100%;
+  padding: var(--space-xl);
+  background-color: var(--color-white);
+  box-shadow: var(--shadow-lg);
+  overflow-y: auto;
+  /* Fuera de pantalla hasta abrirse. */
+  transform: translateX(100%);
+  visibility: hidden;
+  transition:
+    transform var(--duration-base) var(--ease-emphasized),
+    visibility var(--duration-base) var(--ease-emphasized);
+}
+
+.warehouse-panel--open {
+  transform: translateX(0);
+  visibility: visible;
+}
+
+.warehouse-panel__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-md);
+  margin-bottom: var(--space-lg);
+}
+
+.warehouse-panel__title {
+  font-size: var(--text-2xl);
+}
+
+.warehouse-panel__close {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  font-size: var(--text-lg);
+  color: var(--color-green);
+  background-color: var(--color-surface);
+  border: none;
+  border-radius: var(--radius-sm);
+  transition: background-color var(--duration-fast) var(--ease-standard);
+}
+
+.warehouse-panel__close:hover {
+  background-color: var(--color-line);
+}
+
+.warehouse-panel__eyebrow {
+  color: var(--color-green);
+  margin-bottom: var(--space-lg);
+}
+
+.warehouse-panel__area-label {
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-label);
+  color: var(--color-ink-soft);
+}
+
+.warehouse-panel__area {
+  font-size: var(--text-3xl);
+  color: var(--color-green);
+  margin-bottom: var(--space-lg);
+}
+
+.warehouse-panel__specs {
+  margin-bottom: var(--space-xl);
+}
+
+.warehouse-panel__spec {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding-block: var(--space-sm);
+  border-bottom: var(--border-hairline);
+}
+
+.warehouse-panel__spec-label {
+  color: var(--color-ink-soft);
+}
+
+.warehouse-panel__spec-value {
+  color: var(--color-ink);
+  text-align: right;
+}
+
+.warehouse-panel__actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  margin-top: auto;
+}
+
+.warehouse-panel__actions .button {
+  width: 100%;
+}

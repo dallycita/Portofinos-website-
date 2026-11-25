@@ -22,7 +22,11 @@ import { createMap3dSection } from './sections/map-3d.js';
 import { createIdealSection } from './sections/ideal.js';
 import { createBackingSection } from './sections/backing.js';
 import { createContactSection } from './sections/contact.js';
+import { setupWarehousePanel } from './components/warehouse-panel.js';
+import { setupComparator } from './components/comparator.js';
 import { setupFloorPlanDraw } from './animations/floor-plan-draw.js';
+import { setupScrollReveals } from './animations/scroll-reveals.js';
+import { setupCardTilt } from './animations/card-tilt.js';
 import { query } from './utils/dom.js';
 
 /**
@@ -66,7 +70,14 @@ function initSite() {
   );
   document.body.append(createSiteFooter());
 
+  // Interacción: panel lateral de ficha y comparador (ambos leen del store).
+  setupWarehousePanel();
+  setupComparator();
+
+  // Animaciones: dibujo del plano, tilt de tarjetas y revelado al hacer scroll.
   setupConnectivityPlan();
+  setupCardTilt();
+  setupScrollReveals();
 }
 
 initSite();

@@ -3,17 +3,18 @@
 /**
  * warehouse-card.js — Tarjeta de bodega.
  *
- * Muestra el número, el área y el estado de una bodega. En esta fase es una
- * tarjeta de presentación; la Fase 4 le conectará la apertura del panel lateral,
- * el comparador y la inclinación sutil (tilt). Lee cada bodega desde `data/`.
+ * Muestra el número, el área y el estado de una bodega, y permite abrir su ficha
+ * en el panel lateral o agregarla al comparador. La tarjeta se suscribe al store
+ * de selección para resaltarse cuando está seleccionada y reflejar si está en el
+ * comparador. Lee cada bodega desde `data/`.
  *
  * @module components/warehouse-card
  */
 
 import { createElement } from '../utils/dom.js';
-import { createButton } from './button.js';
 import { createPendingTag } from './pending-tag.js';
 import { formatSquareMeters } from '../utils/format.js';
+import { selectionStore } from '../state/selection-store.js';
 
 /**
  * Texto visible para cada estado comercial confirmado.
@@ -78,16 +79,45 @@ export function createWarehouseCard(warehouse) {
     children: [areaLabel, areaValue],
   });
 
-  const action = createButton({
-    label: 'Solicitar ficha técnica',
-    variant: 'primary',
-    href: '#contacto',
-    ariaLabel: `Solicitar ficha técnica de ${warehouse.name}`,
+  const viewButton = createElement('button', {
+    className: 'button button--primary warehouse-card__view',
+    text: 'Ver ficha técnica',
+    attrs: { type: 'button', 'aria-label': `Ver ficha técnica de ${warehouse.name}` },
+  });
+  viewButton.addEventListener('click', () => {
+    selectionStore.selectWarehouse(warehouse.id);
   });
 
-  return createElement('article', {
+  const compareButton = createElement('button', {
+    className: 'warehouse-card__compare',
+    attrs: { type: 'button' },
+  });
+  compareButton.addEventListener('click', () => {
+    selectionStore.toggleComparison(warehouse.id);
+  });
+
+  const actions = createElement('div', {
+    className: 'warehouse-card__actions',
+    children: [viewButton, compareButton],
+  });
+
+  const card = createElement('article', {
     className: 'warehouse-card',
     attrs: { 'data-warehouse-id': warehouse.id },
-    children: [header, name, area, action],
+    children: [header, name, area, actions],
   });
+
+  // La tarjeta reacciona al estado compartido: resaltado y estado del comparador.
+  selectionStore.subscribe((state) => {
+    const isSelected = state.selectedWarehouseId === warehouse.id;
+    card.classList.toggle('warehouse-card--selected', isSelected);
+
+    const inComparison = state.comparisonIds.includes(warehouse.id);
+    card.classList.toggle('warehouse-card--comparing', inComparison);
+    compareButton.textContent = inComparison ? 'Quitar del comparador' : 'Comparar';
+    compareButton.setAttribute('aria-pressed', String(inComparison));
+    compareButton.disabled = !inComparison && !selectionStore.canAddComparison();
+  });
+
+  return card;
 }

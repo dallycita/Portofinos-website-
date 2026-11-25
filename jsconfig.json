@@ -4,6 +4,8 @@
     "module": "ESNext",
     "moduleResolution": "bundler",
     "checkJs": true,
+    "skipLibCheck": true,
+    "maxNodeModuleJsDepth": 0,
     "strict": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,

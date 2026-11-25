@@ -16,6 +16,8 @@
 @import './components/section-heading.css';
 @import './components/pending-tag.css';
 @import './components/warehouse-card.css';
+@import './components/warehouse-panel.css';
+@import './components/comparator.css';
 @import './components/site-footer.css';
 
 /* Secciones */

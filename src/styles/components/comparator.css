@@ -1,0 +1,199 @@
+/*
+ * comparator.css — Bandeja inferior y diálogo de comparación de bodegas.
+ */
+
+/* --- Bandeja inferior --- */
+.comparator-tray {
+  position: fixed;
+  left: 50%;
+  bottom: var(--space-lg);
+  z-index: var(--z-overlay);
+  display: flex;
+  align-items: center;
+  gap: var(--space-lg);
+  max-width: calc(100% - var(--space-lg) * 2);
+  padding: var(--space-sm) var(--space-lg);
+  background-color: var(--color-white);
+  border: var(--border-hairline);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  /* Oculta fuera de pantalla hasta que haya bodegas en comparación. */
+  transform: translateX(-50%) translateY(calc(100% + var(--space-lg)));
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    transform var(--duration-base) var(--ease-emphasized),
+    opacity var(--duration-base) var(--ease-emphasized),
+    visibility var(--duration-base) var(--ease-emphasized);
+}
+
+.comparator-tray--visible {
+  transform: translateX(-50%) translateY(0);
+  opacity: 1;
+  visibility: visible;
+}
+
+.comparator-tray__info {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+}
+
+.comparator-tray__label {
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-label);
+  color: var(--color-ink-soft);
+}
+
+.comparator-tray__count {
+  font-size: var(--text-xl);
+  color: var(--color-green);
+}
+
+.comparator-tray__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+
+.comparator-tray__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: var(--space-2xs) var(--space-sm);
+  font-family: var(--font-data-condensed);
+  font-size: var(--text-sm);
+  color: var(--color-green);
+  background-color: var(--color-surface);
+  border-radius: var(--radius-sm);
+}
+
+.comparator-tray__chip-remove {
+  font-size: var(--text-xs);
+  line-height: 1;
+  color: var(--color-ink-soft);
+  background: none;
+  border: none;
+  padding: 2px;
+}
+
+.comparator-tray__chip-remove:hover {
+  color: var(--color-green);
+}
+
+.comparator-tray__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+}
+
+.comparator-tray__clear {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-label);
+  color: var(--color-ink-soft);
+  background: none;
+  border: none;
+}
+
+.comparator-tray__clear:hover {
+  color: var(--color-green);
+}
+
+/* --- Diálogo de comparación --- */
+.comparator__backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-overlay);
+  background-color: var(--overlay-scrim);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--duration-base) var(--ease-standard),
+    visibility var(--duration-base) var(--ease-standard);
+}
+
+.comparator__backdrop--visible {
+  opacity: 1;
+  visibility: visible;
+}
+
+.comparator {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: var(--z-overlay);
+  width: min(900px, 92vw);
+  max-height: 86vh;
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-xl);
+  background-color: var(--color-white);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  transform: translate(-50%, -48%);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    transform var(--duration-base) var(--ease-emphasized),
+    opacity var(--duration-base) var(--ease-emphasized),
+    visibility var(--duration-base) var(--ease-emphasized);
+}
+
+.comparator--open {
+  transform: translate(-50%, -50%);
+  opacity: 1;
+  visibility: visible;
+}
+
+.comparator__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-lg);
+}
+
+.comparator__title {
+  font-size: var(--text-2xl);
+}
+
+.comparator__body {
+  overflow: auto;
+}
+
+.comparator__table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.comparator__col-head {
+  font-size: var(--text-lg);
+  color: var(--color-green);
+  text-align: left;
+  padding: var(--space-sm) var(--space-md);
+  border-bottom: 2px solid var(--color-green);
+}
+
+.comparator__row-head {
+  font-weight: var(--weight-label);
+  color: var(--color-ink-soft);
+  text-align: left;
+  padding: var(--space-sm) var(--space-md);
+  border-bottom: var(--border-hairline);
+  white-space: nowrap;
+}
+
+.comparator__cell {
+  font-family: var(--font-data);
+  color: var(--color-ink);
+  padding: var(--space-sm) var(--space-md);
+  border-bottom: var(--border-hairline);
+}
+
+@media (max-width: 48rem) {
+  .comparator-tray {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-sm);
+  }
+}
