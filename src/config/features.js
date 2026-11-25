@@ -49,10 +49,12 @@ export const features = {
   warehouseTilt: true,
   scrollReveals: true,
   floorPlanDraw: true,
-  map3d: true,
+  // En la portada, el recorrido guiado es la única escena 3D (una sola carga).
+  // El mapa libre vivirá en /experiencia-3d; por eso map3d queda apagado aquí.
+  map3d: false,
+  scrollJourney3d: true,
   customCursor: false,
   preloader: false,
   horizontalGallery: false,
-  scrollJourney3d: false,
   nearbyMap3d: false,
 };

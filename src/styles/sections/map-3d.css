@@ -40,6 +40,13 @@
   margin-inline: auto;
 }
 
+/* Acción hacia la experiencia 3D completa. */
+.map-3d__actions {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--space-lg);
+}
+
 /* Pista de interacción: solo útil cuando el mapa 3D está activo. */
 .map-3d__hint {
   display: none;

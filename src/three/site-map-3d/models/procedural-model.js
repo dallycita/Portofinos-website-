@@ -36,7 +36,20 @@ const PERIMETER_MARGIN = 16;
  * @property {THREE.Object3D} object - Raíz del modelo para agregar a la escena.
  * @property {Map<string, THREE.Object3D>} warehouses - Bodegas por id.
  * @property {number} groundSize - Tamaño aproximado del terreno (para luces/cámara).
+ * @property {ParkLandmarks} landmarks - Puntos de referencia para la cámara del recorrido.
  * @property {() => void} dispose - Libera geometrías y materiales.
+ */
+
+/**
+ * Puntos de referencia del parque (posiciones aproximadas) que usa el recorrido
+ * 3D guiado por scroll para encuadrar cada etapa. Son coordenadas del mundo.
+ * @typedef {object} ParkLandmarks
+ * @property {THREE.Vector3} highway - Centro de la Autopista Los Altos.
+ * @property {THREE.Vector3} access - Acceso desde la autopista.
+ * @property {THREE.Vector3} gate - Garita de control.
+ * @property {THREE.Vector3} patio - Patio de maniobras.
+ * @property {THREE.Vector3} road - Vía interna de doble sentido.
+ * @property {THREE.Vector3} warehouses - Centro de la fila de bodegas.
  */
 
 /**
@@ -265,7 +278,17 @@ export function buildProceduralPark() {
     });
   }
 
-  return { object: root, warehouses: warehouseMap, groundSize, dispose };
+  // Puntos de referencia para la cámara del recorrido (coordenadas del mundo).
+  const landmarks = {
+    highway: new THREE.Vector3(0, 0, ROW_FRONT + 66),
+    access: new THREE.Vector3(-totalWidth / 2 - 6, 0, ROW_FRONT + 56),
+    gate: new THREE.Vector3(-totalWidth / 2 - 6, 2.5, ROW_FRONT + 50),
+    patio: new THREE.Vector3(-totalWidth * 0.1, 0, ROW_FRONT + 36),
+    road: new THREE.Vector3(0, 0, ROW_FRONT + 14),
+    warehouses: new THREE.Vector3(0, WALL_HEIGHT, ROW_FRONT - maxDepth / 2),
+  };
+
+  return { object: root, warehouses: warehouseMap, groundSize, landmarks, dispose };
 }
 
 /**

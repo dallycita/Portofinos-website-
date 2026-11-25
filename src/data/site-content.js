@@ -55,7 +55,7 @@ export const navItems = [
  * @type {Chapter[]}
  */
 export const chapters = [
-  { number: '01', label: 'Ubicación y conectividad', targetId: 'conectividad' },
+  { number: '01', label: 'Ubicación y conectividad', targetId: 'recorrido' },
   { number: '02', label: 'Seguridad y operación', targetId: 'seguridad' },
   { number: '03', label: 'Bodegas', targetId: 'bodegas' },
   { number: '04', label: 'Experiencia 3D', targetId: 'mapa-3d' },
@@ -81,6 +81,52 @@ export const topBar = {
   menuClose: 'Cerrar',
   scheduleVisit: 'Agendar visita',
 };
+
+/**
+ * Una etapa del recorrido 3D guiado por scroll ("De la autopista a su andén").
+ * El `key` enlaza con un punto de referencia del modelo 3D (ver `journey.js`).
+ * @typedef {object} JourneyStage
+ * @property {'autopista' | 'acceso' | 'garita' | 'patio' | 'via' | 'bodegas'} key - Punto de referencia.
+ * @property {string} title - Título breve de la etapa.
+ * @property {string} text - Texto corto que cuenta conectividad y seguridad.
+ */
+
+/**
+ * Etapas del recorrido 3D, en orden: de la autopista hasta el andén.
+ * @type {JourneyStage[]}
+ */
+export const journeyStages = [
+  {
+    key: 'autopista',
+    title: 'Sobre la Autopista Los Altos',
+    text: 'El parque conecta directo con la autopista, con salidas hacia Quetzaltenango y Cuatro Caminos.',
+  },
+  {
+    key: 'acceso',
+    title: 'Un solo ingreso',
+    text: 'Entrada y salida controladas desde la autopista, sin cruzar zonas residenciales.',
+  },
+  {
+    key: 'garita',
+    title: 'Garita con control de acceso',
+    text: 'Cada vehículo y visitante pasa por un punto de control antes de entrar.',
+  },
+  {
+    key: 'patio',
+    title: 'Patio de maniobras',
+    text: 'Espacio dimensionado para el giro y acomodo de camiones de carga.',
+  },
+  {
+    key: 'via',
+    title: 'Vía interna de doble sentido',
+    text: 'Dos carriles de circulación que evitan cuellos de botella entre bodegas.',
+  },
+  {
+    key: 'bodegas',
+    title: 'Hasta su andén',
+    text: 'El recorrido termina frente a las bodegas, listas para operar.',
+  },
+];
 
 /**
  * Frase de marca grande entre la banda de cifras y el primer capítulo.

@@ -14,6 +14,7 @@
 
 import { createElement, query } from '../utils/dom.js';
 import { createSectionHeading } from '../components/section-heading.js';
+import { createButton } from '../components/button.js';
 import { buildFloorPlanMarkup } from '../components/floor-plan-svg.js';
 import { isWebglAvailable } from '../utils/webgl.js';
 
@@ -25,25 +26,20 @@ import { isWebglAvailable } from '../utils/webgl.js';
  */
 export function createMap3dSection() {
   const heading = createSectionHeading({
-    eyebrow: 'Mapa 3D',
-    title: 'Recorre el parque antes de visitarlo',
+    eyebrow: 'Experiencia 3D',
+    title: 'Explora el parque en tres dimensiones',
     id: 'mapa-3d-title',
     onDark: true,
     intro:
-      'Una vista tridimensional del parque y sus bodegas. Selecciona una bodega para ver su ubicación y su estado.',
+      'Recorre el parque guiado por el scroll aquí mismo; para girar, acercar y seleccionar bodegas libremente, abre la experiencia 3D completa.',
   });
 
-  // Host donde se monta el lienzo WebGL (vacío hasta que el mapa se active).
+  // Host donde se monta el lienzo WebGL (vacío mientras el mapa libre viva aparte).
   const canvasHost = createElement('div', { className: 'map-3d__canvas' });
 
-  // Respaldo estático: visible desde ya y permanece si no hay WebGL.
+  // Respaldo estático: plano del parque como adelanto.
   const fallback = createElement('div', { className: 'map-3d__fallback' });
   fallback.innerHTML = buildFloorPlanMarkup('mapa-3d');
-
-  const hint = createElement('p', {
-    className: 'map-3d__hint',
-    text: 'Arrastra para girar · Toca una bodega para ver su ficha.',
-  });
 
   const stage = createElement('div', {
     className: 'map-3d__stage',
@@ -51,9 +47,20 @@ export function createMap3dSection() {
     children: [canvasHost, fallback],
   });
 
+  const actions = createElement('div', {
+    className: 'map-3d__actions',
+    children: [
+      createButton({
+        label: 'Ver el recorrido guiado',
+        variant: 'secondary',
+        href: '#recorrido',
+      }),
+    ],
+  });
+
   const inner = createElement('div', {
     className: 'container',
-    children: [heading, stage, hint],
+    children: [heading, stage, actions],
   });
 
   return createElement('section', {

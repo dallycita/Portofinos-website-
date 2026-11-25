@@ -17,6 +17,10 @@ import { createSiteFooter } from './components/site-footer.js';
 import { createHeroSection } from './sections/hero.js';
 import { createStatsSection } from './sections/stats.js';
 import { createBrandStatementSection } from './sections/brand-statement.js';
+import {
+  createScrollJourneySection,
+  setupScrollJourney,
+} from './sections/scroll-journey.js';
 import { createSecuritySection } from './sections/security.js';
 import { createConnectivitySection } from './sections/connectivity.js';
 import { createWarehousesSection } from './sections/warehouses.js';
@@ -62,6 +66,7 @@ function mountStructure(main) {
     createHeroSection(),
     createStatsSection(),
     createBrandStatementSection(),
+    createScrollJourneySection(),
     createConnectivitySection(),
     createSecuritySection(),
     createWarehousesSection(),
@@ -112,6 +117,9 @@ function setupInteractions(header) {
   }
   if (features.warehouseTilt) {
     setupCardTilt();
+  }
+  if (features.scrollJourney3d) {
+    setupScrollJourney();
   }
   if (features.map3d) {
     setupMap3d();

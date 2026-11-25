@@ -111,7 +111,20 @@ export async function loadGltfPark(url) {
 
   const box = new THREE.Box3().setFromObject(root);
   const size = box.getSize(new THREE.Vector3());
+  const center = box.getCenter(new THREE.Vector3());
   const groundSize = Math.max(size.x, size.z);
+
+  // Puntos de referencia aproximados desde la caja (el .glb real puede traer
+  // nodos con nombre para afinarlos). Suficiente para encuadrar el recorrido.
+  const front = center.z + size.z / 2;
+  const landmarks = {
+    highway: new THREE.Vector3(center.x, 0, front + size.z * 0.3),
+    access: new THREE.Vector3(center.x - size.x * 0.3, 0, front),
+    gate: new THREE.Vector3(center.x - size.x * 0.3, 2.5, front - size.z * 0.1),
+    patio: new THREE.Vector3(center.x, 0, center.z + size.z * 0.2),
+    road: new THREE.Vector3(center.x, 0, center.z),
+    warehouses: new THREE.Vector3(center.x, size.y * 0.5, center.z - size.z * 0.2),
+  };
 
   /**
    * Libera los recursos del modelo cargado.
@@ -132,5 +145,5 @@ export async function loadGltfPark(url) {
     });
   }
 
-  return { object: root, warehouses: warehouseMap, groundSize, dispose };
+  return { object: root, warehouses: warehouseMap, groundSize, landmarks, dispose };
 }
