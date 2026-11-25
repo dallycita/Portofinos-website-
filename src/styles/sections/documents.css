@@ -1,0 +1,37 @@
+/*
+ * documents.css — Lista de documentos y condiciones.
+ */
+
+.documents__list {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--color-line);
+}
+
+.documents__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding-block: var(--space-md);
+  border-bottom: 1px solid var(--color-line);
+}
+
+.documents__name {
+  color: var(--color-ink);
+  font-size: var(--text-lg);
+}
+
+.documents__download {
+  font-weight: var(--weight-label);
+  color: var(--color-green);
+  border-bottom: 1px solid var(--color-champagne);
+}
+
+.documents__legal {
+  margin-top: var(--space-lg);
+  max-width: none;
+  font-size: var(--text-sm);
+  font-style: italic;
+  color: var(--color-ink-soft);
+}

@@ -266,6 +266,25 @@ export const backing = {
 };
 
 /**
+ * Un documento descargable del proyecto.
+ * @typedef {object} ProjectDocument
+ * @property {string} title - Nombre del documento.
+ * @property {string | null} url - Ruta del archivo, o `null` si aún no existe.
+ */
+
+/**
+ * Documentos del proyecto (no por bodega). Las fichas técnicas por bodega se
+ * generan a partir de `warehouses`. Todos sin archivo todavía (`url: null`): para
+ * una multinacional, poder descargarlos genera confianza, pero no se inventan.
+ * @type {ProjectDocument[]}
+ */
+export const projectDocuments = [
+  { title: 'Licencias del proyecto', url: null },
+  { title: 'Planos generales', url: null },
+  { title: 'Condiciones de arrendamiento', url: null },
+];
+
+/**
  * Datos de contacto del parque. Todos pendientes de confirmación.
  * @type {{ phone: string, whatsapp: string, email: string, addressLine: string, mapsUrl: string }}
  */

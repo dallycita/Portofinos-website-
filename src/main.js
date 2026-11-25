@@ -23,10 +23,12 @@ import {
 } from './sections/scroll-journey.js';
 import { createSecuritySection } from './sections/security.js';
 import { createConnectivitySection } from './sections/connectivity.js';
+import { createNearbySection } from './sections/nearby.js';
 import { createWarehousesSection } from './sections/warehouses.js';
 import { createMap3dSection, setupMap3d } from './sections/map-3d.js';
 import { createIdealSection } from './sections/ideal.js';
 import { createBackingSection } from './sections/backing.js';
+import { createDocumentsSection } from './sections/documents.js';
 import { createContactSection } from './sections/contact.js';
 import { setupWarehousePanel } from './components/warehouse-panel.js';
 import { setupComparator } from './components/comparator.js';
@@ -73,11 +75,13 @@ function mountStructure(main) {
     createBrandStatementSection(),
     createScrollJourneySection(),
     createConnectivitySection(),
+    createNearbySection(),
     createSecuritySection(),
     createWarehousesSection(),
     createMap3dSection(),
     createIdealSection(),
     createBackingSection(),
+    createDocumentsSection(),
     createContactSection()
   );
   document.body.append(createSiteFooter());

@@ -1,0 +1,142 @@
+/*
+ * nearby.css — Sección "Qué hay cerca": lista de destinos + mapa de entorno.
+ */
+
+.nearby__layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2xl);
+  align-items: center;
+}
+
+/* --- Lista de destinos --- */
+.nearby__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+}
+
+.nearby__option {
+  position: relative;
+  padding: var(--space-xs) 0 var(--space-xs) var(--space-md);
+  font-family: var(--font-brand);
+  font-weight: 300;
+  font-size: var(--text-3xl);
+  line-height: 1.1;
+  text-align: left;
+  color: var(--color-ink-soft);
+  background: none;
+  border: none;
+  opacity: 0.55;
+  transition:
+    color var(--duration-fast) var(--ease-standard),
+    opacity var(--duration-fast) var(--ease-standard);
+}
+
+/* Línea vertical champán a la izquierda del destino activo. */
+.nearby__option::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 2px;
+  height: 0;
+  background-color: var(--color-champagne);
+  transform: translateY(-50%);
+  transition: height var(--duration-base) var(--ease-standard);
+}
+
+.nearby__option:hover {
+  opacity: 1;
+}
+
+.nearby__option--active {
+  color: var(--color-green);
+  opacity: 1;
+  font-weight: 400;
+}
+
+.nearby__option--active::before {
+  height: 100%;
+}
+
+.nearby__divider {
+  height: 1px;
+  margin-block: var(--space-lg);
+  border: none;
+  background-color: var(--color-line);
+}
+
+/* --- Detalle del destino activo --- */
+.nearby__detail-name {
+  font-size: var(--text-xl);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-wide);
+  color: var(--color-green);
+  margin-bottom: var(--space-md);
+}
+
+.nearby__times {
+  display: flex;
+  gap: var(--space-xl);
+  margin-bottom: var(--space-md);
+}
+
+.nearby__time {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.nearby__time-icon {
+  display: inline-flex;
+  width: 24px;
+  height: 24px;
+  color: var(--color-green);
+}
+
+.nearby__time-value {
+  font-size: var(--text-lg);
+  color: var(--color-ink);
+}
+
+.nearby__detail-desc {
+  color: var(--color-ink-soft);
+}
+
+/* --- Marcador del mapa de entorno --- */
+.nearby__map {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: var(--space-xs);
+  min-height: 24rem;
+  padding: var(--space-lg);
+  background-color: var(--color-surface);
+  border: 1px dashed var(--color-line);
+  border-radius: var(--radius-lg);
+}
+
+.nearby__map-note {
+  max-width: 28ch;
+  color: var(--color-ink-soft);
+  font-size: var(--text-sm);
+}
+
+.nearby__map-attribution {
+  font-size: var(--text-xs);
+  color: var(--color-ink-soft);
+  opacity: 0.7;
+}
+
+@media (max-width: 60rem) {
+  .nearby__layout {
+    grid-template-columns: 1fr;
+    gap: var(--space-xl);
+  }
+
+  .nearby__map {
+    order: -1;
+    min-height: 16rem;
+  }
+}

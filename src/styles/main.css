@@ -32,10 +32,12 @@
 @import './sections/scroll-journey.css';
 @import './sections/security.css';
 @import './sections/connectivity.css';
+@import './sections/nearby.css';
 @import './sections/warehouses.css';
 @import './sections/map-3d.css';
 @import './sections/ideal.css';
 @import './sections/backing.css';
+@import './sections/documents.css';
 @import './sections/contact.css';
 
 /* Capa de tono: al final para que su transparencia gane a los fondos de sección. */
