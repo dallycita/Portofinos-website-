@@ -46,7 +46,9 @@ Menú en verde profundo → foto de portada a color real a pantalla completa (`o
 
 ## 3. Estructura propuesta (puede ajustarse)
 
-1. Menú · 2. Portada · 3. Cifras clave · 4. Seguridad y operación · 5. Conectividad (plano + rutas + tiempos) · 6. Bodegas (fichas interactivas) · 7. Mapa 3D interactivo · 8. Ideal para · 9. Respaldo (fase existente ya en operación) · 10. Contacto (formulario, WhatsApp, ubicación) · 11. Pie (datos y aviso legal).
+Página principal: Barra superior (menú, ES/EN, Agendar visita) · Portada · Cifras clave · Frase de marca · **01 Ubicación y conectividad** (recorrido 3D por scroll + "Qué hay cerca") · **02 Seguridad y operación** · **03 Bodegas** (galería horizontal + fichas) · **04 Experiencia 3D** (avance que lleva a `/experiencia-3d`) · Ideal para · Respaldo (fase existente en operación) · Documentos y condiciones · **05 Visita** (formulario, WhatsApp, ubicación) · Pie (datos y aviso legal).
+
+Página `/experiencia-3d`: mapa 3D a pantalla completa con selección de bodegas, ficha lateral y botón de agendar visita.
 
 ### Datos confirmados
 
@@ -61,21 +63,97 @@ NUNCA inventes datos. Todo dato faltante va como marcador `[POR CONFIRMAR]` dent
 
 ## 4. Decisiones técnicas (y por qué)
 
-- **Vite + JavaScript vanilla (módulos ES)**. Sin React ni frameworks: el sitio es de una página con secciones; un framework añade complejidad sin beneficio. Vite da recarga instantánea y build optimizado para publicar en GitHub Pages o Netlify.
-- **JSDoc + `// @ts-check` + `jsconfig.json` con `checkJs`**. Documentación tipo Javadoc en cada módulo y función, y VS Code detecta errores de tipos sin necesidad de TypeScript. Esto es lo que evita que un cambio rompa todo.
-- **Three.js (WebGL) SOLO en la sección del mapa 3D**, cargado con `import()` dinámico cuando la sección entra en pantalla (IntersectionObserver). Cargarlo en todo el sitio sería lento para un cliente corporativo en laptop.
-  - Fase actual: no hay modelo 3D del arquitecto. Construye un modelo **procedural simplificado** del parque con geometrías (4 bodegas con techo a dos aguas, patio de maniobras, vía interna, garita, autopista) a escala aproximada según las áreas.
-  - Deja preparado un `GLTFLoader` (con soporte DRACO) detrás de una interfaz común, para reemplazar el modelo procedural por un `.glb` exportado de Blender o del arquitecto **cambiando una sola línea de configuración**.
-  - Iluminación: `DirectionalLight` con sombras suaves + `RoomEnvironment` como mapa de entorno, para reflejos sutiles y realistas en techos metálicos. Materiales `MeshStandardMaterial`. Nada de efectos pesados de postproceso.
-  - Interacción: `OrbitControls` con límites (sin girar bajo el suelo ni alejarse de más), hover que resalta la bodega, clic que abre su ficha. Colores de estado: ámbar = disponible, plata = ocupada/por confirmar, verde con borde champán = seleccionada.
-  - Si WebGL no está disponible o el usuario prefiere movimiento reducido, mostrar el plano estático como alternativa.
-- **GSAP + ScrollTrigger** para transiciones entre secciones (fundidos, revelados con máscara `clip-path`) y para el giro suave de la cámara del mapa 3D al seleccionar una bodega.
-- **Plano arquitectónico en SVG que se dibuja al hacer scroll** (`stroke-dasharray` / `stroke-dashoffset` animados con ScrollTrigger) en la sección de conectividad: trazar el contorno del parque, la vía interna y el acceso desde la autopista. Es el gesto de "detalle" del sitio.
-- **vanilla-tilt.js** en las tarjetas de bodega: inclinación sutil (máx. 4°), solo en dispositivos con mouse; desactivado en táctil y con `prefers-reduced-motion`.
-- **Imágenes**: portada a pantalla completa con `object-fit: cover` y un zoom lento muy sutil (efecto Ken Burns, máx. 1.06) y parallax ligero. `loading="lazy"`, `srcset` y formatos WebP/AVIF generados en el build. Nada de pan/zoom/tilt en todas las fotos: un solo gesto por imagen.
-- **Curvas de movimiento propias** como tokens CSS en `tokens.css` (`--ease-standard`, `--ease-emphasized`, `--duration-fast/base/slow`) y reutilizadas también en GSAP desde un solo archivo de constantes. Todo movimiento respeta `prefers-reduced-motion`.
-- **Fichas interactivas de bodega**: tarjeta → panel lateral con metraje, especificaciones, ubicación en el plano, estado y botón "Solicitar ficha técnica". Comparador simple de hasta 3 bodegas. El mapa 3D y las fichas están sincronizados: seleccionar en uno resalta en el otro, mediante un pequeño estado compartido con eventos (sin librerías).
-- **Descartado a propósito**: fotos analógicas de empaques (no aplica a bodegas y es producción fotográfica, no código), scroll suavizado que secuestra el scroll del navegador (molesta a usuarios corporativos), efectos en todas las imágenes (restan seriedad).
+- **Vite + JavaScript vanilla (módulos ES)**. Sin React ni frameworks. Configúralo como multipágina (`index.html` y `experiencia-3d/index.html`), compartiendo estilos, datos y la escena 3D.
+- **JSDoc + `// @ts-check` + `jsconfig.json` con `checkJs`**.
+- **Three.js (WebGL) SOLO en el mapa 3D**, cargado con `import()` dinámico (IntersectionObserver).
+  - Modelo **procedural simplificado** del parque (4 bodegas con techo a dos aguas, patio, vía, garita, autopista) a escala aproximada según áreas.
+  - `GLTFLoader` (con DRACO) detrás de una interfaz común, para sustituir por un `.glb` cambiando una línea.
+  - Iluminación: `DirectionalLight` con sombras suaves + `RoomEnvironment`. Materiales `MeshStandardMaterial`. Sin postproceso pesado.
+  - `OrbitControls` con límites; hover resalta, clic abre ficha. Estado: ámbar = disponible, plata = ocupada/por confirmar, verde con borde champán = seleccionada.
+  - Sin WebGL o con movimiento reducido: plano estático como alternativa.
+- **GSAP + ScrollTrigger** para transiciones y el giro de cámara del mapa 3D.
+- **Plano SVG que se dibuja al hacer scroll** (DrawSVG) en conectividad: gesto de "detalle".
+- **vanilla-tilt.js** en tarjetas: inclinación sutil (máx. 4°), solo con mouse; desactivado en táctil y con `prefers-reduced-motion`.
+- **Imágenes**: portada `object-fit: cover` + Ken Burns sutil (máx. 1.06). `loading="lazy"`, `srcset`, WebP/AVIF. Un solo gesto por imagen.
+- **Curvas de movimiento propias** como tokens CSS y reutilizadas en GSAP desde un solo archivo. Todo respeta `prefers-reduced-motion`.
+- **Fichas interactivas**: tarjeta → panel lateral con metraje, especificaciones, ubicación, estado y botón. Comparador de hasta 3. Mapa 3D y fichas sincronizados vía estado compartido con eventos (sin librerías).
+- **Descartado**: fotos analógicas de empaques, efectos en todas las imágenes, sonido, cursores llamativos o efectos que tapen el contenido.
+
+## 4.1 Nivel de interacción: referencia Awwwards (Sites of the Day)
+
+El sitio debe sentirse al nivel de un Site of the Day de Awwwards, sin perder la seriedad corporativa. Cada interacción: fluida, rápida, opcional y entendible. Si un efecto estorba para leer o para encontrar una bodega, se quita.
+
+Dependencias: `three`, `gsap` (todos sus plugins gratuitos: ScrollTrigger, SplitText, Flip, DrawSVG), `lenis`, `vanilla-tilt`. Nada más sin justificarlo.
+
+Interacciones (en orden de prioridad):
+
+1. **Scroll suave con Lenis**, ligero, integrado con ScrollTrigger (no ScrollSmoother: mantiene scroll nativo y no rompe `sticky`). Se desactiva con `prefers-reduced-motion`.
+2. **Recorrido 3D guiado por scroll — "De la autopista a su andén"**: sección fijada donde la cámara avanza: Autopista → acceso → garita → patio → vía interna → bodegas. Texto breve por etapa. Pieza protagonista.
+3. **Mapa 3D interactivo**: la MISMA escena del recorrido, en modo libre. Se carga con `import()` al acercarse, tras mostrar la portada.
+4. **Transiciones de tono entre secciones**: fondo interpolado (verde profundo → verde → plata → claro) con ScrollTrigger.
+5. **Titulares con SplitText**: líneas suben desde una máscara. Solo titulares, nunca párrafos.
+6. **Bodegas en galería horizontal fijada**: 4 tarjetas avanzan en horizontal. Tarjeta → panel con GSAP Flip. En móvil, lista vertical.
+7. **Cifras con contador animado** (Fira Sans) en la banda plata.
+8. **Plano SVG que se dibuja** con DrawSVG + **preloader breve** (contorno en champán + contador 0–100, máx. 1.5 s, solo primera visita de sesión, nunca bloquea).
+9. **Cursor personalizado sutil** (solo `pointer: fine`): punto + anillo champán que crece sobre interactivos; "Ver ficha" sobre bodegas, "Arrastrar" sobre el mapa. Cursor del sistema visible en formularios.
+10. **Botones magnéticos** en CTAs ámbar (máx. 6 px) y relleno animado al hover.
+11. **"Ideal para" como lista tipográfica grande**: al hover, imagen/ícono flotante que sigue al cursor.
+12. **Menú inteligente**: se oculta al bajar, reaparece al subir, y pasa de verde profundo sólido a translúcido con desenfoque.
+
+## 4.2 Referencia principal: belgradearbor.rs/en
+
+Adaptar su lógica, NO copiar diseño, textos ni recursos:
+
+- **Narrativa por capítulos numerados (01–05)** con **indicador de progreso** (porcentaje o línea fina champán) que avanza con el scroll. Capítulos: 01 Ubicación y conectividad · 02 Seguridad · 03 Bodegas · 04 Experiencia 3D · 05 Visita.
+- **Grandes frases tipográficas** entre secciones (Nunito Sans 800, muy grandes, SplitText), alternando con imágenes a pantalla completa.
+- **Botón "Agendar visita" siempre visible** en la barra superior.
+- **Menú a pantalla completa** al abrir "Menú": fondo verde profundo, enlaces grandes numerados, transición con máscara.
+- **Selector de idioma ES / EN** en la barra (contenido inglés después; deja la estructura lista desde `src/data/`).
+- **"Qué hay cerca"**: mapa 3D de entorno (sección 4.3).
+- **Página propia de Experiencia 3D** (`/experiencia-3d`) con el mapa a pantalla completa, enlazada varias veces ("Explorar en 3D"). En la portada queda el recorrido guiado por scroll; la exploración libre vive en esta página.
+- **Sección de documentos y condiciones**: ficha técnica PDF por bodega y documentos del proyecto cuando existan.
+- **Motivo gráfico propio**: las líneas del plano y de la ruta (trazos finos champán que se dibujan con el scroll y conectan secciones). Con moderación.
+- **Aviso legal** en el pie.
+
+## 4.3 Mapa 3D de entorno — "Qué hay cerca" (capítulo 01)
+
+Sección a pantalla completa, dos columnas:
+
+**Columna izquierda — lista de destinos**
+
+- Etiqueta `QUÉ HAY CERCA` (Nunito Sans 600, mayúsculas espaciadas).
+- Destinos en tipografía muy grande (Nunito Sans 300, ~64 px). Activo en `--color-green` con línea vertical champán; inactivos en `--color-ink-soft` con opacidad reducida.
+- Debajo, tras una línea fina, el detalle del activo: nombre en mayúsculas, tiempos con íconos de línea (camión y auto) en Fira Sans, descripción 2–3 líneas.
+- Clic, teclado (flechas) y, en escritorio, avanza con el scroll mientras la sección está fijada.
+
+**Columna derecha — mapa 3D (Three.js, bajo demanda)**
+
+- Mapa de calles con **líneas finas** (sin texturas satelitales), perspectiva inclinada, fondo `--color-surface`. Secundarias en `--color-line`, Autopista más gruesa en `--color-silver` oscurecido, ruta del activo en `--color-green` dibujándose.
+- **Portofino como volumen 3D** (4 bodegas extruidas, verde con aristas champán) + pin con logotipo.
+- **Pines de destino**: círculo sobre tallo fino con nombre debajo. Inactivos champán; activo verde, más grande.
+- **Destinos fuera del mapa**: pin en el borde con flecha de dirección.
+- **Tarjeta de foto** junto al pin activo (esquinas redondeadas, fundido + escala sutil).
+- Cámara se desplaza con GSAP para encuadrar Portofino + destino. Usuario: solo hover y clic en pines (girar libre vive en `/experiencia-3d`).
+- Etiquetas de pines como HTML superpuesto (`CSS2DRenderer`).
+
+**Datos**
+
+- Calles de OpenStreetMap exportadas a GeoJSON simplificado en `src/data/map/` (sin API en vivo). Atribución "© OpenStreetMap contributors".
+- Destinos en `src/data/nearby-places.js`: nombre, coordenadas, tiempo camión, tiempo auto, descripción, foto. Sugeridos: Salcajá centro, Quetzaltenango, Cuatro Caminos, frontera con México, aeropuerto. Tiempos, descripciones y fotos `[POR CONFIRMAR]`; fotos pueden ser marcadores grises.
+
+**Móvil y accesibilidad**
+
+- Móvil: mapa arriba (más bajo), lista como fila horizontal deslizable con detalle del activo.
+- Sin WebGL o con movimiento reducido: imagen estática del mapa con pines; la lista sigue funcionando.
+- La lista es la fuente de verdad accesible.
+
+Reglas que no se negocian:
+
+- La foto de portada se muestra primero (LCP). El 3D, Lenis y los efectos pesados se cargan después.
+- Todo efecto tiene versión con `prefers-reduced-motion`.
+- En táctil: sin cursor personalizado, tilt, magnetismo ni galería horizontal fijada; 3D con `pixelRatio` limitado a 1.5.
+- Ninguna animación dura más de 1.2 s ni impide hacer clic o leer.
+- Cada interacción vive en su módulo en `src/animations/` o `src/components/`, se apaga desde `src/config/features.js`, y su falla nunca rompe el resto.
 
 ## 5. Arquitectura y orden del código
 
@@ -86,6 +164,7 @@ portofino-web/
 │   ├── images/           renders optimizados
 │   └── models/           futuros .glb
 ├── src/
+│   ├── config/           features.js (encender/apagar cada interacción), motion.js
 │   ├── data/             warehouses.js, site-content.js  ← ÚNICA fuente de datos y textos
 │   ├── styles/           tokens.css, base.css, layout.css, components/, sections/
 │   ├── components/       piezas reutilizables (warehouse-card, warehouse-panel, button…)
@@ -100,40 +179,34 @@ portofino-web/
 └── README.md             cómo instalar, correr, construir y publicar
 ```
 
-Regla central: **los datos y los textos viven solo en `src/data/`**. Cambiar un metraje, un estado o un texto debe hacerse en un solo lugar y reflejarse en tarjetas, fichas, mapa 3D y comparador. Esto también deja listo el sitio para una futura versión en inglés.
+Regla central: **los datos y los textos viven solo en `src/data/`**. Un cambio de metraje, estado o texto se hace en un solo lugar y se refleja en tarjetas, fichas, mapa 3D y comparador. También deja listo el sitio para una versión en inglés.
 
 ## 6. Convenciones (escribe el código como lo haría un ingeniero de software humano y cuidadoso)
 
-- Nombres claros y descriptivos en inglés para variables, funciones y archivos (`selectedWarehouseId`, `createWarehouseCard()`, `warehouse-panel.js`); sin abreviaturas crípticas ni nombres genéricos (`data`, `obj`, `temp`, `handle2`).
-- **JSDoc en español** en cada archivo (descripción del módulo), cada función exportada (`@param`, `@returns`, `@example` cuando ayude) y cada tipo de datos (`@typedef` para Warehouse, SiteContent, etc.).
-- Comentarios en español solo donde expliquen el **porqué**, no lo obvio.
+- Nombres claros y descriptivos en inglés (`selectedWarehouseId`, `createWarehouseCard()`, `warehouse-panel.js`); sin abreviaturas crípticas ni genéricos (`data`, `obj`, `temp`, `handle2`).
+- **JSDoc en español** en cada archivo, cada función exportada (`@param`, `@returns`, `@example`) y cada tipo (`@typedef`).
+- Comentarios en español solo donde expliquen el **porqué**.
 - Funciones cortas con una sola responsabilidad. Módulos pequeños. Sin números mágicos: constantes con nombre.
-- CSS con metodología BEM (`.warehouse-card__title--available`), un archivo por componente y sección, solo variables de `tokens.css`, cero colores sueltos.
-- HTML semántico y accesible: `<button>` y `<a>` reales, `alt` en imágenes, foco visible, contraste AA, navegable con teclado, `aria-` donde corresponda.
-- ESLint + Prettier configurados; el código debe pasar sin advertencias.
-- Rendimiento objetivo: Lighthouse ≥ 90 en rendimiento y accesibilidad.
+- CSS con BEM, un archivo por componente y sección, solo variables de `tokens.css`, cero colores sueltos.
+- HTML semántico y accesible: `<button>` y `<a>` reales, `alt`, foco visible, contraste AA, teclado, `aria-`.
+- ESLint + Prettier sin advertencias. Lighthouse ≥ 90 en rendimiento y accesibilidad.
 
 ## 6.1 Git y commits (obligatorio)
 
-- **Autora de todos los commits: `dallycita`.** Nunca aparece Claude como autor ni como colaborador.
-- **Prohibido** agregar líneas `Co-Authored-By`, "Generated with Claude Code" o cualquier mención a Claude o a IA en mensajes de commit, pull requests, comentarios del código o el README.
-- Cada commit es **atómico**: un solo cambio lógico, que deja el proyecto funcionando. Nunca mezcles en un commit cambios de estilos, lógica y datos sin relación.
-- Mensajes en español con Conventional Commits, en imperativo y concretos: `feat: agrega panel lateral de ficha de bodega`, `fix: corrige contraste de etiquetas sobre plata`, `refactor: separa la escena 3D en módulos`, `style:`, `docs:`, `chore:`. Si el cambio necesita contexto, agrega un cuerpo breve explicando el porqué.
-- Antes de cada commit: el código pasa ESLint y Prettier y `npm run build` funciona.
-- No hagas `push` ni crees ramas o pull requests sin que yo lo pida.
+- **Autora de todos los commits: `dallycita`.** Nunca aparece Claude como autor ni colaborador.
+- **Prohibido** `Co-Authored-By`, "Generated with Claude Code" o cualquier mención a Claude o IA en commits, PRs, comentarios o el README.
+- Cada commit **atómico**: un solo cambio lógico que deja el proyecto funcionando. No mezclar estilos, lógica y datos sin relación.
+- Mensajes en español, Conventional Commits, imperativo y concretos (`feat:`, `fix:`, `refactor:`, `style:`, `docs:`, `chore:`). Cuerpo breve cuando haga falta.
+- Antes de cada commit: pasa ESLint y Prettier y `npm run build` funciona.
+- No hacer `push` ni crear ramas o PRs sin que el cliente lo pida.
 
-## 7. Forma de trabajo (ahorra tiempo y tokens)
+## 7. Forma de trabajo
 
-Trabaja por fases y **detente al final de cada una** con un resumen breve (qué hiciste, qué falta, qué necesitas de mí). No reescribas archivos completos para cambios pequeños; edita solo lo necesario. No repitas este brief en tus respuestas.
+Trabaja por fases y **detente al final de cada una** con un resumen breve. No reescribas archivos completos para cambios pequeños. No repitas este brief en tus respuestas.
 
-- **Fase 1 — Base**. Antes de cualquier commit, en este orden:
-  1. Configura la identidad de Git **solo para este repositorio**: `git config user.name "dallycita"`. Para `user.email`, revisa si ya está configurado (`git config user.email`); si no lo está, **pregúntame el correo** de mi cuenta de GitHub y no lo inventes.
-  2. Crea `.claude/settings.json` con el contenido que desactiva la firma de Claude Code en commits y PRs.
-  3. Copia las reglas de la sección 6.1 a `CLAUDE.md`.
-  4. Luego: estructura de carpetas, Vite, ESLint/Prettier/jsconfig, `.gitignore`, tokens, tipografía, archivos de datos con `[POR CONFIRMAR]`, README.
-  5. Haz el primer commit y muestra la salida de `git log -1 --format="%an <%ae>%n%n%B"` para comprobar que la autora es dallycita y que el mensaje no menciona a Claude.
-- **Fase 2 — Primera pantalla**: menú, portada aprobada y banda de cifras, responsive.
+- **Fase 1 — Base**: identidad de Git local, `.claude/settings.json`, `CLAUDE.md`, estructura, Vite, ESLint/Prettier/jsconfig, tokens, datos con `[POR CONFIRMAR]`, README, primer commit.
+- **Fase 2 — Primera pantalla**: menú, portada, banda de cifras, responsive.
 - **Fase 3 — Secciones**: seguridad, conectividad con plano SVG animado, bodegas, ideal para, respaldo, contacto, pie.
-- **Fase 4 — Interacción**: fichas, panel lateral, comparador, tilt, animaciones de scroll.
-- **Fase 5 — Mapa 3D**: escena procedural, sincronización con fichas, alternativa estática.
+- **Fase 4 — Interacción**: Lenis, transiciones de tono, SplitText, cifras animadas, preloader, fichas con Flip, galería horizontal, comparador, tilt, cursor, botones magnéticos, menú inteligente (sección 4.1).
+- **Fase 5 — 3D**: mapa 3D de entorno "Qué hay cerca" (4.3), escena procedural del parque, recorrido guiado por scroll, modo mapa libre, sincronización con fichas, alternativa estática.
 - **Fase 6 — Pulido**: imágenes optimizadas, accesibilidad, Lighthouse, publicación.

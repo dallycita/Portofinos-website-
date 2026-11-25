@@ -11,11 +11,28 @@ detalle, elegancia sobria). No es un sitio de lujo ni "creativo".
 
 ## Stack
 
-- **Vite + JavaScript vanilla** (módulos ES). Sin frameworks.
+- **Vite + JavaScript vanilla** (módulos ES). Sin frameworks. **Multipágina**:
+  `index.html` (portada) y `experiencia-3d/index.html` (mapa 3D a pantalla completa),
+  compartiendo estilos, datos y la escena 3D.
 - **JSDoc + `// @ts-check` + `jsconfig.json` con `checkJs`** para tipado sin TypeScript.
+  (`@types/three` instalado solo para tipos; no se type-chequea el JS interno de gsap.)
 - **Three.js** solo en el mapa 3D, con `import()` dinámico vía IntersectionObserver.
-- **GSAP + ScrollTrigger** para animaciones de scroll.
+- **GSAP + ScrollTrigger + SplitText + Flip + DrawSVG** (todos gratuitos) para animación.
+- **Lenis** para scroll suave (ligero, integrado con ScrollTrigger, se apaga con
+  `prefers-reduced-motion`).
 - **vanilla-tilt.js** para inclinación sutil de tarjetas (solo con mouse).
+
+## Interacción (nivel Awwwards, ver BRIEF §4.1–4.3)
+
+- Cada interacción (scroll suave, transiciones de tono, SplitText, cifras animadas,
+  preloader, fichas con Flip, galería horizontal, tilt, cursor, botones magnéticos, menú
+  inteligente, recorrido 3D) vive en **su propio módulo** y se enciende/apaga desde
+  **`src/config/features.js`**. Su falla nunca debe romper el resto del sitio.
+- Toda animación: respeta `prefers-reduced-motion` (sin movimiento, contenido visible),
+  dura ≤ 1.2 s y nunca impide leer ni hacer clic.
+- En táctil: sin cursor personalizado, tilt, magnetismo ni galería horizontal fijada.
+- La foto de portada es el LCP: se muestra primero; 3D, Lenis y efectos pesados, después.
+- Las constantes de movimiento (duraciones y curvas) viven en **`src/config/motion.js`**.
 
 ## Reglas de código (sección 6 del brief)
 
