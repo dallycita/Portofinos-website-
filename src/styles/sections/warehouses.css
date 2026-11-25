@@ -47,3 +47,18 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Galería horizontal (escritorio): las tarjetas forman una fila que desborda y
+   se desplaza con el scroll mientras la sección está fijada. */
+.warehouses--horizontal .warehouses__grid {
+  display: flex;
+  flex-wrap: nowrap;
+  width: max-content;
+  gap: var(--space-xl);
+  will-change: transform;
+}
+
+.warehouses--horizontal .warehouses__item {
+  width: 24rem;
+  flex: 0 0 auto;
+}

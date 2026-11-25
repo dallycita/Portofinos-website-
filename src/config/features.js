@@ -26,10 +26,11 @@
  * @property {boolean} scrollReveals - Revelado de bloques al entrar en pantalla.
  * @property {boolean} floorPlanDraw - Dibujo del plano SVG al entrar en pantalla.
  * @property {boolean} map3d - Mapa 3D del parque.
- * @property {boolean} customCursor - Cursor personalizado (aún no implementado).
- * @property {boolean} preloader - Preloader breve de primera visita (aún no implementado).
- * @property {boolean} horizontalGallery - Galería horizontal de bodegas (aún no implementado).
- * @property {boolean} scrollJourney3d - Recorrido 3D guiado por scroll (aún no implementado).
+ * @property {boolean} customCursor - Cursor personalizado.
+ * @property {boolean} preloader - Preloader breve de primera visita.
+ * @property {boolean} horizontalGallery - Galería horizontal de bodegas.
+ * @property {boolean} idealFloatingImage - Medio flotante en la lista "Ideal para".
+ * @property {boolean} scrollJourney3d - Recorrido 3D guiado por scroll.
  * @property {boolean} nearbyMap3d - Mapa 3D "Qué hay cerca" (aún no implementado).
  */
 
@@ -55,6 +56,7 @@ export const features = {
   scrollJourney3d: true,
   customCursor: true,
   preloader: true,
-  horizontalGallery: false,
+  horizontalGallery: true,
+  idealFloatingImage: true,
   nearbyMap3d: false,
 };

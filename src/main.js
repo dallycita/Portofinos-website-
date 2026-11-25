@@ -41,6 +41,8 @@ import { setupSplitHeadings } from './animations/split-headings.js';
 import { setupCounters } from './animations/counters.js';
 import { setupMagneticButtons } from './animations/magnetic-buttons.js';
 import { setupCardTilt } from './animations/card-tilt.js';
+import { setupHorizontalGallery } from './animations/horizontal-gallery.js';
+import { setupFloatingMedia } from './animations/floating-media.js';
 import { query } from './utils/dom.js';
 
 /**
@@ -122,6 +124,12 @@ function setupInteractions(header) {
   }
   if (features.warehouseTilt) {
     setupCardTilt();
+  }
+  if (features.horizontalGallery) {
+    setupHorizontalGallery();
+  }
+  if (features.idealFloatingImage) {
+    setupFloatingMedia();
   }
   if (features.scrollJourney3d) {
     setupScrollJourney();

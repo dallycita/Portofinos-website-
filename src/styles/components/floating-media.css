@@ -1,0 +1,46 @@
+/*
+ * floating-media.css — Recuadro flotante que sigue al cursor ("Ideal para").
+ * Marcador con el nombre del perfil hasta tener fotos definitivas.
+ */
+
+.floating-media {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: var(--z-overlay);
+  display: flex;
+  align-items: flex-end;
+  width: 15rem;
+  height: 10rem;
+  padding: var(--space-md);
+  background: var(--gradient-green);
+  border: 1px solid var(--color-champagne);
+  border-radius: var(--radius-md);
+  translate: -50% -50%;
+  opacity: 0;
+  scale: 0.9;
+  pointer-events: none;
+  transition:
+    opacity var(--duration-base) var(--ease-standard),
+    scale var(--duration-base) var(--ease-emphasized);
+}
+
+.floating-media--visible {
+  opacity: 1;
+  scale: 1;
+}
+
+.floating-media__label {
+  font-family: var(--font-data-condensed);
+  font-size: var(--text-sm);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-wide);
+  color: var(--color-champagne);
+}
+
+/* En táctil o con movimiento reducido no se usa. */
+@media (hover: none), (prefers-reduced-motion: reduce) {
+  .floating-media {
+    display: none;
+  }
+}

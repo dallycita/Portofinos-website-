@@ -1,32 +1,49 @@
 /*
- * ideal.css — Cuadrícula de perfiles objetivo.
+ * ideal.css — "Ideal para" como lista tipográfica grande.
  */
 
-.ideal-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: var(--space-lg);
+.ideal-list {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--color-line);
 }
 
-.ideal-card {
-  padding: var(--space-lg);
-  border-top: 3px solid var(--color-champagne);
-  background-color: var(--color-surface);
-  border-radius: 0 0 var(--radius-md) var(--radius-md);
+.ideal-list__item {
+  padding-block: var(--space-lg);
+  border-bottom: 1px solid var(--color-line);
 }
 
-.ideal-card__title {
+.ideal-list__head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-md);
+}
+
+.ideal-list__number {
   font-size: var(--text-lg);
+  color: var(--color-champagne);
+}
+
+.ideal-list__title {
+  font-size: var(--text-3xl);
   color: var(--color-green);
-  margin-bottom: var(--space-sm);
+  transition: color var(--duration-fast) var(--ease-standard);
 }
 
-.ideal-card__description {
+.ideal-list__desc {
+  margin-top: var(--space-xs);
+  padding-left: calc(var(--text-lg) + var(--space-md));
   color: var(--color-ink-soft);
+  max-width: 54ch;
 }
 
-@media (max-width: 60rem) {
-  .ideal-grid {
-    grid-template-columns: 1fr;
+/* En escritorio con el medio flotante activo, el perfil activo se realza. */
+.ideal-list__item:hover .ideal-list__title {
+  color: var(--color-ink);
+}
+
+@media (max-width: 40rem) {
+  .ideal-list__desc {
+    padding-left: 0;
   }
 }

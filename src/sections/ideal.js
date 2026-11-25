@@ -1,10 +1,13 @@
 // @ts-check
 
 /**
- * ideal.js — Sección "Ideal para".
+ * ideal.js — Sección "Ideal para" como lista tipográfica grande.
  *
- * Presenta los perfiles de empresa a los que el parque atiende mejor, para que
- * el cliente objetivo se reconozca. Lee los perfiles de `data/site-content.js`.
+ * Presenta los perfiles objetivo como una lista de títulos grandes. En
+ * escritorio, al pasar el cursor por cada perfil aparece un medio flotante que
+ * lo sigue (ver `animations/floating-media.js`); la descripción queda siempre
+ * visible para que el contenido sea accesible sin depender del efecto. Lee los
+ * perfiles de `data/site-content.js`.
  *
  * @module sections/ideal
  */
@@ -14,23 +17,36 @@ import { createSectionHeading } from '../components/section-heading.js';
 import { idealProfiles } from '../data/site-content.js';
 
 /**
- * Crea la tarjeta de un perfil objetivo.
- * @param {import('../data/site-content.js').IdealProfile} profile - Perfil a mostrar.
- * @returns {HTMLLIElement} Tarjeta del perfil.
+ * Crea un ítem de la lista de perfiles.
+ * @param {import('../data/site-content.js').IdealProfile} profile - Perfil.
+ * @param {number} index - Posición (0..n-1) para numerar y enlazar el medio.
+ * @returns {HTMLLIElement} Ítem de la lista.
  */
-function createProfileCard(profile) {
+function createProfileItem(profile, index) {
+  const number = createElement('span', {
+    className: 'ideal-list__number data-figure--condensed',
+    text: String(index + 1).padStart(2, '0'),
+    attrs: { 'aria-hidden': 'true' },
+  });
   const title = createElement('h3', {
-    className: 'ideal-card__title',
+    className: 'ideal-list__title',
     text: profile.title,
   });
   const description = createElement('p', {
-    className: 'ideal-card__description',
+    className: 'ideal-list__desc',
     text: profile.description,
   });
 
   return createElement('li', {
-    className: 'ideal-card',
-    children: [title, description],
+    className: 'ideal-list__item',
+    attrs: { 'data-media-label': profile.title },
+    children: [
+      createElement('div', {
+        className: 'ideal-list__head',
+        children: [number, title],
+      }),
+      description,
+    ],
   });
 }
 
@@ -48,8 +64,8 @@ export function createIdealSection() {
   });
 
   const list = createElement('ul', {
-    className: 'ideal-grid',
-    children: idealProfiles.map(createProfileCard),
+    className: 'ideal-list',
+    children: idealProfiles.map(createProfileItem),
   });
 
   const inner = createElement('div', {
