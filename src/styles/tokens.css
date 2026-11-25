@@ -20,6 +20,16 @@
   --color-ink-soft: #4a524f; /* Texto secundario */
   --color-white: #ffffff;
 
+  /* Derivados de la paleta para estados (hover, velos). No son colores nuevos:
+     son el ámbar un paso más profundo y un velo tenue de champán. */
+  --color-amber-strong: #c0912f; /* Ámbar en hover de botón primario */
+  --overlay-champagne: rgba(200, 176, 138, 0.14); /* Velo de champán en hover */
+
+  /* Líneas de champán translúcidas para separadores sobre verde profundo */
+  --line-champagne-strong: rgba(200, 176, 138, 0.3);
+  --line-champagne-soft: rgba(200, 176, 138, 0.18);
+  --line-champagne-faint: rgba(200, 176, 138, 0.12);
+
   /* Gradiente permitido: solo entre verde y verde profundo */
   --gradient-green: linear-gradient(
     160deg,

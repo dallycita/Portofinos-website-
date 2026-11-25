@@ -1,0 +1,96 @@
+// @ts-check
+
+/**
+ * hero.js — Sección de portada (primera pantalla).
+ *
+ * Construye la portada aprobada: foto a pantalla completa (`object-fit: cover`,
+ * con un zoom lento muy sutil tipo Ken Burns) y, superpuesto, un panel verde
+ * sólido con línea superior champán, etiqueta, titular, texto y dos botones.
+ * Si aún no hay foto (`hero.image === null`), el panel se apoya sobre el verde
+ * de marca, que se ve intencional. Todo el contenido viene de `data/`.
+ *
+ * @module sections/hero
+ */
+
+import { createElement } from '../utils/dom.js';
+import { createButton } from '../components/button.js';
+import { hero } from '../data/site-content.js';
+
+/**
+ * Crea la capa de medio (foto o verde de marca) de la portada.
+ * @returns {HTMLDivElement} Contenedor de la imagen de fondo.
+ */
+function createMedia() {
+  const media = createElement('div', { className: 'hero__media' });
+
+  // Solo se inserta la foto si el cliente ya la entregó; nunca una inventada.
+  if (hero.image) {
+    const image = createElement('img', {
+      className: 'hero__image',
+      attrs: {
+        src: hero.image,
+        alt: hero.imageAlt,
+        fetchpriority: 'high',
+        decoding: 'async',
+      },
+    });
+    media.append(image);
+  }
+
+  return media;
+}
+
+/**
+ * Crea el panel verde con el mensaje principal y las dos llamadas a la acción.
+ * @returns {HTMLDivElement} Panel de la portada.
+ */
+function createPanel() {
+  const topLine = createElement('span', {
+    className: 'hero__rule',
+    attrs: { 'aria-hidden': 'true' },
+  });
+
+  const eyebrow = createElement('p', {
+    className: 'eyebrow hero__eyebrow',
+    text: hero.eyebrow,
+  });
+
+  const title = createElement('h1', {
+    className: 'hero__title',
+    text: hero.title,
+    attrs: { id: 'hero-title' },
+  });
+  const lead = createElement('p', { className: 'hero__lead', text: hero.lead });
+
+  const actions = createElement('div', {
+    className: 'hero__actions',
+    children: [
+      createButton({ label: hero.primaryCta, variant: 'primary', href: '#bodegas' }),
+      createButton({ label: hero.secondaryCta, variant: 'secondary', href: '#contacto' }),
+    ],
+  });
+
+  return createElement('div', {
+    className: 'hero__panel',
+    children: [topLine, eyebrow, title, lead, actions],
+  });
+}
+
+/**
+ * Crea la sección de portada completa.
+ * @returns {HTMLElement} Elemento `<section>` de la portada.
+ * @example
+ * document.querySelector('#contenido')?.append(createHeroSection());
+ */
+export function createHeroSection() {
+  const inner = createElement('div', {
+    className: 'hero__inner container',
+    children: [createPanel()],
+  });
+
+  return createElement('section', {
+    className: 'hero',
+    attrs: { id: 'inicio', 'aria-labelledby': 'hero-title' },
+    children: [createMedia(), inner],
+  });
+}

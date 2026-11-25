@@ -11,14 +11,26 @@
  */
 
 import './styles/main.css';
+import { createSiteHeader } from './components/site-header.js';
+import { createHeroSection } from './sections/hero.js';
+import { createStatsSection } from './sections/stats.js';
+import { query } from './utils/dom.js';
 
 /**
- * Inicializa el sitio. En esta fase solo deja listo el punto de arranque;
- * el montaje de secciones se agrega en las siguientes fases.
+ * Inicializa el sitio: monta el menú antes del contenido y las secciones de la
+ * primera pantalla dentro de `<main>`. Las secciones siguientes se agregan en
+ * las fases posteriores.
  * @returns {void}
  */
 function initSite() {
-  // Las secciones se montarán aquí en las fases 2 a 5.
+  const main = query('#contenido');
+  if (!main) {
+    // El punto de montaje debe existir en index.html; si falta, es un error de build.
+    throw new Error('No se encontró el contenedor principal #contenido.');
+  }
+
+  document.body.prepend(createSiteHeader());
+  main.append(createHeroSection(), createStatsSection());
 }
 
 initSite();

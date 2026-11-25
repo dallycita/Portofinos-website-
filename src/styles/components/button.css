@@ -1,0 +1,54 @@
+/*
+ * button.css — Botón/enlace de acción.
+ * Variantes: primary (relleno ámbar) y secondary (borde champán sobre verde).
+ */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  padding: var(--space-sm) var(--space-lg);
+  font-family: var(--font-brand);
+  font-weight: var(--weight-button);
+  font-size: var(--text-base);
+  line-height: 1;
+  border: 2px solid transparent;
+  border-radius: var(--radius-md);
+  transition:
+    transform var(--duration-fast) var(--ease-standard),
+    background-color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
+}
+
+.button:hover {
+  transform: translateY(-1px);
+}
+
+.button:active {
+  transform: translateY(0);
+}
+
+/* Principal: relleno ámbar con texto oscuro (único uso del ámbar: acción). */
+.button--primary {
+  background-color: var(--color-amber);
+  color: var(--color-amber-ink);
+  border-color: var(--color-amber);
+}
+
+.button--primary:hover {
+  background-color: var(--color-amber-strong);
+  border-color: var(--color-amber-strong);
+}
+
+/* Secundaria: borde champán sobre fondo verde (vive dentro de bloques verdes). */
+.button--secondary {
+  background-color: transparent;
+  color: var(--color-white);
+  border-color: var(--color-champagne);
+}
+
+.button--secondary:hover {
+  background-color: var(--overlay-champagne);
+}

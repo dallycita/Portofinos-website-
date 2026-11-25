@@ -1,0 +1,103 @@
+/*
+ * hero.css — Portada a pantalla completa con panel verde superpuesto.
+ */
+
+.hero {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  /* Ocupa la pantalla restante bajo el menú fijo. svh evita saltos en móvil. */
+  min-height: calc(100svh - var(--header-height));
+  overflow: hidden;
+  /* Verde de marca de respaldo: si no hay foto, el panel se apoya aquí. */
+  background: var(--gradient-green);
+}
+
+.hero__media {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.hero__image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* Zoom lento muy sutil (Ken Burns, máx. 1.06): un solo gesto por imagen. */
+  animation: hero-ken-burns 22s var(--ease-standard) forwards;
+}
+
+@keyframes hero-ken-burns {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.06);
+  }
+}
+
+.hero__inner {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  padding-block: var(--space-2xl);
+}
+
+/* --- Panel verde sólido con el mensaje --- */
+.hero__panel {
+  max-width: 40rem;
+  padding: var(--space-xl);
+  background: var(--gradient-green);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+}
+
+.hero__rule {
+  display: block;
+  width: 3.5rem;
+  height: 2px;
+  margin-bottom: var(--space-md);
+  background-color: var(--color-champagne);
+}
+
+.hero__eyebrow {
+  color: var(--color-champagne);
+  margin-bottom: var(--space-sm);
+}
+
+.hero__title {
+  color: var(--color-white);
+  font-size: var(--text-4xl);
+  margin-bottom: var(--space-md);
+}
+
+.hero__lead {
+  color: var(--color-silver);
+  font-size: var(--text-lg);
+  max-width: 46ch;
+  margin-bottom: var(--space-xl);
+}
+
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+}
+
+/* En pantallas muy angostas, los botones ocupan todo el ancho para el pulgar. */
+@media (max-width: 32rem) {
+  .hero__panel {
+    padding: var(--space-lg);
+  }
+
+  .hero__actions .button {
+    flex: 1 1 100%;
+  }
+}
+
+/* Sin foto superpuesta, el panel no necesita sombra fuerte: el fondo ya es verde. */
+.hero:not(:has(.hero__image)) .hero__panel {
+  box-shadow: none;
+  background: transparent;
+  padding-inline: 0;
+}

@@ -1,0 +1,133 @@
+/*
+ * site-header.css — Menú principal fijo en verde profundo.
+ * Desktop: marca + navegación horizontal. Móvil: navegación colapsable.
+ */
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-header);
+  background-color: var(--color-green-deep);
+  border-bottom: 1px solid var(--line-champagne-soft); /* línea champán tenue */
+}
+
+.site-header__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-lg);
+  min-height: var(--header-height);
+}
+
+/* --- Marca --- */
+.site-header__brand {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+}
+
+.site-header__brand-name {
+  font-weight: var(--weight-heading);
+  font-size: var(--text-xl);
+  color: var(--color-white);
+  letter-spacing: var(--tracking-wide);
+}
+
+.site-header__brand-kicker {
+  font-weight: var(--weight-label);
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-label);
+  color: var(--color-champagne);
+}
+
+/* --- Navegación (desktop) --- */
+.site-header__list {
+  display: flex;
+  align-items: center;
+  gap: var(--space-lg);
+}
+
+.site-header__link {
+  display: inline-block;
+  padding: var(--space-2xs) 0;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-label);
+  color: var(--color-silver);
+  letter-spacing: var(--tracking-wide);
+  border-bottom: 2px solid transparent;
+  transition:
+    color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard);
+}
+
+.site-header__link:hover,
+.site-header__link:focus-visible {
+  color: var(--color-white);
+  border-bottom-color: var(--color-champagne);
+}
+
+/* --- Botón de menú (solo móvil) --- */
+.site-header__toggle {
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  width: 44px;
+  height: 44px;
+  padding: 0 10px;
+  background: transparent;
+  border: 1px solid var(--line-champagne-strong);
+  border-radius: var(--radius-sm);
+}
+
+.site-header__toggle span {
+  display: block;
+  height: 2px;
+  width: 100%;
+  background-color: var(--color-champagne);
+  transition: transform var(--duration-fast) var(--ease-standard);
+}
+
+/* --- Responsive: colapsa la navegación bajo el botón --- */
+@media (max-width: 52rem) {
+  .site-header__toggle {
+    display: flex;
+  }
+
+  .site-header__nav {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: var(--header-height);
+    background-color: var(--color-green-deep);
+    border-bottom: 1px solid var(--line-champagne-soft);
+    /* Oculto por defecto; se revela al abrir el menú. */
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows var(--duration-base) var(--ease-standard);
+  }
+
+  .site-header__list {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    overflow: hidden;
+    padding-inline: var(--gutter);
+  }
+
+  .site-header__item {
+    border-top: 1px solid var(--line-champagne-faint);
+  }
+
+  .site-header__link {
+    display: block;
+    padding: var(--space-md) 0;
+    font-size: var(--text-base);
+    border-bottom: none;
+  }
+
+  .site-header--open .site-header__nav {
+    grid-template-rows: 1fr;
+  }
+}

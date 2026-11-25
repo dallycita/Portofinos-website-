@@ -44,7 +44,10 @@ export const navItems = [
 
 /**
  * Contenido de la portada (primera pantalla).
- * @type {{ eyebrow: string, title: string, lead: string, primaryCta: string, secondaryCta: string, imageAlt: string }}
+ * `image` es la ruta de la foto de portada en `public/images`. Mientras el
+ * cliente no entregue la foto se deja en `null`: el panel se apoya sobre el
+ * verde de marca. NUNCA se pone una foto inventada.
+ * @type {{ eyebrow: string, title: string, lead: string, primaryCta: string, secondaryCta: string, image: string | null, imageAlt: string }}
  */
 export const hero = {
   eyebrow: 'Parque Industrial Portofino',
@@ -52,6 +55,7 @@ export const hero = {
   lead: 'Un parque industrial en Salcajá, Quetzaltenango, con acceso directo a la autopista y control de acceso perimetral, pensado para empresas que no negocian la seguridad ni la logística.',
   primaryCta: 'Ver bodega disponible',
   secondaryCta: 'Solicitar información',
+  image: null,
   imageAlt:
     'Vista del Parque Industrial Portofino con sus bodegas junto a la Autopista Los Altos.',
 };

@@ -9,3 +9,11 @@
 @import './tokens.css';
 @import './base.css';
 @import './layout.css';
+
+/* Componentes */
+@import './components/button.css';
+@import './components/site-header.css';
+
+/* Secciones */
+@import './sections/hero.css';
+@import './sections/stats.css';

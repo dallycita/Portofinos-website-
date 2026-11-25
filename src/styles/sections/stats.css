@@ -1,0 +1,45 @@
+/*
+ * stats.css — Banda de cifras clave en plata.
+ * Sobre plata el texto va en verde (nunca blanco).
+ */
+
+.stats__list {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-lg);
+}
+
+.stats__item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+  padding-left: var(--space-lg);
+  /* Línea fina de separación entre cifras, en el mismo verde del texto. */
+  border-left: 2px solid var(--color-green);
+}
+
+.stats__value {
+  font-size: var(--text-3xl);
+  font-weight: 500;
+  line-height: var(--leading-tight);
+  color: var(--color-green);
+}
+
+.stats__label {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-label);
+  color: var(--color-green);
+}
+
+/* Tablet: dos columnas. Móvil: una. */
+@media (max-width: 52rem) {
+  .stats__list {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 30rem) {
+  .stats__list {
+    grid-template-columns: 1fr;
+  }
+}
