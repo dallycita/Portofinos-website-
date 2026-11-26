@@ -46,7 +46,28 @@ import { setupMagneticButtons } from './animations/magnetic-buttons.js';
 import { setupCardTilt } from './animations/card-tilt.js';
 import { setupHorizontalGallery } from './animations/horizontal-gallery.js';
 import { setupFloatingMedia } from './animations/floating-media.js';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { query } from './utils/dom.js';
+
+/**
+ * Ejecuta la activación de una interacción de forma aislada: si falla, lo
+ * registra y sigue con las demás, para que un efecto roto nunca tumbe el resto
+ * del sitio (ver BRIEF §4.3).
+ * @param {string} label - Nombre de la interacción (para el mensaje de error).
+ * @param {boolean} enabled - Si la bandera de la interacción está activa.
+ * @param {() => void} run - Función que activa la interacción.
+ * @returns {void}
+ */
+function safeRun(label, enabled, run) {
+  if (!enabled) {
+    return;
+  }
+  try {
+    run();
+  } catch (error) {
+    console.error(`La interacción "${label}" falló y se omitió:`, error);
+  }
+}
 
 /**
  * Activa la animación de dibujo del plano de la sección de conectividad.
@@ -95,56 +116,38 @@ function mountStructure(main) {
  */
 function setupInteractions(header) {
   // El scroll suave primero: otras animaciones se acompasan a él.
-  if (features.smoothScroll) {
-    setupSmoothScroll();
-  }
-  if (features.customCursor) {
-    setupCustomCursor();
-  }
-  if (features.toneTransitions) {
-    setupToneTransitions();
-  }
-  if (features.smartHeader) {
-    setupSmartHeader(header);
-  }
-  if (features.chapterProgress) {
-    setupChapterProgress();
-  }
+  safeRun('scroll suave', features.smoothScroll, setupSmoothScroll);
+  safeRun('cursor personalizado', features.customCursor, setupCustomCursor);
+  safeRun('transiciones de tono', features.toneTransitions, setupToneTransitions);
+  safeRun('menú inteligente', features.smartHeader, () => setupSmartHeader(header));
+  safeRun('progreso por capítulos', features.chapterProgress, setupChapterProgress);
 
-  // Fichas y comparador (leen del store compartido).
-  setupWarehousePanel();
-  setupComparator();
+  // Fichas y comparador (leen del store compartido): base, siempre activos.
+  safeRun('panel de ficha', true, setupWarehousePanel);
+  safeRun('comparador', true, setupComparator);
 
-  if (features.floorPlanDraw) {
-    setupConnectivityPlan();
+  safeRun('dibujo del plano', features.floorPlanDraw, setupConnectivityPlan);
+  safeRun('revelado al scroll', features.scrollReveals, setupScrollReveals);
+  safeRun('titulares SplitText', features.splitHeadings, setupSplitHeadings);
+  safeRun('cifras animadas', features.animatedCounters, setupCounters);
+  safeRun('botones magnéticos', features.magneticButtons, setupMagneticButtons);
+  safeRun('tilt de tarjetas', features.warehouseTilt, setupCardTilt);
+  safeRun('galería horizontal', features.horizontalGallery, setupHorizontalGallery);
+  safeRun('medio flotante', features.idealFloatingImage, setupFloatingMedia);
+  safeRun('recorrido 3D', features.scrollJourney3d, setupScrollJourney);
+  safeRun('mapa 3D', features.map3d, setupMap3d);
+}
+
+/**
+ * Recalcula las medidas de ScrollTrigger cuando las fuentes terminan de cargar,
+ * para que los `pin` (recorrido, galería) partan de dimensiones correctas.
+ * @returns {void}
+ */
+function refreshScrollOnFontsReady() {
+  if (!document.fonts?.ready) {
+    return;
   }
-  if (features.scrollReveals) {
-    setupScrollReveals();
-  }
-  if (features.splitHeadings) {
-    setupSplitHeadings();
-  }
-  if (features.animatedCounters) {
-    setupCounters();
-  }
-  if (features.magneticButtons) {
-    setupMagneticButtons();
-  }
-  if (features.warehouseTilt) {
-    setupCardTilt();
-  }
-  if (features.horizontalGallery) {
-    setupHorizontalGallery();
-  }
-  if (features.idealFloatingImage) {
-    setupFloatingMedia();
-  }
-  if (features.scrollJourney3d) {
-    setupScrollJourney();
-  }
-  if (features.map3d) {
-    setupMap3d();
-  }
+  document.fonts.ready.then(() => ScrollTrigger.refresh()).catch(() => {});
 }
 
 /**
@@ -160,12 +163,11 @@ function initSite() {
 
   // El preloader (primera visita) se muestra antes de montar; el sitio se
   // construye debajo y nunca queda bloqueado.
-  if (features.preloader) {
-    setupPreloader();
-  }
+  safeRun('preloader', features.preloader, setupPreloader);
 
   const header = mountStructure(main);
   setupInteractions(header);
+  refreshScrollOnFontsReady();
 }
 
 initSite();
