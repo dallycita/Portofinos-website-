@@ -145,7 +145,7 @@ export const brandStatement = {
  * @type {{ eyebrow: string, title: string, lead: string, primaryCta: string, secondaryCta: string, image: string | null, imageAlt: string }}
  */
 export const hero = {
-  eyebrow: 'Parque Industrial Portofino',
+  eyebrow: 'Bodegas en renta · Fase 2',
   title: 'Bodegas corporativas sobre el Libramiento de Salcajá',
   lead: 'Un parque industrial en Salcajá, Quetzaltenango, con acceso directo al libramiento y control de acceso perimetral, pensado para empresas que no negocian la seguridad ni la logística.',
   primaryCta: 'Ver bodegas disponibles',

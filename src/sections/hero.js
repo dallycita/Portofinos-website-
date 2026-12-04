@@ -14,6 +14,7 @@
 
 import { createElement } from '../utils/dom.js';
 import { createButton } from '../components/button.js';
+import { buildFloorPlanMarkup } from '../components/floor-plan-svg.js';
 import { hero, heroFacts } from '../data/site-content.js';
 
 /**
@@ -101,9 +102,24 @@ export function createHeroSection() {
     children: [createPanel()],
   });
 
+  const children = [createMedia()];
+
+  // Sin foto, el plano del parque en champán tenue llena la pantalla como motivo
+  // de marca (detalle), en vez de dejar un vacío. Con foto, no se dibuja.
+  if (!hero.image) {
+    const decor = createElement('div', {
+      className: 'hero__decor',
+      attrs: { 'aria-hidden': 'true' },
+    });
+    decor.innerHTML = buildFloorPlanMarkup('hero');
+    children.push(decor);
+  }
+
+  children.push(inner);
+
   return createElement('section', {
     className: 'hero',
     attrs: { id: 'inicio', 'aria-labelledby': 'hero-title' },
-    children: [createMedia(), inner],
+    children,
   });
 }

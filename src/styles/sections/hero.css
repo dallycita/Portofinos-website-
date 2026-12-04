@@ -5,7 +5,7 @@
 .hero {
   position: relative;
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   /* Ocupa la pantalla restante bajo el menú fijo. svh evita saltos en móvil. */
   min-height: calc(100svh - var(--header-height));
   overflow: hidden;
@@ -17,6 +17,43 @@
   position: absolute;
   inset: 0;
   z-index: 0;
+}
+
+/* Sin foto: el plano del parque en champán tenue llena el lado derecho como
+   motivo de marca, para que la portada no se sienta vacía. */
+.hero__decor {
+  position: absolute;
+  top: 50%;
+  right: -6%;
+  z-index: 0;
+  width: 60%;
+  transform: translateY(-50%);
+  opacity: 0.4;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 38%);
+  mask-image: linear-gradient(90deg, transparent, #000 38%);
+}
+
+.hero__decor .floor-plan__svg {
+  width: 100%;
+  height: auto;
+}
+
+/* Todo el plano decorativo en trazo champán, sin rellenos ni etiquetas. */
+.hero__decor [data-draw] {
+  stroke: var(--color-champagne);
+  fill: none;
+  stroke-width: 1.5;
+}
+
+.hero__decor text {
+  display: none;
+}
+
+@media (max-width: 64rem) {
+  .hero__decor {
+    display: none;
+  }
 }
 
 .hero__image {
