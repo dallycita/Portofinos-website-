@@ -62,6 +62,22 @@ Mapeo a secciones del sitio:
 
 Cuando lleguen, van a `public/images/` y se enlazan desde `src/data/`.
 
+## Modelo 3D (diferencia conocida)
+
+El parque real tiene **forma de Z** (la fase existente es perpendicular a la
+Fase 2, según las vistas aéreas e isométricos). El modelo procedural actual
+(`src/three/site-map-3d/models/procedural-model.js`) es una **fila recta**
+simplificada. Cuando se entregue el plano acotado o un `.glb`, se reemplaza
+cambiando `MODEL_SOURCE` en `config.js` (ya preparado) y la forma real queda
+reflejada en el recorrido y el mapa libre.
+
+## Galería y documentos (implementados)
+
+- Galería "El parque en imágenes" con las vistas V-02 a V-09 y sus descripciones
+  (`src/data/renders.js`); marcadores hasta que lleguen las imágenes.
+- Documentos del proyecto con la lista real del proveedor (`projectDocuments` en
+  `src/data/site-content.js`), todos pendientes de archivo.
+
 ## Contacto del proveedor (no publicar)
 
 Inversiones Espacios (visualización), Juanmarco Menes, +502 4097 7741,
