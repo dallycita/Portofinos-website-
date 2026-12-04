@@ -42,8 +42,26 @@ export const TBD = '[POR CONFIRMAR]';
  * @property {string} name - Nombre legible ("Bodega 03").
  * @property {number} areaSquareMeters - Área en metros cuadrados (dato confirmado).
  * @property {WarehouseStatus} status - Estado comercial actual.
+ * @property {string[]} features - Características físicas confirmadas (visibles en los renders).
  * @property {WarehouseSpec[]} specs - Especificaciones técnicas (varias pueden ser `TBD`).
  */
+
+/**
+ * Características físicas confirmadas, comunes a las bodegas de la Fase 2.
+ * Provienen de la memoria de visualización y de los renders (portón con alero,
+ * acceso peatonal, estacionamiento al frente, calle de servicio). Son datos
+ * confirmados, a diferencia de las especificaciones técnicas (altura, piso,
+ * energía…), que siguen pendientes.
+ * @returns {string[]} Lista de características confirmadas.
+ */
+function createConfirmedFeatures() {
+  return [
+    'Portón de carga con alero',
+    'Acceso peatonal independiente',
+    'Estacionamiento frente a la bodega',
+    'Calle de servicio de doble sentido',
+  ];
+}
 
 /**
  * Especificaciones técnicas comunes, todas pendientes de confirmación.
@@ -75,6 +93,7 @@ export const warehouses = [
     name: 'Bodega 01',
     areaSquareMeters: 1146.5,
     status: 'unconfirmed',
+    features: createConfirmedFeatures(),
     specs: createPendingSpecs(),
   },
   {
@@ -83,6 +102,7 @@ export const warehouses = [
     name: 'Bodega 02',
     areaSquareMeters: 1146.5,
     status: 'unconfirmed',
+    features: createConfirmedFeatures(),
     specs: createPendingSpecs(),
   },
   {
@@ -91,6 +111,7 @@ export const warehouses = [
     name: 'Bodega 03',
     areaSquareMeters: 1146.5,
     status: 'available',
+    features: createConfirmedFeatures(),
     specs: createPendingSpecs(),
   },
   {
@@ -99,6 +120,7 @@ export const warehouses = [
     name: 'Bodega 04',
     areaSquareMeters: 1521.0,
     status: 'unconfirmed',
+    features: createConfirmedFeatures(),
     specs: createPendingSpecs(),
   },
 ];

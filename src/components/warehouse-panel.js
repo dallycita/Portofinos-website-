@@ -63,6 +63,18 @@ const FOCUSABLE_SELECTOR =
   'a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex="-1"])';
 
 /**
+ * Crea la lista de características confirmadas de una bodega.
+ * @param {import('../data/warehouses.js').Warehouse} warehouse - Bodega.
+ * @returns {HTMLUListElement} Lista de características.
+ */
+function createFeaturesList(warehouse) {
+  const items = warehouse.features.map((feature) =>
+    createElement('li', { className: 'warehouse-panel__feature', text: feature })
+  );
+  return createElement('ul', { className: 'warehouse-panel__features', children: items });
+}
+
+/**
  * Crea la lista de especificaciones técnicas de una bodega.
  * @param {import('../data/warehouses.js').Warehouse} warehouse - Bodega.
  * @returns {HTMLDListElement} Lista de especificaciones.
@@ -240,10 +252,22 @@ export function setupWarehousePanel() {
       children: [requestButton, compareButton],
     });
 
+    const featuresTitle = createElement('p', {
+      className: 'warehouse-panel__group-title',
+      text: 'Características',
+    });
+    const specsTitle = createElement('p', {
+      className: 'warehouse-panel__group-title',
+      text: 'Especificaciones técnicas',
+    });
+
     body.replaceChildren(
       eyebrow,
       areaLabel,
       areaValue,
+      featuresTitle,
+      createFeaturesList(warehouse),
+      specsTitle,
       createSpecsList(warehouse),
       actions
     );

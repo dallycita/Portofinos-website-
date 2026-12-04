@@ -96,6 +96,40 @@ body.has-open-panel {
   margin-bottom: var(--space-lg);
 }
 
+.warehouse-panel__group-title {
+  margin-top: var(--space-lg);
+  margin-bottom: var(--space-sm);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-label);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-label);
+  color: var(--color-champagne);
+}
+
+.warehouse-panel__features {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  margin-bottom: var(--space-md);
+}
+
+.warehouse-panel__feature {
+  position: relative;
+  padding-left: var(--space-lg);
+  color: var(--color-ink);
+}
+
+/* Viñeta en champán (línea fina), coherente con el motivo del plano. */
+.warehouse-panel__feature::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.7em;
+  width: 10px;
+  height: 1px;
+  background-color: var(--color-champagne);
+}
+
 .warehouse-panel__specs {
   margin-bottom: var(--space-xl);
 }
