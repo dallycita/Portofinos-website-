@@ -156,6 +156,18 @@ export const hero = {
 };
 
 /**
+ * Datos clave de la portada: lo esencial que un interesado necesita ver de
+ * inmediato (dónde, cuánto, disponibilidad, acceso). Solo datos confirmados.
+ * @type {Array<{ label: string, value: string }>}
+ */
+export const heroFacts = [
+  { label: 'Ubicación', value: 'Salcajá, Quetzaltenango' },
+  { label: 'Fase 2', value: '4 bodegas · 4,960.50 m²' },
+  { label: 'Disponibilidad', value: '4 bodegas disponibles' },
+  { label: 'Acceso', value: 'Directo al libramiento' },
+];
+
+/**
  * Una cifra clave para la banda de estadísticas.
  * @typedef {object} KeyFigure
  * @property {string} value - Valor a destacar (texto, puede incluir unidades).

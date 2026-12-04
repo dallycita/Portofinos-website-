@@ -28,6 +28,7 @@
 /* Secciones */
 @import './sections/hero.css';
 @import './sections/stats.css';
+@import './sections/availability.css';
 @import './sections/brand-statement.css';
 @import './sections/scroll-journey.css';
 @import './sections/security.css';

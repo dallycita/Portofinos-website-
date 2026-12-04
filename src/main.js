@@ -16,6 +16,7 @@ import { createSiteHeader } from './components/site-header.js';
 import { createSiteFooter } from './components/site-footer.js';
 import { createHeroSection } from './sections/hero.js';
 import { createStatsSection } from './sections/stats.js';
+import { createAvailabilitySection } from './sections/availability.js';
 import { createBrandStatementSection } from './sections/brand-statement.js';
 import {
   createScrollJourneySection,
@@ -94,6 +95,7 @@ function mountStructure(main) {
   main.append(
     createHeroSection(),
     createStatsSection(),
+    createAvailabilitySection(),
     createBrandStatementSection(),
     createScrollJourneySection(),
     createConnectivitySection(),

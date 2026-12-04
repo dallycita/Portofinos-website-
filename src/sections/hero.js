@@ -14,7 +14,7 @@
 
 import { createElement } from '../utils/dom.js';
 import { createButton } from '../components/button.js';
-import { hero } from '../data/site-content.js';
+import { hero, heroFacts } from '../data/site-content.js';
 
 /**
  * Crea la capa de medio (foto o verde de marca) de la portada.
@@ -72,8 +72,21 @@ function createPanel() {
 
   return createElement('div', {
     className: 'hero__panel',
-    children: [topLine, eyebrow, title, lead, actions],
+    children: [topLine, eyebrow, title, lead, actions, createFacts()],
   });
+}
+
+/**
+ * Crea la franja de datos clave de la portada (ubicación, área, disponibilidad,
+ * acceso), para que el interesado entienda la oferta de un vistazo.
+ * @returns {HTMLDListElement} Lista de datos clave.
+ */
+function createFacts() {
+  const items = heroFacts.flatMap((fact) => [
+    createElement('dt', { className: 'hero__fact-label', text: fact.label }),
+    createElement('dd', { className: 'hero__fact-value', text: fact.value }),
+  ]);
+  return createElement('dl', { className: 'hero__facts', children: items });
 }
 
 /**
