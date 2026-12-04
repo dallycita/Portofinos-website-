@@ -24,7 +24,7 @@ import { securityFeatures } from '../data/site-content.js';
 function createFeatureCard(feature, index) {
   const number = createElement('span', {
     className: 'security-card__number data-figure--condensed',
-    text: String(index).padStart(2, '0'),
+    text: String(index + 1).padStart(2, '0'),
     attrs: { 'aria-hidden': 'true' },
   });
   const title = createElement('h3', {
