@@ -60,5 +60,5 @@ export const features = {
   horizontalGallery: true,
   idealFloatingImage: true,
   flipFichas: true,
-  nearbyMap3d: false,
+  nearbyMap3d: true,
 };

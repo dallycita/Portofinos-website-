@@ -6,17 +6,21 @@
  * Columna izquierda: lista grande de destinos; el activo se resalta y debajo se
  * muestra su detalle (tiempos en camión y auto, descripción). Funciona con clic
  * y con el teclado (flechas), y es la fuente de verdad accesible. Columna
- * derecha: el mapa 3D de entorno, que se montará cuando existan las coordenadas
- * y el GeoJSON de calles; mientras tanto, un marcador. Todo sale de `data/`.
+ * derecha: un mapa 3D de entorno (`three/nearby-map`) con los destinos en su
+ * dirección y distancia reales; lista y mapa se sincronizan. Sin WebGL o con
+ * movimiento reducido, se conserva la lista y un aviso. Todo sale de `data/`.
  *
  * @module sections/nearby
  */
 
-import { createElement } from '../utils/dom.js';
+import { createElement, query } from '../utils/dom.js';
 import { createSectionHeading } from '../components/section-heading.js';
 import { createPendingTag } from '../components/pending-tag.js';
-import { nearbyPlaces } from '../data/nearby-places.js';
+import { nearbyPlaces, parkLocationIsApproximate } from '../data/nearby-places.js';
 import { isPending } from '../data/warehouses.js';
+import { isWebglAvailable } from '../utils/webgl.js';
+import { prefersReducedMotion } from '../utils/environment.js';
+import { features } from '../config/features.js';
 
 /** Íconos de línea (camión y auto) para los tiempos. */
 const ICONS = {
@@ -45,7 +49,7 @@ function createTimeRow(mode, value) {
 }
 
 /**
- * Crea la sección "Qué hay cerca" y conecta su interacción.
+ * Crea la sección "Qué hay cerca".
  * @returns {HTMLElement} Elemento `<section>`.
  * @example
  * document.querySelector('#contenido')?.append(createNearbySection());
@@ -57,57 +61,18 @@ export function createNearbySection() {
     id: 'que-hay-cerca-title',
   });
 
-  // Detalle del destino activo (región viva para lectores de pantalla).
-  const detailName = createElement('h3', { className: 'nearby__detail-name' });
-  const detailTimes = createElement('div', { className: 'nearby__times' });
-  const detailDescription = createElement('p', { className: 'nearby__detail-desc' });
-  const detail = createElement('div', {
-    className: 'nearby__detail',
-    attrs: { 'aria-live': 'polite' },
-    children: [detailName, detailTimes, detailDescription],
-  });
-
-  /** @type {HTMLButtonElement[]} */
-  const optionButtons = [];
-
-  /**
-   * Muestra el detalle del destino indicado y marca su opción como activa.
-   * @param {number} index - Índice del destino.
-   * @returns {void}
-   */
-  function setActive(index) {
-    const place = nearbyPlaces[index];
-    if (!place) {
-      return;
-    }
-    optionButtons.forEach((button, buttonIndex) => {
-      const isActive = buttonIndex === index;
-      button.classList.toggle('nearby__option--active', isActive);
-      button.tabIndex = isActive ? 0 : -1;
-      button.setAttribute('aria-selected', String(isActive));
-    });
-
-    detailName.textContent = place.name;
-    detailDescription.replaceChildren();
-    if (isPending(place.description)) {
-      detailDescription.append(createPendingTag());
-    } else {
-      detailDescription.textContent = place.description;
-    }
-    detailTimes.replaceChildren(
-      createTimeRow('truck', place.truckTime),
-      createTimeRow('car', place.carTime)
-    );
-  }
-
-  const options = nearbyPlaces.map((place, index) => {
+  const options = nearbyPlaces.map((place) => {
     const button = createElement('button', {
       className: 'nearby__option',
       text: place.name,
-      attrs: { type: 'button', role: 'option', 'aria-selected': 'false', tabindex: '-1' },
+      attrs: {
+        type: 'button',
+        role: 'option',
+        'aria-selected': 'false',
+        tabindex: '-1',
+        'data-place-id': place.id,
+      },
     });
-    button.addEventListener('click', () => setActive(index));
-    optionButtons.push(button);
     return createElement('li', { children: [button] });
   });
 
@@ -117,25 +82,9 @@ export function createNearbySection() {
     children: options,
   });
 
-  // Navegación con flechas entre destinos.
-  list.addEventListener('keydown', (event) => {
-    const current = optionButtons.findIndex(
-      (button) => button === document.activeElement
-    );
-    if (current === -1) {
-      return;
-    }
-    let next = current;
-    if (event.key === 'ArrowDown') {
-      next = (current + 1) % optionButtons.length;
-    } else if (event.key === 'ArrowUp') {
-      next = (current - 1 + optionButtons.length) % optionButtons.length;
-    } else {
-      return;
-    }
-    event.preventDefault();
-    setActive(next);
-    optionButtons[next].focus();
+  const detail = createElement('div', {
+    className: 'nearby__detail',
+    attrs: { 'aria-live': 'polite', 'data-nearby-detail': '' },
   });
 
   const column = createElement('div', {
@@ -143,25 +92,26 @@ export function createNearbySection() {
     children: [list, createElement('hr', { className: 'nearby__divider' }), detail],
   });
 
-  // Columna derecha: marcador del mapa de entorno (pendiente de datos geográficos).
-  const mapPlaceholder = createElement('div', {
+  // Columna derecha: host del mapa 3D + aviso de respaldo.
+  const fallback = createElement('p', {
+    className: 'nearby__map-note',
+    text: 'Vista de mapa no disponible en este dispositivo. La lista muestra cada destino.',
+  });
+  const attribution = createElement('p', {
+    className: 'nearby__map-attribution',
+    text: parkLocationIsApproximate
+      ? 'Ubicaciones de referencia · el pin del parque es aproximado.'
+      : 'Ubicaciones de referencia.',
+  });
+  const map = createElement('div', {
     className: 'nearby__map',
-    attrs: { 'data-nearby-map': '', 'aria-hidden': 'true' },
-    children: [
-      createElement('p', {
-        className: 'nearby__map-note',
-        text: 'Mapa de entorno 3D — pendiente de confirmar ubicaciones y calles.',
-      }),
-      createElement('p', {
-        className: 'nearby__map-attribution',
-        text: '© OpenStreetMap contributors',
-      }),
-    ],
+    attrs: { 'data-nearby-map': '' },
+    children: [fallback, attribution],
   });
 
   const layout = createElement('div', {
     className: 'nearby__layout',
-    children: [column, mapPlaceholder],
+    children: [column, map],
   });
 
   const inner = createElement('div', {
@@ -169,11 +119,121 @@ export function createNearbySection() {
     children: [heading, layout],
   });
 
-  setActive(0);
-
   return createElement('section', {
     className: 'section nearby',
     attrs: { id: 'que-hay-cerca', 'aria-labelledby': 'que-hay-cerca-title' },
     children: [inner],
   });
+}
+
+/**
+ * Activa la interacción de "Qué hay cerca": sincroniza la lista con el detalle y,
+ * si se puede, con el mapa 3D (carga diferida). Debe llamarse tras montar.
+ * @returns {void}
+ * @example
+ * setupNearby();
+ */
+export function setupNearby() {
+  const section = query('.nearby');
+  const detail = query('[data-nearby-detail]');
+  const mapHost = /** @type {HTMLElement | null} */ (query('[data-nearby-map]'));
+  if (!(section instanceof HTMLElement) || !(detail instanceof HTMLElement) || !mapHost) {
+    return;
+  }
+  const detailElement = detail;
+
+  const buttons = /** @type {HTMLButtonElement[]} */ (
+    Array.from(section.querySelectorAll('.nearby__option'))
+  );
+
+  /** @type {{ selectPlace: (id: string, moveCamera?: boolean) => void } | null} */
+  let mapController = null;
+
+  /**
+   * Muestra el detalle de un destino, marca su opción y (opcional) mueve el mapa.
+   * @param {string} id - Id del destino.
+   * @param {boolean} [syncMap] - Si debe pedir al mapa que lo encuadre.
+   * @returns {void}
+   */
+  function setActive(id, syncMap = true) {
+    const place = nearbyPlaces.find((item) => item.id === id);
+    if (!place) {
+      return;
+    }
+    buttons.forEach((button) => {
+      const isActive = button.dataset.placeId === id;
+      button.classList.toggle('nearby__option--active', isActive);
+      button.tabIndex = isActive ? 0 : -1;
+      button.setAttribute('aria-selected', String(isActive));
+    });
+
+    const name = createElement('h3', {
+      className: 'nearby__detail-name',
+      text: place.name,
+    });
+    const times = createElement('div', {
+      className: 'nearby__times',
+      children: [
+        createTimeRow('truck', place.truckTime),
+        createTimeRow('car', place.carTime),
+      ],
+    });
+    const description = createElement('p', { className: 'nearby__detail-desc' });
+    if (isPending(place.description)) {
+      description.append(createPendingTag());
+    } else {
+      description.textContent = place.description;
+    }
+    detailElement.replaceChildren(name, times, description);
+
+    if (syncMap && mapController) {
+      mapController.selectPlace(id);
+    }
+  }
+
+  for (const button of buttons) {
+    button.addEventListener('click', () => setActive(button.dataset.placeId ?? ''));
+  }
+
+  // Navegación con flechas entre destinos.
+  const listElement = section.querySelector('.nearby__list');
+  listElement?.addEventListener('keydown', (event) => {
+    const keyboardEvent = /** @type {KeyboardEvent} */ (event);
+    const current = buttons.findIndex((button) => button === document.activeElement);
+    if (current === -1) {
+      return;
+    }
+    let next = current;
+    if (keyboardEvent.key === 'ArrowDown') {
+      next = (current + 1) % buttons.length;
+    } else if (keyboardEvent.key === 'ArrowUp') {
+      next = (current - 1 + buttons.length) % buttons.length;
+    } else {
+      return;
+    }
+    keyboardEvent.preventDefault();
+    buttons[next].focus();
+    setActive(buttons[next].dataset.placeId ?? '');
+  });
+
+  // Estado inicial (sin mover el mapa todavía).
+  setActive(nearbyPlaces[0].id, false);
+
+  // Mapa 3D: solo si su bandera está activa, con WebGL y sin movimiento reducido.
+  if (!features.nearbyMap3d || prefersReducedMotion() || !isWebglAvailable()) {
+    section.classList.add('nearby--no-map');
+    return;
+  }
+  import('../three/nearby-map/index.js')
+    .then(async ({ createNearbyMap }) => {
+      mapController = await createNearbyMap({
+        host: mapHost,
+        onSelect: (id) => setActive(id, false),
+      });
+      section.classList.add('nearby--map-live');
+    })
+    .catch((error) => {
+      console.error('No se pudo iniciar el mapa de entorno:', error);
+      section.classList.add('nearby--no-map');
+    });
 }

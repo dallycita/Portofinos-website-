@@ -24,7 +24,7 @@ import {
 } from './sections/scroll-journey.js';
 import { createSecuritySection } from './sections/security.js';
 import { createConnectivitySection } from './sections/connectivity.js';
-import { createNearbySection } from './sections/nearby.js';
+import { createNearbySection, setupNearby } from './sections/nearby.js';
 import { createWarehousesSection } from './sections/warehouses.js';
 import { createMap3dSection, setupMap3d } from './sections/map-3d.js';
 import { createGallerySection } from './sections/gallery.js';
@@ -129,6 +129,7 @@ function setupInteractions(header) {
   // Fichas y comparador (leen del store compartido): base, siempre activos.
   safeRun('panel de ficha', true, setupWarehousePanel);
   safeRun('comparador', true, setupComparator);
+  safeRun('qué hay cerca', true, setupNearby);
 
   safeRun('dibujo del plano', features.floorPlanDraw, setupConnectivityPlan);
   safeRun('revelado al scroll', features.scrollReveals, setupScrollReveals);

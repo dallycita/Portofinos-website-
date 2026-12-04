@@ -1,13 +1,15 @@
 // @ts-check
 
 /**
- * nearby-places.js — Destinos cercanos para la sección "Qué hay cerca".
+ * nearby-places.js — Destinos cercanos y ubicación del parque ("Qué hay cerca").
  *
- * ÚNICA fuente de los destinos del entorno. Los NOMBRES son reales (lugares
- * públicos conocidos); los tiempos de traslado, descripciones, coordenadas y
- * fotos aún NO están confirmados y se marcan con `TBD` o `null`. La capa de
- * presentación muestra la etiqueta de pendiente en vez de inventar un valor.
- * Las coordenadas se usarán para situar los pines en el mapa 3D cuando existan.
+ * ÚNICA fuente de los destinos del entorno y de la referencia geográfica usada
+ * por el mapa 3D. Las COORDENADAS de los lugares públicos (Salcajá,
+ * Quetzaltenango, aeropuerto) son reales, tomadas de fuentes públicas; las de
+ * Cuatro Caminos y la frontera son aproximadas de referencia. La coordenada del
+ * PARQUE es aproximada (sobre el Libramiento de Salcajá) y debe reemplazarse por
+ * el pin exacto de Google Maps cuando el cliente lo confirme — nunca se inventa
+ * un dato como definitivo. Los tiempos, descripciones y fotos siguen pendientes.
  *
  * @module data/nearby-places
  */
@@ -15,9 +17,19 @@
 import { TBD } from './warehouses.js';
 
 /**
- * Coordenada geográfica, o `null` mientras no se confirme.
- * @typedef {{ latitude: number, longitude: number } | null} GeoPoint
+ * Coordenada geográfica en grados decimales.
+ * @typedef {{ latitude: number, longitude: number }} GeoPoint
  */
+
+/**
+ * Referencia geográfica del parque (aproximada, sobre el Libramiento de Salcajá).
+ * PENDIENTE: reemplazar por el pin exacto de Google Maps del cliente.
+ * @type {GeoPoint}
+ */
+export const parkLocation = { latitude: 14.8835, longitude: -91.456 };
+
+/** `true` si la coordenada del parque aún es aproximada (no el pin oficial). */
+export const parkLocationIsApproximate = true;
 
 /**
  * Un destino cercano al parque.
@@ -27,12 +39,14 @@ import { TBD } from './warehouses.js';
  * @property {string} truckTime - Tiempo en camión, o `TBD`.
  * @property {string} carTime - Tiempo en auto, o `TBD`.
  * @property {string} description - Descripción breve, o `TBD`.
- * @property {GeoPoint} coordinates - Coordenadas para el mapa, o `null`.
+ * @property {GeoPoint} coordinates - Coordenadas reales (aproximadas donde se indica).
+ * @property {boolean} approximate - `true` si la coordenada es de referencia, no exacta.
  * @property {string | null} photo - Ruta de la foto, o `null` (marcador).
  */
 
 /**
- * Destinos cercanos sugeridos. Nombres reales; el resto pendiente de confirmar.
+ * Destinos cercanos. Coordenadas de fuentes públicas; tiempos, descripciones y
+ * fotos pendientes de confirmar.
  * @type {NearbyPlace[]}
  */
 export const nearbyPlaces = [
@@ -42,7 +56,8 @@ export const nearbyPlaces = [
     truckTime: TBD,
     carTime: TBD,
     description: TBD,
-    coordinates: null,
+    coordinates: { latitude: 14.8796, longitude: -91.457 },
+    approximate: false,
     photo: null,
   },
   {
@@ -51,7 +66,8 @@ export const nearbyPlaces = [
     truckTime: TBD,
     carTime: TBD,
     description: TBD,
-    coordinates: null,
+    coordinates: { latitude: 14.8446, longitude: -91.5232 },
+    approximate: false,
     photo: null,
   },
   {
@@ -60,7 +76,18 @@ export const nearbyPlaces = [
     truckTime: TBD,
     carTime: TBD,
     description: TBD,
-    coordinates: null,
+    coordinates: { latitude: 14.905, longitude: -91.42 },
+    approximate: true,
+    photo: null,
+  },
+  {
+    id: 'aeropuerto',
+    name: 'Aeropuerto Los Altos',
+    truckTime: TBD,
+    carTime: TBD,
+    description: TBD,
+    coordinates: { latitude: 14.8661, longitude: -91.502 },
+    approximate: false,
     photo: null,
   },
   {
@@ -69,16 +96,8 @@ export const nearbyPlaces = [
     truckTime: TBD,
     carTime: TBD,
     description: TBD,
-    coordinates: null,
-    photo: null,
-  },
-  {
-    id: 'aeropuerto',
-    name: 'Aeropuerto',
-    truckTime: TBD,
-    carTime: TBD,
-    description: TBD,
-    coordinates: null,
+    coordinates: { latitude: 15.63, longitude: -91.98 },
+    approximate: true,
     photo: null,
   },
 ];

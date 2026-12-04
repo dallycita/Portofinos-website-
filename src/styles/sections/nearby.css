@@ -104,29 +104,76 @@
   color: var(--color-ink-soft);
 }
 
-/* --- Marcador del mapa de entorno --- */
+/* --- Mapa de entorno 3D --- */
 .nearby__map {
+  position: relative;
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
-  gap: var(--space-xs);
-  min-height: 24rem;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-sm);
+  min-height: 28rem;
+  height: clamp(28rem, 56vh, 34rem);
   padding: var(--space-lg);
+  overflow: hidden;
   background-color: var(--color-surface);
-  border: 1px dashed var(--color-line);
+  border: 1px solid var(--color-line);
   border-radius: var(--radius-lg);
+}
+
+.nearby-map__canvas,
+.nearby-map__labels {
+  position: absolute;
+  inset: 0;
+}
+
+.nearby-map__labels {
+  pointer-events: none;
+  overflow: hidden;
+}
+
+/* Etiquetas HTML de los pines (nítidas, con las fuentes del sitio). */
+.nearby-map__label {
+  padding: 2px var(--space-xs);
+  font-family: var(--font-brand);
+  font-weight: var(--weight-label);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+  border-radius: var(--radius-sm);
+  transform: translateY(-50%);
+}
+
+.nearby-map__label--park {
+  color: var(--color-amber-ink);
+  background-color: var(--color-amber);
+}
+
+.nearby-map__label--place {
+  color: var(--color-green);
+  background-color: var(--color-white);
+  border: 1px solid var(--color-line);
 }
 
 .nearby__map-note {
   max-width: 28ch;
+  text-align: center;
   color: var(--color-ink-soft);
   font-size: var(--text-sm);
 }
 
+/* Con el mapa activo, el aviso de respaldo se oculta. */
+.nearby--map-live .nearby__map-note {
+  display: none;
+}
+
 .nearby__map-attribution {
+  position: absolute;
+  left: var(--space-md);
+  bottom: var(--space-sm);
+  z-index: 1;
   font-size: var(--text-xs);
   color: var(--color-ink-soft);
-  opacity: 0.7;
+  opacity: 0.75;
 }
 
 @media (max-width: 60rem) {
