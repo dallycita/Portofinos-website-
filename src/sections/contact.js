@@ -3,11 +3,11 @@
 /**
  * contact.js — Sección "Contacto": formulario y canales de contacto.
  *
- * El formulario es accesible y valida en el navegador. Como el canal de envío
- * (correo/WhatsApp) aún está `[POR CONFIRMAR]`, al enviar NO se finge un envío:
- * se muestra un aviso honesto de que el canal está en configuración. Cuando el
- * cliente confirme el correo en `data/site-content.js`, el envío podrá cablearse
- * (p. ej. a un `mailto:` o a un endpoint) desde un solo lugar.
+ * El formulario pide lo mínimo (nombre, teléfono y correo) y, al enviarlo, abre
+ * WhatsApp con el mensaje ya escrito hacia el número del parque, para que el
+ * lead llegue de inmediato sin backend. Mientras el número de WhatsApp esté
+ * `[POR CONFIRMAR]`, NO se finge un envío: se muestra un aviso honesto. Basta
+ * confirmar `contact.whatsapp` en `data/site-content.js` para activarlo.
  *
  * @module sections/contact
  */
@@ -17,6 +17,7 @@ import { createSectionHeading } from '../components/section-heading.js';
 import { createPendingTag } from '../components/pending-tag.js';
 import { contact } from '../data/site-content.js';
 import { isPending } from '../data/warehouses.js';
+import { buildWhatsappUrl } from '../utils/whatsapp.js';
 
 /**
  * Crea un campo de formulario (etiqueta + control) accesible.
@@ -26,6 +27,7 @@ import { isPending } from '../data/warehouses.js';
  * @param {string} field.type - Tipo del `input` (o 'textarea').
  * @param {boolean} [field.required] - Si el campo es obligatorio.
  * @param {string} [field.autocomplete] - Valor de `autocomplete` para el navegador.
+ * @param {string} [field.placeholder] - Texto de ejemplo dentro del control.
  * @returns {HTMLDivElement} Grupo etiqueta + control.
  */
 function createField(field) {
@@ -60,11 +62,33 @@ function createField(field) {
   if (field.autocomplete) {
     control.setAttribute('autocomplete', field.autocomplete);
   }
+  if (field.placeholder) {
+    control.setAttribute('placeholder', field.placeholder);
+  }
 
   return createElement('div', {
     className: 'contact-form__field',
     children: [label, control],
   });
+}
+
+/**
+ * Arma el texto del lead que se envía por WhatsApp.
+ * @param {{ nombre: string, telefono: string, correo: string, mensaje: string }} lead - Datos.
+ * @returns {string} Mensaje listo para WhatsApp.
+ */
+function buildLeadMessage(lead) {
+  const lines = [
+    'Hola, quiero información sobre las bodegas del Parque Industrial Portofino.',
+    '',
+    `Nombre: ${lead.nombre}`,
+    `Teléfono: ${lead.telefono}`,
+    `Correo: ${lead.correo}`,
+  ];
+  if (lead.mensaje.trim()) {
+    lines.push('', lead.mensaje.trim());
+  }
+  return lines.join('\n');
 }
 
 /**
@@ -77,54 +101,80 @@ function createContactForm() {
     attrs: { role: 'status', 'aria-live': 'polite' },
   });
 
-  const fields = [
-    createField({
-      id: 'nombre',
-      label: 'Nombre',
-      type: 'text',
-      required: true,
-      autocomplete: 'name',
-    }),
-    createField({
-      id: 'empresa',
-      label: 'Empresa',
-      type: 'text',
-      autocomplete: 'organization',
-    }),
-    createField({
-      id: 'correo',
-      label: 'Correo',
-      type: 'email',
-      required: true,
-      autocomplete: 'email',
-    }),
-    createField({ id: 'mensaje', label: 'Mensaje', type: 'textarea', required: true }),
-  ];
+  const nombre = createField({
+    id: 'nombre',
+    label: 'Nombre',
+    type: 'text',
+    required: true,
+    autocomplete: 'name',
+  });
+  const telefono = createField({
+    id: 'telefono',
+    label: 'Teléfono',
+    type: 'tel',
+    required: true,
+    autocomplete: 'tel',
+    placeholder: '+502 0000 0000',
+  });
+  const correo = createField({
+    id: 'correo',
+    label: 'Correo',
+    type: 'email',
+    required: true,
+    autocomplete: 'email',
+  });
+  const mensaje = createField({
+    id: 'mensaje',
+    label: 'Mensaje (opcional)',
+    type: 'textarea',
+    placeholder: '¿Qué bodega o metraje te interesa?',
+  });
 
+  // El envío es por WhatsApp (entrega inmediata, sin backend). El botón dice lo
+  // que hace; si aún no hay número, invita a enviar y se avisa al intentar.
+  const whatsappReady = !isPending(contact.whatsapp);
   const submit = createElement('button', {
     className: 'button button--primary',
-    text: 'Enviar solicitud',
+    text: whatsappReady ? 'Enviar por WhatsApp' : 'Enviar solicitud',
     attrs: { type: 'submit' },
   });
 
   const form = createElement('form', {
     className: 'contact-form',
     attrs: { 'aria-describedby': 'contact-form-status' },
-    children: [...fields, submit, status],
+    children: [nombre, telefono, correo, mensaje, submit, status],
   });
   status.id = 'contact-form-status';
 
   form.addEventListener('submit', (event) => {
     event.preventDefault();
-    // Mientras el canal de envío esté sin confirmar, no se simula un envío.
-    if (isPending(contact.email)) {
+    if (!form.checkValidity()) {
+      form.reportValidity();
+      return;
+    }
+
+    // Mientras el número de WhatsApp esté sin confirmar, no se finge un envío.
+    if (isPending(contact.whatsapp)) {
       status.textContent =
-        'El canal de contacto está en configuración. Por ahora, escríbenos y lo habilitaremos en breve.';
+        'El canal de contacto está en configuración. En breve quedará activo el envío directo.';
       status.classList.add('contact-form__status--pending');
       return;
     }
-    // Cuando exista el correo confirmado, aquí se cableará el envío real.
-    window.location.href = `mailto:${contact.email}`;
+
+    const data = new FormData(form);
+    const url = buildWhatsappUrl(
+      contact.whatsapp,
+      buildLeadMessage({
+        nombre: String(data.get('nombre') ?? ''),
+        telefono: String(data.get('telefono') ?? ''),
+        correo: String(data.get('correo') ?? ''),
+        mensaje: String(data.get('mensaje') ?? ''),
+      })
+    );
+    window.open(url, '_blank', 'noopener');
+    status.classList.remove('contact-form__status--pending');
+    status.textContent =
+      'Te abrimos WhatsApp con tu solicitud lista para enviar. Te contactamos enseguida.';
   });
 
   return form;
@@ -184,10 +234,10 @@ function createContactDetails() {
 export function createContactSection() {
   const heading = createSectionHeading({
     eyebrow: 'Contacto',
-    title: 'Solicita información del parque',
+    title: 'Déjanos tus datos y te contactamos',
     id: 'contacto-title',
     intro:
-      'Cuéntanos qué necesita tu operación y te enviamos las fichas técnicas y la disponibilidad al día.',
+      'Déjanos tu nombre, teléfono y correo. Al enviar, tu solicitud llega directo por WhatsApp y te contactamos con la disponibilidad y las fichas técnicas.',
   });
 
   const layout = createElement('div', {
