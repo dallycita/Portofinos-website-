@@ -269,12 +269,19 @@ export const connectivity = {
 
 /**
  * Sección de respaldo: la fase existente ya en operación.
- * @type {{ title: string, description: string }}
+ * Los puntos son características confirmadas de la fase existente (memoria de
+ * visualización): frente comercial, sala de ventas e infraestructura probada.
+ * @type {{ title: string, description: string, points: string[] }}
  */
 export const backing = {
   title: 'Respaldo de una fase ya en operación',
   description:
     'La Fase 2 se desarrolla sobre un parque con una fase anterior en funcionamiento, con infraestructura y operación probadas.',
+  points: [
+    'Frente comercial sobre la vía',
+    'Sala de ventas en el acceso',
+    'Infraestructura y operación probadas',
+  ],
 };
 
 /**

@@ -27,9 +27,16 @@ export function createBackingSection() {
     intro: backing.description,
   });
 
+  const points = createElement('ul', {
+    className: 'backing__points',
+    children: backing.points.map((point) =>
+      createElement('li', { className: 'backing__point', text: point })
+    ),
+  });
+
   const inner = createElement('div', {
     className: 'container',
-    children: [heading],
+    children: [heading, points],
   });
 
   return createElement('section', {

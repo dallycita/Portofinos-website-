@@ -4,10 +4,33 @@
  */
 
 .backing .section-heading {
-  margin-bottom: 0;
+  margin-bottom: var(--space-xl);
   max-width: 54rem;
 }
 
 .backing .section-heading__intro {
   color: var(--color-green);
+}
+
+/* Puntos confirmados de la fase existente, en fila con separadores champán. */
+.backing__points {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-lg);
+}
+
+.backing__point {
+  padding-left: var(--space-lg);
+  font-family: var(--font-brand);
+  font-weight: var(--weight-label);
+  font-size: var(--text-lg);
+  color: var(--color-green);
+  border-left: 2px solid var(--color-champagne);
+}
+
+@media (max-width: 52rem) {
+  .backing__points {
+    grid-template-columns: 1fr;
+    gap: var(--space-md);
+  }
 }
