@@ -26,6 +26,7 @@ import { createConnectivitySection } from './sections/connectivity.js';
 import { createNearbySection } from './sections/nearby.js';
 import { createWarehousesSection } from './sections/warehouses.js';
 import { createMap3dSection, setupMap3d } from './sections/map-3d.js';
+import { createGallerySection } from './sections/gallery.js';
 import { createIdealSection } from './sections/ideal.js';
 import { createBackingSection } from './sections/backing.js';
 import { createDocumentsSection } from './sections/documents.js';
@@ -100,6 +101,7 @@ function mountStructure(main) {
     createSecuritySection(),
     createWarehousesSection(),
     createMap3dSection(),
+    createGallerySection(),
     createIdealSection(),
     createBackingSection(),
     createDocumentsSection(),

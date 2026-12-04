@@ -274,14 +274,18 @@ export const backing = {
 
 /**
  * Documentos del proyecto (no por bodega). Las fichas técnicas por bodega se
- * generan a partir de `warehouses`. Todos sin archivo todavía (`url: null`): para
- * una multinacional, poder descargarlos genera confianza, pero no se inventan.
+ * generan a partir de `warehouses`. Son los documentos que el proveedor está
+ * preparando (memoria de visualización §08). Todos sin archivo todavía
+ * (`url: null`): para una multinacional, poder descargarlos genera confianza,
+ * pero no se inventan.
  * @type {ProjectDocument[]}
  */
 export const projectDocuments = [
-  { title: 'Licencias del proyecto', url: null },
-  { title: 'Planos generales', url: null },
-  { title: 'Condiciones de arrendamiento', url: null },
+  { title: 'Plano de localización', url: null },
+  { title: 'Plano de ubicación (planta de conjunto acotada)', url: null },
+  { title: 'Planta por bodega con cotas', url: null },
+  { title: 'Vistas interiores', url: null },
+  { title: 'Recorrido virtual', url: null },
 ];
 
 /**

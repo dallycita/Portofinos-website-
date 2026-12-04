@@ -1,0 +1,78 @@
+/*
+ * gallery.css — Galería de vistas del parque.
+ */
+
+.gallery__grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-xl);
+}
+
+.gallery__figure {
+  margin: 0;
+}
+
+.gallery__media {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+}
+
+.gallery__image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Marcador mientras no hay imagen. */
+.gallery__media--placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  border: 1px dashed var(--color-line);
+}
+
+.gallery__code {
+  font-family: var(--font-data-condensed);
+  font-size: var(--text-3xl);
+  color: var(--color-champagne);
+}
+
+.gallery__pending {
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-label);
+  color: var(--color-ink-soft);
+}
+
+.gallery__caption {
+  margin-top: var(--space-md);
+}
+
+.gallery__title {
+  font-size: var(--text-lg);
+  color: var(--color-green);
+  margin-bottom: var(--space-2xs);
+}
+
+.gallery__text {
+  color: var(--color-ink-soft);
+}
+
+.gallery__legal {
+  margin-top: var(--space-xl);
+  max-width: none;
+  font-size: var(--text-sm);
+  font-style: italic;
+  color: var(--color-ink-soft);
+}
+
+@media (max-width: 48rem) {
+  .gallery__grid {
+    grid-template-columns: 1fr;
+  }
+}
