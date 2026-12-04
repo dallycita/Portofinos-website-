@@ -81,9 +81,8 @@ function createPendingSpecs() {
 
 /**
  * Listado de bodegas de la Fase 2.
- * Metrajes y el estado "Disponible" de la Bodega 03 son datos confirmados
- * (ver docs/BRIEF.md §3). El estado de las bodegas 01, 02 y 04 está sin
- * confirmar, por lo que se marca como 'unconfirmed'.
+ * Las 4 bodegas se ofrecen como disponibles (confirmado por el cliente). Los
+ * metrajes están confirmados; las especificaciones técnicas siguen pendientes.
  * @type {Warehouse[]}
  */
 export const warehouses = [
@@ -92,7 +91,7 @@ export const warehouses = [
     number: '01',
     name: 'Bodega 01',
     areaSquareMeters: 1146.5,
-    status: 'unconfirmed',
+    status: 'available',
     features: createConfirmedFeatures(),
     specs: createPendingSpecs(),
   },
@@ -101,7 +100,7 @@ export const warehouses = [
     number: '02',
     name: 'Bodega 02',
     areaSquareMeters: 1146.5,
-    status: 'unconfirmed',
+    status: 'available',
     features: createConfirmedFeatures(),
     specs: createPendingSpecs(),
   },
@@ -119,7 +118,7 @@ export const warehouses = [
     number: '04',
     name: 'Bodega 04',
     areaSquareMeters: 1521.0,
-    status: 'unconfirmed',
+    status: 'available',
     features: createConfirmedFeatures(),
     specs: createPendingSpecs(),
   },

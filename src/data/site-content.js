@@ -98,13 +98,13 @@ export const topBar = {
 export const journeyStages = [
   {
     key: 'autopista',
-    title: 'Sobre la Autopista Los Altos',
-    text: 'El parque conecta directo con la autopista, con salidas hacia Quetzaltenango y Cuatro Caminos.',
+    title: 'Sobre el Libramiento de Salcajá',
+    text: 'El parque conecta directo con el Libramiento de Salcajá, con salidas hacia Quetzaltenango y Cuatro Caminos.',
   },
   {
     key: 'acceso',
     title: 'Un solo ingreso',
-    text: 'Entrada y salida controladas desde la autopista, sin cruzar zonas residenciales.',
+    text: 'Entrada y salida controladas desde el libramiento, sin cruzar zonas residenciales.',
   },
   {
     key: 'garita',
@@ -134,7 +134,7 @@ export const journeyStages = [
  */
 export const brandStatement = {
   eyebrow: 'Parque Industrial Portofino',
-  text: 'Un parque pensado para operaciones que no pueden detenerse: conectado a la autopista, cerrado y vigilado, listo para crecer.',
+  text: 'Un parque pensado para operaciones que no pueden detenerse: conectado al libramiento, cerrado y vigilado, listo para crecer.',
 };
 
 /**
@@ -146,13 +146,13 @@ export const brandStatement = {
  */
 export const hero = {
   eyebrow: 'Parque Industrial Portofino',
-  title: 'Bodegas corporativas sobre la Autopista Los Altos',
-  lead: 'Un parque industrial en Salcajá, Quetzaltenango, con acceso directo a la autopista y control de acceso perimetral, pensado para empresas que no negocian la seguridad ni la logística.',
-  primaryCta: 'Ver bodega disponible',
+  title: 'Bodegas corporativas sobre el Libramiento de Salcajá',
+  lead: 'Un parque industrial en Salcajá, Quetzaltenango, con acceso directo al libramiento y control de acceso perimetral, pensado para empresas que no negocian la seguridad ni la logística.',
+  primaryCta: 'Ver bodegas disponibles',
   secondaryCta: 'Solicitar información',
   image: null,
   imageAlt:
-    'Vista del Parque Industrial Portofino con sus bodegas junto a la Autopista Los Altos.',
+    'Vista del Parque Industrial Portofino con sus bodegas junto al Libramiento de Salcajá.',
 };
 
 /**
@@ -169,8 +169,8 @@ export const hero = {
 export const keyFigures = [
   { value: '4', label: 'Bodegas en Fase 2' },
   { value: '4,960.50', label: 'Metros cuadrados totales' },
-  { value: '1', label: 'Bodega disponible ahora' },
-  { value: 'Directo', label: 'Acceso a Autopista Los Altos' },
+  { value: '4', label: 'Bodegas disponibles' },
+  { value: 'Directo', label: 'Acceso a Libramiento de Salcajá' },
 ];
 
 /**
@@ -193,7 +193,7 @@ export const securityFeatures = [
   {
     title: 'Acceso vehicular de ingreso y salida',
     description:
-      'Entrada y salida directas por la Autopista Los Altos, sin cruzar zonas residenciales.',
+      'Entrada y salida directas por el Libramiento de Salcajá, sin cruzar zonas residenciales.',
   },
   {
     title: 'Patio de maniobras',
@@ -227,7 +227,7 @@ export const idealProfiles = [
   {
     title: 'Operaciones de distribución',
     description:
-      'Empresas que mueven producto a diario y necesitan entrada y salida rápidas a la autopista.',
+      'Empresas que mueven producto a diario y necesitan entrada y salida rápidas al libramiento.',
   },
   {
     title: 'Multinacionales con estándares de seguridad',
@@ -247,7 +247,7 @@ export const idealProfiles = [
  */
 export const connectivity = {
   description:
-    'Portofino conecta directamente con la Autopista Los Altos, con salidas hacia Quetzaltenango y hacia Cuatro Caminos.',
+    'Portofino conecta directamente con el Libramiento de Salcajá, con salidas hacia Quetzaltenango y hacia Cuatro Caminos.',
   routes: [
     { destination: 'Quetzaltenango (centro)', time: TBD },
     { destination: 'Cuatro Caminos', time: TBD },

@@ -3,7 +3,7 @@
 /**
  * connectivity.js — Sección "Conectividad": plano SVG animado + rutas y tiempos.
  *
- * Es el otro argumento principal del sitio (acceso directo a la autopista). El
+ * Es el otro argumento principal del sitio (acceso directo al libramiento). El
  * plano esquemático (ver `components/floor-plan-svg.js`) se traza al entrar en
  * pantalla (ver `animations/floor-plan-draw.js`). Las rutas y sus tiempos salen
  * de `data/site-content.js`; los tiempos aún no confirmados se marcan como tales.
@@ -56,7 +56,7 @@ function createRoutesList() {
 export function createConnectivitySection() {
   const heading = createSectionHeading({
     eyebrow: 'Conectividad',
-    title: 'Acceso directo a la Autopista Los Altos',
+    title: 'Acceso directo al Libramiento de Salcajá',
     id: 'conectividad-title',
     intro: connectivity.description,
   });

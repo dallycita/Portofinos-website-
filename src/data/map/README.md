@@ -13,7 +13,7 @@ deben inventar**:
   campo `coordinates`, hoy `null`).
 - **GeoJSON de calles** del área (este directorio), p. ej. `streets.geojson`,
   tipo `FeatureCollection` de `LineString` con las vías principales y la
-  Autopista Los Altos marcada.
+  Libramiento de Salcajá (Autopista Los Altos en las vistas) marcado.
 
 Mientras tanto, la sección "Qué hay cerca" funciona con su **lista accesible**
 de destinos (la fuente de verdad) y muestra un marcador en lugar del mapa.
