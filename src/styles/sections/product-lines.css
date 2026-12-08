@@ -15,9 +15,8 @@
   padding: var(--space-xl);
   background-color: var(--color-white);
   border: var(--border-hairline);
-  border-top: 3px solid var(--color-champagne);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-sm);
+  border-top: 2px solid var(--color-champagne);
+  border-radius: var(--radius-sm);
 }
 
 .product-line__phase {

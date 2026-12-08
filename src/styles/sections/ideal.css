@@ -13,28 +13,34 @@
   border-bottom: 1px solid var(--color-line);
 }
 
+/* Rejilla fija: columna angosta para el índice y columna para el texto, de modo
+   que número, título y descripción queden alineados al mismo eje. */
 .ideal-list__head {
-  display: flex;
+  display: grid;
+  grid-template-columns: 2.5rem 1fr;
+  column-gap: var(--space-lg);
   align-items: baseline;
-  gap: var(--space-md);
 }
 
 .ideal-list__number {
-  font-size: var(--text-lg);
+  font-size: var(--text-base);
+  line-height: 1;
   color: var(--color-champagne);
 }
 
 .ideal-list__title {
-  font-size: var(--text-3xl);
+  font-size: var(--text-2xl);
+  line-height: var(--leading-snug);
   color: var(--color-green);
   transition: color var(--duration-fast) var(--ease-standard);
 }
 
 .ideal-list__desc {
-  margin-top: var(--space-xs);
-  padding-left: calc(var(--text-lg) + var(--space-md));
+  margin-top: var(--space-sm);
+  /* Alinea con la columna del título (ancho del índice + separación). */
+  padding-left: calc(2.5rem + var(--space-lg));
   color: var(--color-ink-soft);
-  max-width: 54ch;
+  max-width: 56ch;
 }
 
 /* En escritorio con el medio flotante activo, el perfil activo se realza. */
