@@ -36,6 +36,7 @@ import { setupChapterProgress } from './components/chapter-progress.js';
 import { setupPreloader } from './components/preloader.js';
 import { setupSmartHeader } from './animations/smart-header.js';
 import { setupCustomCursor } from './animations/custom-cursor.js';
+import { setupHeroIntro } from './animations/hero-intro.js';
 import { setupSmoothScroll } from './animations/smooth-scroll.js';
 import { setupToneTransitions } from './animations/tone-transitions.js';
 import { setupScrollReveals } from './animations/scroll-reveals.js';
@@ -117,6 +118,8 @@ function setupInteractions(header) {
 
   safeRun('revelado al scroll', features.scrollReveals, setupScrollReveals);
   safeRun('titulares SplitText', features.splitHeadings, setupSplitHeadings);
+  // Tras SplitText (que anima el titular): la portada entra como una secuencia.
+  safeRun('entrada de portada', features.heroIntro, setupHeroIntro);
   safeRun('cifras animadas', features.animatedCounters, setupCounters);
   safeRun('botones magnéticos', features.magneticButtons, setupMagneticButtons);
   safeRun('tilt de tarjetas', features.warehouseTilt, setupCardTilt);

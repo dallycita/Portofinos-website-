@@ -16,6 +16,7 @@
  * @typedef {object} FeatureFlags
  * @property {boolean} smoothScroll - Scroll suave con Lenis.
  * @property {boolean} toneTransitions - Interpolación del fondo entre tonos por sección.
+ * @property {boolean} heroIntro - Entrada cinematográfica de la portada al cargar.
  * @property {boolean} splitHeadings - Titulares que suben desde una máscara (SplitText).
  * @property {boolean} animatedCounters - Cifras que cuentan hacia su valor.
  * @property {boolean} magneticButtons - Botones de acción con atracción sutil al cursor.
@@ -42,6 +43,7 @@
 export const features = {
   smoothScroll: true,
   toneTransitions: true,
+  heroIntro: true,
   splitHeadings: true,
   animatedCounters: true,
   magneticButtons: true,
