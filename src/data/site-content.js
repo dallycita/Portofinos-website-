@@ -98,13 +98,13 @@ export const topBar = {
 export const journeyStages = [
   {
     key: 'autopista',
-    title: 'Sobre el Libramiento de Salcajá',
-    text: 'El parque conecta directo con el Libramiento de Salcajá, con salidas hacia Quetzaltenango y Cuatro Caminos.',
+    title: 'Sobre la Autopista Los Altos',
+    text: 'El parque conecta directo con la Autopista Los Altos, con salidas hacia Quetzaltenango y Cuatro Caminos.',
   },
   {
     key: 'acceso',
     title: 'Un solo ingreso',
-    text: 'Entrada y salida controladas desde el libramiento, sin cruzar zonas residenciales.',
+    text: 'Entrada y salida controladas desde la autopista, sin cruzar zonas residenciales.',
   },
   {
     key: 'garita',
@@ -134,7 +134,7 @@ export const journeyStages = [
  */
 export const brandStatement = {
   eyebrow: 'Parque Industrial Portofino',
-  text: 'Un parque pensado para operaciones que no pueden detenerse: conectado al libramiento, cerrado y vigilado, listo para crecer.',
+  text: 'Un parque pensado para operaciones que no pueden detenerse: conectado a la autopista, cerrado y vigilado, listo para crecer.',
 };
 
 /**
@@ -145,26 +145,26 @@ export const brandStatement = {
  * @type {{ eyebrow: string, title: string, lead: string, primaryCta: string, secondaryCta: string, image: string | null, imageAlt: string }}
  */
 export const hero = {
-  eyebrow: 'Bodegas en renta · Fase 2',
-  title: 'Bodegas corporativas sobre el Libramiento de Salcajá',
-  lead: 'Un parque industrial en Salcajá, Quetzaltenango, con acceso directo al libramiento y control de acceso perimetral, pensado para empresas que no negocian la seguridad ni la logística.',
-  primaryCta: 'Ver bodegas disponibles',
-  secondaryCta: 'Solicitar información',
+  eyebrow: 'Parque Industrial y Logístico · Fase 2',
+  title: 'Donde el occidente se conecta',
+  lead: 'Bodegas Logistic en renta sobre el Km 192.5 de la Autopista Los Altos, en Salcajá, Quetzaltenango, con conexión directa a la Interamericana (CA-1) y control de acceso perimetral.',
+  primaryCta: 'Ver bodegas',
+  secondaryCta: 'Agendar visita',
   image: null,
   imageAlt:
-    'Vista del Parque Industrial Portofino con sus bodegas junto al Libramiento de Salcajá.',
+    'Render de la fachada del Parque Industrial Portofino sobre la Autopista Los Altos.',
 };
 
 /**
  * Datos clave de la portada: lo esencial que un interesado necesita ver de
- * inmediato (dónde, cuánto, disponibilidad, acceso). Solo datos confirmados.
+ * inmediato (dónde, cuánto, modalidad, acceso). Solo datos confirmados.
  * @type {Array<{ label: string, value: string }>}
  */
 export const heroFacts = [
-  { label: 'Ubicación', value: 'Salcajá, Quetzaltenango' },
-  { label: 'Fase 2', value: '4 bodegas · 4,960.50 m²' },
-  { label: 'Disponibilidad', value: '4 bodegas disponibles' },
-  { label: 'Acceso', value: 'Directo al libramiento' },
+  { label: 'Ubicación', value: 'Km 192.5 Autopista Los Altos, Salcajá' },
+  { label: 'Fase 2 · Logistic', value: '4 bodegas · 4,960.50 m²' },
+  { label: 'Modalidad', value: 'Renta · entrega 2027' },
+  { label: 'Acceso', value: 'Directo a la CA-1 (Interamericana)' },
 ];
 
 /**
@@ -181,8 +181,8 @@ export const heroFacts = [
 export const keyFigures = [
   { value: '4', label: 'Bodegas en Fase 2' },
   { value: '4,960.50', label: 'Metros cuadrados totales' },
-  { value: '4', label: 'Bodegas disponibles' },
-  { value: 'Directo', label: 'Acceso a Libramiento de Salcajá' },
+  { value: '5.00', label: 'Metros de altura libre' },
+  { value: '2027', label: 'Entrega estimada' },
 ];
 
 /**
@@ -205,7 +205,7 @@ export const securityFeatures = [
   {
     title: 'Acceso vehicular de ingreso y salida',
     description:
-      'Entrada y salida directas por el Libramiento de Salcajá, sin cruzar zonas residenciales.',
+      'Entrada y salida directas por la Autopista Los Altos, sin cruzar zonas residenciales.',
   },
   {
     title: 'Patio de maniobras',
@@ -239,7 +239,7 @@ export const idealProfiles = [
   {
     title: 'Operaciones de distribución',
     description:
-      'Empresas que mueven producto a diario y necesitan entrada y salida rápidas al libramiento.',
+      'Empresas que mueven producto a diario y necesitan entrada y salida rápidas a la autopista.',
   },
   {
     title: 'Multinacionales con estándares de seguridad',
@@ -254,16 +254,18 @@ export const idealProfiles = [
 ];
 
 /**
- * Datos de conectividad. Los tiempos de traslado están pendientes.
+ * Datos de conectividad. Tiempos en vehículo aproximados (verificar).
  * @type {{ description: string, routes: Array<{ destination: string, time: string }> }}
  */
 export const connectivity = {
   description:
-    'Portofino conecta directamente con el Libramiento de Salcajá, con salidas hacia Quetzaltenango y hacia Cuatro Caminos.',
+    'Portofino está sobre el Km 192.5 de la Autopista Los Altos y conecta directo con la Interamericana (CA-1) en Cuatro Caminos, el eje que une todo el occidente.',
   routes: [
-    { destination: 'Quetzaltenango (centro)', time: TBD },
-    { destination: 'Cuatro Caminos', time: TBD },
-    { destination: 'Ciudad de Guatemala', time: TBD },
+    { destination: 'Cuatro Caminos (CA-1)', time: '≈ 15 min' },
+    { destination: 'Quetzaltenango (centro)', time: '≈ 20 min' },
+    { destination: 'Totonicapán', time: '≈ 30 min' },
+    { destination: 'Frontera con México (Tecún Umán)', time: '≈ 2 h 30 min' },
+    { destination: 'Ciudad de Guatemala', time: '≈ 3 h 30 min' },
   ],
 };
 
@@ -308,14 +310,15 @@ export const projectDocuments = [
 ];
 
 /**
- * Datos de contacto del parque. Todos pendientes de confirmación.
+ * Datos de contacto del parque (confirmados por el cliente, dic. 2026).
+ * El correo con dominio propio queda pendiente (hoy es de Gmail).
  * @type {{ phone: string, whatsapp: string, email: string, addressLine: string, mapsUrl: string }}
  */
 export const contact = {
-  phone: TBD,
-  whatsapp: TBD,
-  email: TBD,
-  addressLine: 'Salcajá, Quetzaltenango, Guatemala',
+  phone: '+502 5599 8846',
+  whatsapp: '+502 5599 8846',
+  email: 'parquesindustrialesportofino@gmail.com',
+  addressLine: 'Km 192.5 Autopista Los Altos, Salcajá, Quetzaltenango',
   mapsUrl: TBD,
 };
 

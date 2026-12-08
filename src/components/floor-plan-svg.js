@@ -73,7 +73,7 @@ export function buildFloorPlanMarkup(instanceId) {
       <desc id="${descId}">
         Cuatro bodegas alineadas dentro de un perímetro cerrado, con una vía interna de
         doble sentido al frente, un patio de maniobras y una garita de acceso conectada
-        directamente al Libramiento de Salcajá.
+        directamente a la Autopista Los Altos.
       </desc>
 
       <!-- Perímetro del parque -->
@@ -101,7 +101,7 @@ export function buildFloorPlanMarkup(instanceId) {
       <rect data-draw class="floor-plan__gate" x="132" y="372" width="36" height="16" rx="2" />
       <text class="floor-plan__label" x="195" y="400" text-anchor="start">Garita</text>
 
-      <!-- Libramiento de Salcajá (dos carriles) -->
+      <!-- Autopista Los Altos (dos carriles) -->
       <line data-draw class="floor-plan__highway" x1="20" y1="474" x2="800" y2="474" />
       <line data-draw class="floor-plan__highway" x1="20" y1="490" x2="800" y2="490" />
       <text class="floor-plan__label floor-plan__label--highway" x="410" y="510"

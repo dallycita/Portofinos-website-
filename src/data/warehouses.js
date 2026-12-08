@@ -47,33 +47,34 @@ export const TBD = '[POR CONFIRMAR]';
  */
 
 /**
- * Características físicas confirmadas, comunes a las bodegas de la Fase 2.
- * Provienen de la memoria de visualización y de los renders (portón con alero,
- * acceso peatonal, estacionamiento al frente, calle de servicio). Son datos
- * confirmados, a diferencia de las especificaciones técnicas (altura, piso,
- * energía…), que siguen pendientes.
+ * Características físicas confirmadas, comunes a las bodegas Logistic (Fase 2).
+ * Provienen de la información oficial del proyecto (dic. 2026). Son datos
+ * confirmados, a diferencia de ciertas especificaciones técnicas (resistencia
+ * del piso, energía), que siguen pendientes.
  * @returns {string[]} Lista de características confirmadas.
  */
 function createConfirmedFeatures() {
   return [
-    'Portón de carga con alero',
-    'Acceso peatonal independiente',
-    'Estacionamiento frente a la bodega',
-    'Calle de servicio de doble sentido',
+    'Acceso a trailer a nivel de piso',
+    'Diseño modular para unir bodegas',
+    'Adaptable a oficinas o sala de ventas',
+    'Parqueo frente a la bodega',
+    'Calles amplias para maniobras',
+    'Servicios sanitarios',
   ];
 }
 
 /**
- * Especificaciones técnicas comunes, todas pendientes de confirmación.
- * Se define una sola vez porque hoy aplican por igual a las 4 bodegas; cuando el
- * cliente confirme valores por bodega, se moverán al objeto de cada una.
- * @returns {WarehouseSpec[]} Lista de especificaciones con valores `TBD`.
+ * Especificaciones técnicas comunes a las bodegas Logistic (Fase 2). Altura y
+ * acceso están confirmados por la información oficial; la resistencia del piso y
+ * el suministro eléctrico siguen pendientes de confirmar.
+ * @returns {WarehouseSpec[]} Lista de especificaciones.
  */
 function createPendingSpecs() {
   return [
-    { label: 'Altura libre', value: TBD },
-    { label: 'Andenes de carga', value: TBD },
-    { label: 'Rampa de acceso', value: TBD },
+    { label: 'Altura libre al hombro', value: '5.00 m' },
+    { label: 'Altura a cumbrera', value: '±9.00 m' },
+    { label: 'Acceso de carga', value: 'A nivel de piso' },
     { label: 'Resistencia del piso', value: TBD },
     { label: 'Suministro eléctrico', value: TBD },
   ];

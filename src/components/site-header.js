@@ -36,7 +36,7 @@ function createBrand() {
   });
   const kicker = createElement('span', {
     className: 'site-header__brand-kicker',
-    text: 'Parque Industrial',
+    text: 'Parque Industrial y Logístico',
   });
   return createElement('a', {
     className: 'site-header__brand',
