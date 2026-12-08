@@ -1,22 +1,39 @@
 /*
  * product-lines.css — Dos líneas de producto (Sells y Logistic).
+ * El metraje es la cifra protagonista. La línea Logistic (Fase 2, el foco del
+ * sitio) se destaca con una tarjeta en verde profundo frente a la de Sells.
  */
 
 .product-lines__grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: var(--space-lg);
+  align-items: stretch;
 }
 
 .product-line {
   display: flex;
   flex-direction: column;
-  gap: var(--space-md);
+  gap: var(--space-lg);
   padding: var(--space-xl);
   background-color: var(--color-white);
   border: var(--border-hairline);
   border-top: 2px solid var(--color-champagne);
   border-radius: var(--radius-sm);
+}
+
+/* Tarjeta destacada: la línea Logistic en verde profundo. */
+.product-line--flagship {
+  background: var(--gradient-green);
+  border-color: transparent;
+  border-top-color: var(--color-champagne);
+  color: var(--color-white);
+}
+
+.product-line__head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
 }
 
 .product-line__phase {
@@ -32,14 +49,13 @@
   color: var(--color-green);
 }
 
-.product-line__sizes {
-  font-size: var(--text-lg);
-  color: var(--color-ink);
+.product-line--flagship .product-line__name {
+  color: var(--color-white);
 }
 
 .product-line__status {
   align-self: flex-start;
-  padding: 0.15rem var(--space-sm);
+  padding: 0.2rem var(--space-sm);
   font-family: var(--font-data-condensed);
   font-size: var(--text-sm);
   text-transform: uppercase;
@@ -47,6 +63,43 @@
   color: var(--color-green);
   background-color: var(--color-surface);
   border-radius: var(--radius-sm);
+}
+
+.product-line--flagship .product-line__status {
+  color: var(--color-champagne);
+  background-color: var(--overlay-champagne);
+}
+
+/* Cifra protagonista. */
+.product-line__metric {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+  padding-block: var(--space-md);
+  border-block: 1px solid var(--color-line);
+}
+
+.product-line--flagship .product-line__metric {
+  border-block-color: var(--line-champagne-soft);
+}
+
+.product-line__area {
+  font-size: var(--text-4xl);
+  line-height: 1;
+  color: var(--color-green);
+}
+
+.product-line--flagship .product-line__area {
+  color: var(--color-champagne);
+}
+
+.product-line__area-note {
+  font-size: var(--text-sm);
+  color: var(--color-ink-soft);
+}
+
+.product-line--flagship .product-line__area-note {
+  color: var(--color-silver);
 }
 
 .product-line__points {
@@ -61,6 +114,10 @@
   color: var(--color-ink-soft);
 }
 
+.product-line--flagship .product-line__point {
+  color: var(--color-silver);
+}
+
 .product-line__point::before {
   content: '';
   position: absolute;
@@ -73,8 +130,13 @@
 
 .product-line__ideal {
   margin-top: auto;
+  padding-top: var(--space-xs);
   color: var(--color-ink-soft);
   font-size: var(--text-sm);
+}
+
+.product-line--flagship .product-line__ideal {
+  color: var(--color-silver);
 }
 
 @media (max-width: 52rem) {

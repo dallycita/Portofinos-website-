@@ -190,6 +190,8 @@ export const keyFigures = [
  * @property {string} id - Identificador estable.
  * @property {string} phase - Fase a la que pertenece ("Fase 1").
  * @property {string} name - Nombre del tipo de bodega ("Sells").
+ * @property {string} area - Metraje destacado (cifra grande).
+ * @property {string} areaNote - Aclaración breve bajo la cifra.
  * @property {string} sizes - Rango de metrajes.
  * @property {string} status - Estado comercial o de obra.
  * @property {string[]} points - Características clave confirmadas.
@@ -205,6 +207,8 @@ export const productLines = [
     id: 'sells',
     phase: 'Fase 1',
     name: 'Sells',
+    area: '335 m²',
+    areaNote: 'por bodega · módulos combinables',
     sizes: 'Bodegas de 335 m²',
     status: '1 disponible',
     points: [
@@ -219,6 +223,8 @@ export const productLines = [
     id: 'logistic',
     phase: 'Fase 2',
     name: 'Logistic',
+    area: '4,960.50 m²',
+    areaNote: 'hasta · modular desde 1,146.50 m²',
     sizes: 'Desde 1,146.50 hasta 4,960.50 m²',
     status: 'En construcción · entrega 2027',
     points: [

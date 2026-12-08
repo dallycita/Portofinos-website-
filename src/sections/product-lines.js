@@ -25,13 +25,23 @@ function createLineCard(line) {
     text: line.phase,
   });
   const name = createElement('h3', { className: 'product-line__name', text: line.name });
-  const sizes = createElement('p', {
-    className: 'product-line__sizes data-figure',
-    text: line.sizes,
-  });
   const status = createElement('span', {
     className: 'product-line__status',
     text: line.status,
+  });
+
+  // Metraje como cifra protagonista: es el argumento que distingue cada línea.
+  const area = createElement('span', {
+    className: 'product-line__area data-figure--condensed',
+    text: line.area,
+  });
+  const areaNote = createElement('span', {
+    className: 'product-line__area-note',
+    text: line.areaNote,
+  });
+  const metric = createElement('div', {
+    className: 'product-line__metric',
+    children: [area, areaNote],
   });
 
   const points = createElement('ul', {
@@ -46,13 +56,17 @@ function createLineCard(line) {
     text: `Ideal para: ${line.idealFor}`,
   });
 
+  // La línea Logistic (Fase 2) es el foco del sitio: tarjeta destacada en verde.
+  const modifier = line.id === 'logistic' ? ' product-line--flagship' : '';
+
   return createElement('article', {
-    className: 'product-line',
+    className: `product-line${modifier}`,
     children: [
       createElement('div', {
         className: 'product-line__head',
-        children: [phase, name, sizes, status],
+        children: [phase, name, status],
       }),
+      metric,
       points,
       ideal,
     ],
