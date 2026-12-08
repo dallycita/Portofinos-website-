@@ -26,34 +26,18 @@ export function setupHeroIntro() {
   if (prefersReducedMotion()) {
     return;
   }
+  const title = document.querySelector('.hero__title');
   const panel = document.querySelector('.hero__panel');
-  if (!panel) {
+  if (!title && !panel) {
     return;
   }
 
-  const rule = panel.querySelector('.hero__rule');
-  const items = panel.querySelectorAll('.hero__eyebrow, .hero__lead, .hero__actions');
-  const decor = document.querySelector('.hero__decor');
-
   const timeline = gsap.timeline({ defaults: { ease: EASES.emphasized } });
 
-  if (decor) {
-    timeline.from(
-      decor,
-      { autoAlpha: 0, scale: 1.08, transformOrigin: 'center', duration: 1.1 },
-      0
-    );
+  if (title) {
+    timeline.from(title, { y: 34, autoAlpha: 0, duration: DURATIONS.slow }, 0);
   }
-  if (rule) {
-    timeline.from(
-      rule,
-      { scaleX: 0, transformOrigin: 'left', duration: DURATIONS.base },
-      0.15
-    );
+  if (panel) {
+    timeline.from(panel, { y: 26, autoAlpha: 0, duration: DURATIONS.slow }, 0.18);
   }
-  timeline.from(
-    items,
-    { y: 20, autoAlpha: 0, duration: DURATIONS.slow, stagger: 0.12 },
-    0.25
-  );
 }

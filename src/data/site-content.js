@@ -141,12 +141,14 @@ export const brandStatement = {
  * `image` es la ruta de la foto de portada en `public/images`. Mientras el
  * cliente no entregue la foto se deja en `null`: el panel se apoya sobre el
  * verde de marca. NUNCA se pone una foto inventada.
- * @type {{ eyebrow: string, title: string, lead: string, primaryCta: string, secondaryCta: string, image: string | null, imageAlt: string }}
+ * @type {{ eyebrow: string, eyebrowAlt: string, title: string, titleAccent: string, lead: string, primaryCta: string, secondaryCta: string, image: string | null, imageAlt: string }}
  */
 export const hero = {
-  eyebrow: 'Parque Industrial y Logístico · Fase 2',
-  title: 'Donde el occidente se conecta',
-  lead: 'Bodegas Logistic en renta sobre el Km 192.5 de la Autopista Los Altos, en Salcajá, Quetzaltenango, con conexión directa a la Interamericana (CA-1) y control de acceso perimetral.',
+  eyebrow: 'Parque Industrial · Fase 2',
+  eyebrowAlt: 'Salcajá · Quetzaltenango',
+  title: 'Donde el occidente',
+  titleAccent: 'se conecta',
+  lead: 'Bodegas Logistic en renta sobre el Km 192.5 de la Autopista Los Altos, con conexión directa a la Interamericana (CA-1) y control de acceso perimetral.',
   primaryCta: 'Ver bodegas',
   secondaryCta: 'Agendar visita',
   image: '/images/hero-parque.webp',

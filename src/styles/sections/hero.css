@@ -148,39 +148,68 @@
   padding-block: var(--space-2xl) var(--space-3xl);
 }
 
-/* El mensaje va directo sobre la foto (sin caja): tipografía grande y sobria.
-   Un halo tenue asegura la lectura sobre cualquier zona de la imagen. */
-.hero__panel {
-  max-width: 50rem;
-  text-shadow: 0 2px 28px var(--overlay-scrim);
+.hero__content {
+  max-width: 58rem;
 }
 
-.hero__rule {
+/* Titular grande: primera parte en grotesca pesada + acento en serif itálica.
+   Un halo tenue asegura la lectura sobre cualquier zona de la imagen. */
+.hero__title {
+  color: var(--color-white);
+  font-family: var(--font-display);
+  font-weight: var(--weight-heading);
+  font-size: clamp(2.75rem, 1.7rem + 5vw, 5.75rem);
+  line-height: 0.98;
+  letter-spacing: -0.02em;
+  margin-bottom: var(--space-xl);
+  text-shadow: 0 2px 30px var(--overlay-scrim);
+}
+
+.hero__title-accent {
   display: block;
-  width: 3.5rem;
-  height: 2px;
+  font-family: var(--font-accent);
+  font-style: italic;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--color-champagne);
+}
+
+/* Panel esmerilado sobre la foto (glassmorphism). */
+.hero__panel {
+  max-width: 36rem;
+  padding: var(--space-lg) var(--space-xl);
+  background-color: var(--surface-glass);
+  -webkit-backdrop-filter: blur(16px) saturate(1.2);
+  backdrop-filter: blur(16px) saturate(1.2);
+  border: 1px solid var(--line-champagne-soft);
+  border-radius: var(--radius-md);
+}
+
+.hero__labels {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding-bottom: var(--space-md);
   margin-bottom: var(--space-md);
-  background-color: var(--color-champagne);
+  border-bottom: 1px solid var(--line-champagne-soft);
 }
 
 .hero__eyebrow {
+  margin: 0;
   color: var(--color-champagne);
-  margin-bottom: var(--space-sm);
 }
 
-.hero__title {
-  color: var(--color-white);
-  font-size: clamp(2.75rem, 1.9rem + 4.4vw, 5.25rem);
-  line-height: 1.02;
-  letter-spacing: -0.02em;
-  margin-bottom: var(--space-lg);
+.hero__eyebrow-alt {
+  margin: 0;
+  color: var(--color-silver);
+  text-align: right;
 }
 
 .hero__lead {
+  margin-bottom: var(--space-lg);
+  max-width: none;
   color: var(--color-silver);
-  font-size: var(--text-lg);
-  max-width: 44ch;
-  margin-bottom: var(--space-xl);
+  font-size: var(--text-base);
 }
 
 .hero__actions {
@@ -189,8 +218,21 @@
   gap: var(--space-md);
 }
 
+@media (max-width: 40rem) {
+  .hero__labels {
+    flex-direction: column;
+    gap: var(--space-2xs);
+  }
+  .hero__eyebrow-alt {
+    text-align: left;
+  }
+}
+
 /* En pantallas muy angostas, los botones ocupan todo el ancho para el pulgar. */
 @media (max-width: 32rem) {
+  .hero__panel {
+    padding: var(--space-md) var(--space-lg);
+  }
   .hero__actions .button {
     flex: 1 1 100%;
   }

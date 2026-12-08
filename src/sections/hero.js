@@ -42,25 +42,37 @@ function createMedia() {
 }
 
 /**
- * Crea el panel verde con el mensaje principal y las dos llamadas a la acción.
- * @returns {HTMLDivElement} Panel de la portada.
+ * Crea el bloque de contenido de la portada: titular grande (con un acento en
+ * itálica) y, debajo, un panel esmerilado con las etiquetas, el texto y las dos
+ * acciones, al estilo de las portadas editoriales de referencia.
+ * @returns {HTMLDivElement} Contenido de la portada.
  */
-function createPanel() {
-  const topLine = createElement('span', {
-    className: 'hero__rule',
-    attrs: { 'aria-hidden': 'true' },
-  });
-
-  const eyebrow = createElement('p', {
-    className: 'eyebrow hero__eyebrow',
-    text: hero.eyebrow,
-  });
-
+function createContent() {
+  // Titular: primera parte en grotesca pesada + acento en serif itálica.
   const title = createElement('h1', {
     className: 'hero__title',
-    text: hero.title,
+    text: `${hero.title} `,
     attrs: { id: 'hero-title' },
   });
+  title.append(
+    createElement('span', {
+      className: 'hero__title-accent',
+      text: hero.titleAccent,
+    })
+  );
+
+  // Dos etiquetas (qué y dónde), como en la referencia.
+  const labels = createElement('div', {
+    className: 'hero__labels',
+    children: [
+      createElement('p', { className: 'eyebrow hero__eyebrow', text: hero.eyebrow }),
+      createElement('p', {
+        className: 'eyebrow hero__eyebrow-alt',
+        text: hero.eyebrowAlt,
+      }),
+    ],
+  });
+
   const lead = createElement('p', { className: 'hero__lead', text: hero.lead });
 
   const actions = createElement('div', {
@@ -71,13 +83,12 @@ function createPanel() {
     ],
   });
 
-  // Portada deliberadamente sobria: etiqueta, título, un texto breve y las dos
-  // acciones. Los datos (ubicación, área, modalidad) viven en el lead y en la
-  // banda de cifras inmediata, para no recargar la primera pantalla.
-  return createElement('div', {
+  const panel = createElement('div', {
     className: 'hero__panel',
-    children: [topLine, eyebrow, title, lead, actions],
+    children: [labels, lead, actions],
   });
+
+  return createElement('div', { className: 'hero__content', children: [title, panel] });
 }
 
 /**
@@ -89,7 +100,7 @@ function createPanel() {
 export function createHeroSection() {
   const inner = createElement('div', {
     className: 'hero__inner container',
-    children: [createPanel()],
+    children: [createContent()],
   });
 
   const children = [createMedia()];

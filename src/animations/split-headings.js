@@ -19,8 +19,9 @@ import { prefersReducedMotion } from '../utils/environment.js';
 
 gsap.registerPlugin(SplitText, ScrollTrigger);
 
-/** Titulares a animar: portada, encabezados de sección y frase de marca. */
-const HEADING_SELECTOR = '.hero__title, .section-heading__title, .brand-statement__text';
+/** Titulares a animar: encabezados de sección y frase de marca. La portada se
+ *  anima aparte (en `hero-intro`) por su acento en itálica. */
+const HEADING_SELECTOR = '.section-heading__title, .brand-statement__text';
 
 /** Retraso entre líneas, en segundos. */
 const LINE_STAGGER = 0.08;
