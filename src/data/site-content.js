@@ -58,8 +58,7 @@ export const chapters = [
   { number: '01', label: 'Ubicación y conectividad', targetId: 'recorrido' },
   { number: '02', label: 'Seguridad y operación', targetId: 'seguridad' },
   { number: '03', label: 'Bodegas', targetId: 'bodegas' },
-  { number: '04', label: 'Experiencia 3D', targetId: 'mapa-3d' },
-  { number: '05', label: 'Visita', targetId: 'contacto' },
+  { number: '04', label: 'Visita', targetId: 'contacto' },
 ];
 
 /**

@@ -187,3 +187,10 @@
     min-height: 16rem;
   }
 }
+
+/* Acceso a la experiencia 3D libre. */
+.nearby__actions {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--space-xl);
+}

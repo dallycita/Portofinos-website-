@@ -16,22 +16,19 @@ import { createSiteHeader } from './components/site-header.js';
 import { createSiteFooter } from './components/site-footer.js';
 import { createHeroSection } from './sections/hero.js';
 import { createStatsSection } from './sections/stats.js';
-import { createAvailabilitySection } from './sections/availability.js';
 import { createBrandStatementSection } from './sections/brand-statement.js';
 import {
   createScrollJourneySection,
   setupScrollJourney,
 } from './sections/scroll-journey.js';
-import { createSecuritySection } from './sections/security.js';
-import { createConnectivitySection } from './sections/connectivity.js';
 import { createNearbySection, setupNearby } from './sections/nearby.js';
+import { createSecuritySection } from './sections/security.js';
 import { createProductLinesSection } from './sections/product-lines.js';
 import { createWarehousesSection } from './sections/warehouses.js';
-import { createMap3dSection, setupMap3d } from './sections/map-3d.js';
+import { createDocumentsSection } from './sections/documents.js';
 import { createGallerySection } from './sections/gallery.js';
 import { createIdealSection } from './sections/ideal.js';
 import { createBackingSection } from './sections/backing.js';
-import { createDocumentsSection } from './sections/documents.js';
 import { createContactSection } from './sections/contact.js';
 import { setupWarehousePanel } from './components/warehouse-panel.js';
 import { setupComparator } from './components/comparator.js';
@@ -41,7 +38,6 @@ import { setupSmartHeader } from './animations/smart-header.js';
 import { setupCustomCursor } from './animations/custom-cursor.js';
 import { setupSmoothScroll } from './animations/smooth-scroll.js';
 import { setupToneTransitions } from './animations/tone-transitions.js';
-import { setupFloorPlanDraw } from './animations/floor-plan-draw.js';
 import { setupScrollReveals } from './animations/scroll-reveals.js';
 import { setupSplitHeadings } from './animations/split-headings.js';
 import { setupCounters } from './animations/counters.js';
@@ -73,20 +69,9 @@ function safeRun(label, enabled, run) {
 }
 
 /**
- * Activa la animación de dibujo del plano de la sección de conectividad.
- * @returns {void}
- */
-function setupConnectivityPlan() {
-  const svg = /** @type {SVGSVGElement | null} */ (
-    query('.connectivity .floor-plan__svg')
-  );
-  if (svg) {
-    setupFloorPlanDraw(svg);
-  }
-}
-
-/**
- * Monta el menú, las secciones (orden narrativo 01–05) y el pie.
+ * Monta el menú, las secciones y el pie en orden narrativo por capítulos:
+ * portada · cifras · frase · 01 ubicación (recorrido + entorno) · 02 seguridad ·
+ * 03 bodegas (líneas + fichas + documentos) · galería · respaldo · 04 visita.
  * @param {HTMLElement} main - Contenedor principal `<main>`.
  * @returns {HTMLElement} El encabezado montado (para las interacciones de barra).
  */
@@ -96,19 +81,16 @@ function mountStructure(main) {
   main.append(
     createHeroSection(),
     createStatsSection(),
-    createAvailabilitySection(),
     createBrandStatementSection(),
     createScrollJourneySection(),
-    createConnectivitySection(),
     createNearbySection(),
     createSecuritySection(),
     createProductLinesSection(),
     createWarehousesSection(),
-    createMap3dSection(),
+    createDocumentsSection(),
     createGallerySection(),
     createIdealSection(),
     createBackingSection(),
-    createDocumentsSection(),
     createContactSection()
   );
   document.body.append(createSiteFooter());
@@ -133,7 +115,6 @@ function setupInteractions(header) {
   safeRun('comparador', true, setupComparator);
   safeRun('qué hay cerca', true, setupNearby);
 
-  safeRun('dibujo del plano', features.floorPlanDraw, setupConnectivityPlan);
   safeRun('revelado al scroll', features.scrollReveals, setupScrollReveals);
   safeRun('titulares SplitText', features.splitHeadings, setupSplitHeadings);
   safeRun('cifras animadas', features.animatedCounters, setupCounters);
@@ -142,7 +123,6 @@ function setupInteractions(header) {
   safeRun('galería horizontal', features.horizontalGallery, setupHorizontalGallery);
   safeRun('medio flotante', features.idealFloatingImage, setupFloatingMedia);
   safeRun('recorrido 3D', features.scrollJourney3d, setupScrollJourney);
-  safeRun('mapa 3D', features.map3d, setupMap3d);
 }
 
 /**

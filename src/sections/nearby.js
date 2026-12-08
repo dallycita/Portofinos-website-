@@ -114,9 +114,21 @@ export function createNearbySection() {
     children: [column, map],
   });
 
+  // Acceso a la experiencia 3D libre (página aparte, a pantalla completa).
+  const explore = createElement('div', {
+    className: 'nearby__actions',
+    children: [
+      createElement('a', {
+        className: 'button button--primary nearby__explore',
+        text: 'Explorar el parque en 3D',
+        attrs: { href: 'experiencia-3d/' },
+      }),
+    ],
+  });
+
   const inner = createElement('div', {
     className: 'container',
-    children: [heading, layout],
+    children: [heading, layout, explore],
   });
 
   return createElement('section', {

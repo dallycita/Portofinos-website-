@@ -28,15 +28,15 @@
 /* Secciones */
 @import './sections/hero.css';
 @import './sections/stats.css';
-@import './sections/availability.css';
 @import './sections/brand-statement.css';
 @import './sections/scroll-journey.css';
-@import './sections/security.css';
+/* connectivity.css aporta los estilos del plano SVG (floor-plan) que aún usan el
+   recorrido y la portada, aunque la sección "Conectividad" ya no se monte. */
 @import './sections/connectivity.css';
 @import './sections/nearby.css';
+@import './sections/security.css';
 @import './sections/product-lines.css';
 @import './sections/warehouses.css';
-@import './sections/map-3d.css';
 @import './sections/gallery.css';
 @import './sections/ideal.css';
 @import './sections/backing.css';
