@@ -15,7 +15,7 @@
 import { createElement } from '../utils/dom.js';
 import { createButton } from '../components/button.js';
 import { buildFloorPlanMarkup } from '../components/floor-plan-svg.js';
-import { hero, heroFacts } from '../data/site-content.js';
+import { hero } from '../data/site-content.js';
 
 /**
  * Crea la capa de medio (foto o verde de marca) de la portada.
@@ -71,23 +71,13 @@ function createPanel() {
     ],
   });
 
+  // Portada deliberadamente sobria: etiqueta, título, un texto breve y las dos
+  // acciones. Los datos (ubicación, área, modalidad) viven en el lead y en la
+  // banda de cifras inmediata, para no recargar la primera pantalla.
   return createElement('div', {
     className: 'hero__panel',
-    children: [topLine, eyebrow, title, lead, actions, createFacts()],
+    children: [topLine, eyebrow, title, lead, actions],
   });
-}
-
-/**
- * Crea la franja de datos clave de la portada (ubicación, área, disponibilidad,
- * acceso), para que el interesado entienda la oferta de un vistazo.
- * @returns {HTMLDListElement} Lista de datos clave.
- */
-function createFacts() {
-  const items = heroFacts.flatMap((fact) => [
-    createElement('dt', { className: 'hero__fact-label', text: fact.label }),
-    createElement('dd', { className: 'hero__fact-value', text: fact.value }),
-  ]);
-  return createElement('dl', { className: 'hero__facts', children: items });
 }
 
 /**
