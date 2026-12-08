@@ -186,6 +186,53 @@ export const keyFigures = [
 ];
 
 /**
+ * Una línea de producto del parque (fase + tipo de bodega).
+ * @typedef {object} ProductLine
+ * @property {string} id - Identificador estable.
+ * @property {string} phase - Fase a la que pertenece ("Fase 1").
+ * @property {string} name - Nombre del tipo de bodega ("Sells").
+ * @property {string} sizes - Rango de metrajes.
+ * @property {string} status - Estado comercial o de obra.
+ * @property {string[]} points - Características clave confirmadas.
+ * @property {string} idealFor - Para qué operación es ideal.
+ */
+
+/**
+ * Las dos líneas de producto del parque (información oficial, dic. 2026).
+ * @type {ProductLine[]}
+ */
+export const productLines = [
+  {
+    id: 'sells',
+    phase: 'Fase 1',
+    name: 'Sells',
+    sizes: 'Bodegas de 335 m²',
+    status: '1 disponible',
+    points: [
+      'Altura libre al hombro 6.00 m',
+      'Opción de unir módulos',
+      'Acceso a trailer a nivel de piso',
+      'Servicios sanitarios',
+    ],
+    idealFor: 'Operaciones ágiles y empresas en crecimiento.',
+  },
+  {
+    id: 'logistic',
+    phase: 'Fase 2',
+    name: 'Logistic',
+    sizes: 'Desde 1,146.50 hasta 4,960.50 m²',
+    status: 'En construcción · entrega 2027',
+    points: [
+      'Altura libre al hombro 5.00 m',
+      'Diseño modular para unir bodegas',
+      'Acceso a trailer a nivel de piso',
+      'Servicios sanitarios',
+    ],
+    idealFor: 'Centros de distribución y almacenamiento de alto volumen.',
+  },
+];
+
+/**
  * Un punto de infraestructura de seguridad y operación.
  * @typedef {object} SecurityFeature
  * @property {string} title - Nombre de la característica.
