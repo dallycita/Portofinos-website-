@@ -15,7 +15,9 @@
 
 .hero__media {
   position: absolute;
-  inset: 0;
+  inset: 0 0 auto 0;
+  /* Algo más alta que la portada: deja margen para el paralaje sin descubrir bordes. */
+  height: 112%;
   z-index: 0;
 }
 
