@@ -1,47 +1,44 @@
 // @ts-check
 
 /**
- * nearby.js — Sección "El entorno del parque": la conexión con el occidente.
+ * nearby.js — Sección "El entorno del parque": mapa interactivo + destinos.
  *
- * En vez de un mapa, presenta un diagrama tipo corredor: el parque como origen
- * sobre la Autopista Los Altos y, descendiendo por el eje, los destinos con su
- * tiempo aproximado en vehículo. Comunica el argumento central —estar sobre el
- * eje que une el occidente— de forma clara y accesible (una lista ordenada de
- * destinos). Los datos salen de `data/site-content.js`.
+ * Muestra un mapa real e interactivo (MapLibre) con el parque y los destinos del
+ * occidente, y debajo una fila de destinos con su tiempo en vehículo que sirve de
+ * referencia rápida y de respaldo accesible (visible siempre, también si el mapa
+ * no carga). El mapa se activa de forma diferida solo con WebGL y sin movimiento
+ * reducido. Los datos salen de `data/`.
  *
  * @module sections/nearby
  */
 
-import { createElement } from '../utils/dom.js';
+import { createElement, query } from '../utils/dom.js';
 import { createSectionHeading } from '../components/section-heading.js';
 import { connectivity } from '../data/site-content.js';
+import { isWebglAvailable } from '../utils/webgl.js';
+import { prefersReducedMotion } from '../utils/environment.js';
+import { features } from '../config/features.js';
 
 /**
- * Crea una parada del corredor: nodo + destino + tiempo.
+ * Crea un destino de la fila de referencia (nombre + tiempo).
  * @param {{ destination: string, time: string }} route - Destino y tiempo.
- * @returns {HTMLLIElement} Parada del corredor.
+ * @returns {HTMLLIElement} Chip del destino.
  */
-function createStop(route) {
-  const node = createElement('span', {
-    className: 'corridor__node',
-    attrs: { 'aria-hidden': 'true' },
-  });
-  const destination = createElement('span', {
-    className: 'corridor__dest',
-    text: route.destination,
-  });
-  const time = createElement('span', {
-    className: 'corridor__time data-figure',
-    text: route.time,
-  });
+function createChip(route) {
   return createElement('li', {
-    className: 'corridor__stop',
-    children: [node, destination, time],
+    className: 'entorno__chip',
+    children: [
+      createElement('span', { className: 'entorno__chip-dest', text: route.destination }),
+      createElement('span', {
+        className: 'entorno__chip-time data-figure',
+        text: route.time,
+      }),
+    ],
   });
 }
 
 /**
- * Crea la sección de conexión / entorno.
+ * Crea la sección del entorno con el mapa interactivo.
  * @returns {HTMLElement} Elemento `<section>`.
  * @example
  * document.querySelector('#contenido')?.append(createNearbySection());
@@ -54,64 +51,29 @@ export function createNearbySection() {
     intro: connectivity.description,
   });
 
-  // Columna de contexto: la ubicación como argumento, en grande.
-  const aside = createElement('div', {
-    className: 'connection__aside',
-    children: [
-      createElement('p', { className: 'connection__kicker', text: 'Sobre la vía' }),
-      createElement('p', {
-        className: 'connection__place data-figure--condensed',
-        text: 'Km 192.5',
-      }),
-      createElement('p', {
-        className: 'connection__road',
-        text: 'Autopista Los Altos',
-      }),
-      createElement('p', {
-        className: 'connection__note',
-        text: 'Acceso directo a la CA-1 (Interamericana), el eje que recorre todo el occidente del país.',
-      }),
-    ],
+  const fallbackNote = createElement('p', {
+    className: 'entorno__map-note',
+    text: 'El mapa interactivo no está disponible en este dispositivo. Abajo tienes los destinos y sus tiempos.',
+  });
+  const mapHost = createElement('div', {
+    className: 'entorno__map',
+    attrs: {
+      'data-entorno-map': '',
+      role: 'img',
+      'aria-label': 'Mapa del entorno del parque',
+    },
+    children: [fallbackNote],
   });
 
-  // Corredor: origen (el parque) + destinos con su tiempo.
-  const origin = createElement('div', {
-    className: 'corridor__origin',
-    children: [
-      createElement('span', {
-        className: 'corridor__node corridor__node--origin',
-        attrs: { 'aria-hidden': 'true' },
-      }),
-      createElement('div', {
-        className: 'corridor__origin-body',
-        children: [
-          createElement('span', {
-            className: 'corridor__origin-name',
-            text: 'Parque Industrial Portofino',
-          }),
-          createElement('span', {
-            className: 'corridor__origin-meta',
-            text: 'Km 192.5 · Autopista Los Altos',
-          }),
-        ],
-      }),
-    ],
-  });
-
-  const stops = createElement('ul', {
-    className: 'corridor__stops',
+  const chips = createElement('ul', {
+    className: 'entorno__chips',
     attrs: { 'aria-label': 'Destinos y tiempo aproximado en vehículo' },
-    children: connectivity.routes.map(createStop),
-  });
-
-  const corridor = createElement('div', {
-    className: 'corridor',
-    children: [origin, stops],
+    children: connectivity.routes.map(createChip),
   });
 
   const layout = createElement('div', {
-    className: 'nearby__layout connection__layout',
-    children: [aside, corridor],
+    className: 'nearby__layout entorno__layout',
+    children: [mapHost, chips],
   });
 
   const inner = createElement('div', {
@@ -127,8 +89,40 @@ export function createNearbySection() {
 }
 
 /**
- * La conexión es estática y accesible: no requiere activación. Se conserva la
- * firma por compatibilidad con el arranque en `main.js`.
+ * Activa el mapa interactivo (carga diferida) cuando la sección se acerca, solo
+ * con WebGL y sin movimiento reducido. Si no, se conserva la fila de destinos.
  * @returns {void}
+ * @example
+ * setupNearby();
  */
-export function setupNearby() {}
+export function setupNearby() {
+  const host = /** @type {HTMLElement | null} */ (query('[data-entorno-map]'));
+  if (!host) {
+    return;
+  }
+
+  if (!features.nearbyMap3d || prefersReducedMotion() || !isWebglAvailable()) {
+    host.classList.add('entorno__map--static');
+    return;
+  }
+
+  let started = false;
+  const observer = new IntersectionObserver(
+    (entries) => {
+      if (!entries.some((entry) => entry.isIntersecting) || started) {
+        return;
+      }
+      started = true;
+      observer.disconnect();
+      import('../map/entorno-map.js')
+        .then(({ createEntornoMap }) => createEntornoMap({ host }))
+        .then(() => host.classList.add('entorno__map--live'))
+        .catch((error) => {
+          console.error('No se pudo iniciar el mapa del entorno:', error);
+          host.classList.add('entorno__map--static');
+        });
+    },
+    { rootMargin: '300px' }
+  );
+  observer.observe(host);
+}
