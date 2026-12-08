@@ -19,6 +19,67 @@
   z-index: 0;
 }
 
+/* Velo inferior: da profundidad a la foto y suaviza el paso a la banda de cifras. */
+.hero__media::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, transparent 55%, var(--overlay-scrim) 100%);
+  pointer-events: none;
+}
+
+/* Pista de scroll al pie de la portada. */
+.hero__cue {
+  position: absolute;
+  bottom: var(--space-lg);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.hero__cue-text {
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-label);
+  color: var(--color-champagne);
+}
+
+.hero__cue-line {
+  width: 1px;
+  height: 2.5rem;
+  background: linear-gradient(to bottom, var(--color-champagne), transparent);
+  transform-origin: top;
+  animation: hero-cue 1.8s var(--ease-standard) infinite;
+}
+
+@keyframes hero-cue {
+  0%,
+  100% {
+    transform: scaleY(0.4);
+    opacity: 0.5;
+  }
+  50% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero__cue-line {
+    animation: none;
+  }
+}
+
+@media (max-width: 48rem) {
+  .hero__cue {
+    display: none;
+  }
+}
+
 /* Sin foto: el plano del parque en champán tenue llena el lado derecho como
    motivo de marca, para que la portada no se sienta vacía. */
 .hero__decor {
