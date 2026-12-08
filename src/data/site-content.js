@@ -244,29 +244,19 @@ export const productLines = [
  */
 export const securityFeatures = [
   {
-    title: 'Garita con control de acceso',
+    title: 'Parque cerrado',
     description:
-      'Ingreso filtrado en la entrada del parque: cada vehículo y visitante pasa por un punto de control.',
+      'El complejo opera como un recinto cerrado, separado de las zonas residenciales del entorno.',
   },
   {
-    title: 'Acceso vehicular de ingreso y salida',
+    title: 'Control de acceso en garita',
     description:
-      'Entrada y salida directas por la Autopista Los Altos, sin cruzar zonas residenciales.',
+      'Un solo ingreso sobre la autopista: cada vehículo y visitante pasa por un punto de control antes de entrar.',
   },
   {
-    title: 'Patio de maniobras',
+    title: 'Perímetro y parqueo controlados',
     description:
-      'Espacio dimensionado para el giro y acomodo de camiones de carga dentro del parque.',
-  },
-  {
-    title: 'Vía interna de doble sentido',
-    description:
-      'Circulación interna de dos carriles que evita cuellos de botella entre bodegas.',
-  },
-  {
-    title: 'Parqueo de clientes',
-    description:
-      'Estacionamiento para visitantes y personal dentro del perímetro controlado.',
+      'El estacionamiento de visitantes y personal queda dentro del área controlada del parque.',
   },
 ];
 

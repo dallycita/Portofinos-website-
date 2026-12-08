@@ -17,16 +17,12 @@ import { securityFeatures } from '../data/site-content.js';
 
 /**
  * Crea una tarjeta de característica de seguridad.
+ * Las características no son una secuencia: no se numeran (la línea champán
+ * superior es la firma visual común de las tarjetas).
  * @param {import('../data/site-content.js').SecurityFeature} feature - Característica.
- * @param {number} index - Posición (1..n) para el número visible.
  * @returns {HTMLLIElement} Tarjeta de la característica.
  */
-function createFeatureCard(feature, index) {
-  const number = createElement('span', {
-    className: 'security-card__number data-figure--condensed',
-    text: String(index + 1).padStart(2, '0'),
-    attrs: { 'aria-hidden': 'true' },
-  });
+function createFeatureCard(feature) {
   const title = createElement('h3', {
     className: 'security-card__title',
     text: feature.title,
@@ -38,7 +34,7 @@ function createFeatureCard(feature, index) {
 
   return createElement('li', {
     className: 'security-card',
-    children: [number, title, description],
+    children: [title, description],
   });
 }
 
@@ -50,11 +46,12 @@ function createFeatureCard(feature, index) {
  */
 export function createSecuritySection() {
   const heading = createSectionHeading({
-    eyebrow: 'Seguridad y operación',
+    eyebrow: 'Seguridad',
     title: 'Un perímetro pensado para operar sin sobresaltos',
     id: 'seguridad-title',
     intro:
-      'Control de acceso en la entrada y circulación interna diseñada para el movimiento de carga, dentro de un parque cerrado.',
+      'El parque opera como un recinto cerrado y controlado: un solo ingreso sobre la autopista, garita de control y perímetro definido.',
+    onDark: true,
   });
 
   const list = createElement('ul', {
@@ -68,7 +65,7 @@ export function createSecuritySection() {
   });
 
   return createElement('section', {
-    className: 'section section--surface security',
+    className: 'section section--green security',
     attrs: { id: 'seguridad', 'aria-labelledby': 'seguridad-title' },
     children: [inner],
   });
