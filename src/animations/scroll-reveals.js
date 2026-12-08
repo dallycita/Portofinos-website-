@@ -3,19 +3,19 @@
 /**
  * scroll-reveals.js — Revelado suave de bloques al hacer scroll.
  *
- * Usa GSAP + ScrollTrigger para que los bloques de contenido aparezcan con un
- * leve ascenso y fundido cuando entran en pantalla, sin secuestrar el scroll del
- * navegador. Respeta `prefers-reduced-motion`: en ese caso no se anima nada y el
+ * Cada bloque de contenido aparece con un leve ascenso y fundido cuando entra en
+ * pantalla. Usa `IntersectionObserver` (no ScrollTrigger) para decidir cuándo
+ * revelar: así el revelado depende del layout real del navegador y nunca queda
+ * desfasado por los `pin` de otras interacciones (p. ej. la galería horizontal),
+ * de modo que ningún bloque puede quedarse invisible. GSAP solo anima la
+ * transición. Respeta `prefers-reduced-motion`: en ese caso no se anima nada y el
  * contenido se muestra tal cual. Las duraciones y curvas vienen de `motion-tokens`.
  *
  * @module animations/scroll-reveals
  */
 
 import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { DURATIONS, EASES, prefersReducedMotion } from './motion-tokens.js';
-
-gsap.registerPlugin(ScrollTrigger);
 
 /**
  * Selectores de los bloques que se revelan al entrar en pantalla.
@@ -24,11 +24,14 @@ gsap.registerPlugin(ScrollTrigger);
  */
 const REVEAL_SELECTOR = [
   '.stats__item',
+  '.nearby__layout',
   '.security-card',
-  '.floor-plan',
-  '.routes',
+  '.product-line',
   '.warehouses__item',
-  '.ideal-card',
+  '.documents__item',
+  '.gallery__figure',
+  '.ideal-list__item',
+  '.backing__point',
   '.contact-form',
   '.contact__details',
 ].join(', ');
@@ -54,21 +57,35 @@ export function setupScrollReveals() {
     return;
   }
 
+  // Sin soporte de IntersectionObserver: no se oculta nada (contenido visible).
+  if (typeof IntersectionObserver === 'undefined') {
+    return;
+  }
+
   // Estado inicial: ligeramente desplazados y transparentes.
   gsap.set(targets, { opacity: 0, y: REVEAL_OFFSET_Y });
 
-  // Revela por lotes a medida que entran, con un escalonado leve dentro del lote.
-  ScrollTrigger.batch(targets, {
-    start: 'top 85%',
-    once: true,
-    onEnter: (batch) => {
-      gsap.to(batch, {
-        opacity: 1,
-        y: 0,
-        duration: DURATIONS.slow,
-        ease: EASES.emphasized,
-        stagger: DURATIONS.fast,
-      });
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) {
+          continue;
+        }
+        const element = /** @type {HTMLElement} */ (entry.target);
+        gsap.to(element, {
+          opacity: 1,
+          y: 0,
+          duration: DURATIONS.slow,
+          ease: EASES.emphasized,
+        });
+        observer.unobserve(element);
+      }
     },
-  });
+    // Se revela un poco antes de que el bloque llegue al borde inferior.
+    { rootMargin: '0px 0px -8% 0px', threshold: 0.12 }
+  );
+
+  for (const element of targets) {
+    observer.observe(element);
+  }
 }
