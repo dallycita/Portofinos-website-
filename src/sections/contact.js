@@ -180,30 +180,67 @@ function createContactForm() {
   return form;
 }
 
+/** Íconos de línea para cada canal de contacto. */
+const CHANNEL_ICONS = {
+  phone:
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>',
+  whatsapp:
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 21l1.6-4.6A8 8 0 1 1 8 20z"/><path d="M8.5 9c.3 2.5 3.9 6.1 6.4 6.4l1.4-1.6 2 .9-.2 1.8c-3.5.8-8.9-4.6-8.1-8.1L11.8 8l.9 2z"/></svg>',
+  mail: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M4 7l8 6 8-6"/></svg>',
+  pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 22s7-6.3 7-12a7 7 0 1 0-14 0c0 5.7 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>',
+};
+
 /**
- * Crea una fila de canal de contacto (etiqueta + valor o "pendiente").
+ * Deja solo los dígitos de un número (para enlaces `tel:` y `wa.me`).
+ * @param {string} value - Número con símbolos y espacios.
+ * @returns {string} Solo los dígitos.
+ */
+function onlyDigits(value) {
+  return value.replace(/\D/g, '');
+}
+
+/**
+ * Crea una fila de canal: ícono + etiqueta sobre el valor (o "pendiente").
+ * @param {keyof typeof CHANNEL_ICONS} icon - Ícono del canal.
  * @param {string} label - Nombre del canal (p. ej. "WhatsApp").
- * @param {string} value - Valor del canal, o el marcador de pendiente.
- * @param {string} [hrefScheme] - Esquema para enlazar el valor (p. ej. 'tel:', 'mailto:').
+ * @param {string} value - Valor a mostrar, o el marcador de pendiente.
+ * @param {string | null} href - Enlace del valor, o `null` si no enlaza.
  * @returns {HTMLDivElement} Fila del canal.
  */
-function createChannelRow(label, value, hrefScheme) {
-  const term = createElement('dt', { className: 'contact-details__label', text: label });
-  const detail = createElement('dd', { className: 'contact-details__value' });
+function createChannelRow(icon, label, value, href) {
+  const iconEl = createElement('span', {
+    className: 'contact-channel__icon',
+    attrs: { 'aria-hidden': 'true' },
+  });
+  iconEl.innerHTML = CHANNEL_ICONS[icon];
 
+  const labelEl = createElement('span', {
+    className: 'contact-channel__label',
+    text: label,
+  });
+
+  let valueEl;
   if (isPending(value)) {
-    detail.append(createPendingTag());
-  } else if (hrefScheme) {
-    detail.append(
-      createElement('a', { text: value, attrs: { href: `${hrefScheme}${value}` } })
-    );
+    valueEl = createElement('span', { className: 'contact-channel__value' });
+    valueEl.append(createPendingTag());
+  } else if (href) {
+    valueEl = createElement('a', {
+      className: 'contact-channel__value',
+      text: value,
+      attrs: { href },
+    });
   } else {
-    detail.textContent = value;
+    valueEl = createElement('span', { className: 'contact-channel__value', text: value });
   }
 
+  const body = createElement('div', {
+    className: 'contact-channel__body',
+    children: [labelEl, valueEl],
+  });
+
   return createElement('div', {
-    className: 'contact-details__row',
-    children: [term, detail],
+    className: 'contact-channel',
+    children: [iconEl, body],
   });
 }
 
@@ -212,17 +249,31 @@ function createChannelRow(label, value, hrefScheme) {
  * @returns {HTMLElement} Bloque de detalles de contacto.
  */
 function createContactDetails() {
-  const list = createElement('dl', {
-    className: 'contact-details',
+  const title = createElement('h3', {
+    className: 'contact__channels-title',
+    text: 'O escríbenos directo',
+  });
+
+  const phoneHref = isPending(contact.phone) ? null : `tel:${onlyDigits(contact.phone)}`;
+  const waHref = isPending(contact.whatsapp)
+    ? null
+    : `https://wa.me/${onlyDigits(contact.whatsapp)}`;
+  const mailHref = isPending(contact.email) ? null : `mailto:${contact.email}`;
+
+  const channels = createElement('div', {
+    className: 'contact-channels',
     children: [
-      createChannelRow('Teléfono', contact.phone, 'tel:'),
-      createChannelRow('WhatsApp', contact.whatsapp, 'https://wa.me/'),
-      createChannelRow('Correo', contact.email, 'mailto:'),
-      createChannelRow('Ubicación', contact.addressLine),
+      createChannelRow('phone', 'Teléfono', contact.phone, phoneHref),
+      createChannelRow('whatsapp', 'WhatsApp', contact.whatsapp, waHref),
+      createChannelRow('mail', 'Correo', contact.email, mailHref),
+      createChannelRow('pin', 'Ubicación', contact.addressLine, null),
     ],
   });
 
-  return createElement('div', { className: 'contact__details', children: [list] });
+  return createElement('div', {
+    className: 'contact__details',
+    children: [title, channels],
+  });
 }
 
 /**
@@ -238,11 +289,18 @@ export function createContactSection() {
     id: 'contacto-title',
     intro:
       'Déjanos tu nombre, teléfono y correo. Al enviar, tu solicitud llega directo por WhatsApp y te contactamos con la disponibilidad y las fichas técnicas.',
+    onDark: true,
+  });
+
+  // El formulario vive en una tarjeta clara que resalta sobre el verde.
+  const formCard = createElement('div', {
+    className: 'contact__form-card',
+    children: [createContactForm()],
   });
 
   const layout = createElement('div', {
     className: 'contact__layout',
-    children: [createContactForm(), createContactDetails()],
+    children: [formCard, createContactDetails()],
   });
 
   const inner = createElement('div', {
@@ -251,7 +309,7 @@ export function createContactSection() {
   });
 
   return createElement('section', {
-    className: 'section section--white contact',
+    className: 'section section--green contact',
     attrs: { id: 'contacto', 'aria-labelledby': 'contacto-title' },
     children: [inner],
   });
