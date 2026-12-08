@@ -27,7 +27,11 @@ function createMedia(view) {
       className: 'gallery__image',
       attrs: { src: view.image, alt: view.alt, loading: 'lazy', decoding: 'async' },
     });
-    return createElement('div', { className: 'gallery__media', children: [image] });
+    // El plano se muestra completo (contain); las fotos llenan el marco (cover).
+    const mediaClass = view.wide
+      ? 'gallery__media gallery__media--wide'
+      : 'gallery__media';
+    return createElement('div', { className: mediaClass, children: [image] });
   }
 
   // Marcador hasta que se entregue la imagen (no se inventa ninguna foto).
@@ -73,7 +77,7 @@ export function createGallerySection() {
     title: 'El parque en imágenes',
     id: 'galeria-title',
     intro:
-      'Frente comercial sobre la vía, sala de ventas en el acceso y rótulo de gran altura: así se ve y así funciona el parque.',
+      'Bodegas, calle de servicio, patio de maniobras y la planta de conjunto: así se ve y así opera el parque.',
   });
 
   const grid = createElement('div', {

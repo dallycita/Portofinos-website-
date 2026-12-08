@@ -26,6 +26,16 @@
   object-fit: cover;
 }
 
+/* El plano de conjunto se muestra completo sobre verde profundo (no recortado). */
+.gallery__media--wide {
+  background: var(--gradient-green);
+}
+
+.gallery__media--wide .gallery__image {
+  object-fit: contain;
+  padding: var(--space-sm);
+}
+
 /* Sin imagen aún: una placa técnica en verde profundo (no un recuadro vacío).
    Rejilla de plano + marco de champán + código, para que se lea intencional. */
 .gallery__media--placeholder {
