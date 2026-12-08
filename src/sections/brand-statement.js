@@ -20,6 +20,10 @@ import { brandStatement } from '../data/site-content.js';
  * document.querySelector('#contenido')?.append(createBrandStatementSection());
  */
 export function createBrandStatementSection() {
+  const rule = createElement('span', {
+    className: 'brand-statement__rule',
+    attrs: { 'aria-hidden': 'true' },
+  });
   const eyebrow = createElement('p', {
     className: 'eyebrow brand-statement__eyebrow',
     text: brandStatement.eyebrow,
@@ -31,12 +35,18 @@ export function createBrandStatementSection() {
 
   const inner = createElement('div', {
     className: 'container brand-statement__inner',
-    children: [eyebrow, text],
+    children: [rule, eyebrow, text],
+  });
+
+  // Rejilla técnica tenue de fondo: textura de plano, no un recuadro vacío.
+  const grid = createElement('div', {
+    className: 'brand-statement__grid',
+    attrs: { 'aria-hidden': 'true' },
   });
 
   return createElement('section', {
-    className: 'section section--surface brand-statement',
+    className: 'section section--green brand-statement',
     attrs: { 'aria-label': brandStatement.eyebrow },
-    children: [inner],
+    children: [grid, inner],
   });
 }

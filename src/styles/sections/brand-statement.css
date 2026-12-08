@@ -1,13 +1,51 @@
 /*
- * brand-statement.css — Gran frase tipográfica de marca.
+ * brand-statement.css — Gran frase de marca sobre verde profundo, a sangre
+ * completa. Es el primer momento oscuro tras la banda de cifras: da respiro,
+ * marca el tono y rompe la monotonía de las secciones claras. Sobre el verde,
+ * una rejilla técnica tenue (textura de plano) aporta profundidad sin ruido.
  */
 
+.brand-statement {
+  position: relative;
+  overflow: hidden;
+  /* Más aire que una sección normal: este bloque respira. */
+  padding-block: clamp(5rem, 3.5rem + 7vw, 9rem);
+}
+
+/* Rejilla técnica (líneas de champán translúcidas) como textura de plano. */
+.brand-statement__grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(var(--line-champagne-faint) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line-champagne-faint) 1px, transparent 1px);
+  background-size: 4.5rem 4.5rem;
+  /* Se desvanece hacia los bordes para que no compita con el texto. */
+  -webkit-mask-image: radial-gradient(
+    ellipse 90% 80% at 30% 50%,
+    #000 35%,
+    transparent 100%
+  );
+  mask-image: radial-gradient(ellipse 90% 80% at 30% 50%, #000 35%, transparent 100%);
+  pointer-events: none;
+}
+
 .brand-statement__inner {
-  max-width: 60rem;
+  position: relative;
+  max-width: 64rem;
+}
+
+/* Línea champán superior: marca editorial de inicio de bloque. */
+.brand-statement__rule {
+  display: block;
+  width: 3.5rem;
+  height: 2px;
+  margin-bottom: var(--space-lg);
+  background-color: var(--color-champagne);
 }
 
 .brand-statement__eyebrow {
-  color: var(--color-green);
+  color: var(--color-champagne);
   margin-bottom: var(--space-lg);
 }
 
@@ -17,5 +55,7 @@
   font-weight: var(--weight-heading);
   font-size: var(--text-4xl);
   line-height: var(--leading-tight);
-  color: var(--color-green);
+  letter-spacing: -0.01em;
+  color: var(--color-white);
+  text-wrap: balance;
 }
