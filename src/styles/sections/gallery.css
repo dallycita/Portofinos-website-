@@ -1,43 +1,120 @@
 /*
- * gallery.css — Galería de vistas del parque.
+ * gallery.css — "El parque en imágenes" como galería editorial sobre verde.
+ * Imagen destacada a lo ancho + retícula + plano de cierre. Cada figura lleva su
+ * rótulo superpuesto sobre un degradado; la descripción se revela al pasar el
+ * cursor (siempre visible con teclado y en táctil).
  */
 
 .gallery__grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: var(--space-xl);
+  gap: var(--space-md);
 }
 
 .gallery__figure {
+  position: relative;
   margin: 0;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background-color: var(--color-green-deep);
+}
+
+/* La imagen destacada y el plano ocupan todo el ancho. */
+.gallery__figure--feature,
+.gallery__figure--plan {
+  grid-column: 1 / -1;
 }
 
 .gallery__media {
   position: relative;
-  aspect-ratio: 16 / 9;
+  aspect-ratio: 4 / 3;
   overflow: hidden;
-  border-radius: var(--radius-sm);
-  background-color: var(--color-surface);
+}
+
+.gallery__figure--feature .gallery__media {
+  aspect-ratio: 21 / 9;
+}
+
+.gallery__figure--plan .gallery__media {
+  aspect-ratio: 2 / 1;
+  background: var(--gradient-green);
 }
 
 .gallery__image {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  display: block;
+  transition: transform var(--duration-slow) var(--ease-standard);
 }
 
-/* El plano de conjunto se muestra completo sobre verde profundo (no recortado). */
-.gallery__media--wide {
-  background: var(--gradient-green);
+.gallery__figure:hover .gallery__image {
+  transform: scale(1.05);
 }
 
-.gallery__media--wide .gallery__image {
+.gallery__figure--plan .gallery__image {
   object-fit: contain;
-  padding: var(--space-sm);
+  padding: var(--space-lg);
 }
 
-/* Sin imagen aún: una placa técnica en verde profundo (no un recuadro vacío).
-   Rejilla de plano + marco de champán + código, para que se lea intencional. */
+.gallery__figure--plan:hover .gallery__image {
+  transform: none;
+}
+
+/* Rótulo superpuesto sobre un degradado desde el verde profundo. */
+.gallery__overlay {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  padding: var(--space-xl) var(--space-lg) var(--space-lg);
+  background: linear-gradient(
+    to top,
+    rgba(9, 41, 31, 0.92) 0%,
+    rgba(9, 41, 31, 0.55) 45%,
+    transparent 100%
+  );
+  pointer-events: none;
+}
+
+.gallery__figure--plan .gallery__overlay {
+  background: linear-gradient(
+    to top,
+    rgba(9, 41, 31, 0.9) 0%,
+    rgba(9, 41, 31, 0.4) 55%,
+    transparent 100%
+  );
+}
+
+.gallery__title {
+  font-size: var(--text-xl);
+  line-height: var(--leading-snug);
+  color: var(--color-white);
+}
+
+.gallery__figure--feature .gallery__title {
+  font-size: var(--text-2xl);
+}
+
+.gallery__text {
+  margin-top: var(--space-2xs);
+  max-width: 48ch;
+  color: var(--color-silver);
+  font-size: var(--text-sm);
+  /* Se revela al pasar el cursor o enfocar. */
+  opacity: 0;
+  transform: translateY(0.5rem);
+  transition:
+    opacity var(--duration-base) var(--ease-standard),
+    transform var(--duration-base) var(--ease-standard);
+}
+
+.gallery__figure:hover .gallery__text,
+.gallery__figure:focus-within .gallery__text {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Marcador (sin imagen aún): placa técnica verde. */
 .gallery__media--placeholder {
   display: flex;
   flex-direction: column;
@@ -55,44 +132,18 @@
     cover;
 }
 
-/* Marco interior de champán tenue: evoca la lámina de un plano técnico. */
-.gallery__media--placeholder::after {
-  content: '';
-  position: absolute;
-  inset: var(--space-md);
-  border: 1px solid var(--line-champagne-soft);
-  pointer-events: none;
-}
-
 .gallery__code {
-  position: relative;
   font-family: var(--font-data-condensed);
   font-weight: var(--weight-heading);
   font-size: var(--text-3xl);
-  letter-spacing: 0.02em;
   color: var(--color-champagne);
 }
 
 .gallery__pending {
-  position: relative;
   font-size: var(--text-xs);
   text-transform: uppercase;
   letter-spacing: var(--tracking-label);
   color: var(--color-silver);
-}
-
-.gallery__caption {
-  margin-top: var(--space-md);
-}
-
-.gallery__title {
-  font-size: var(--text-lg);
-  color: var(--color-green);
-  margin-bottom: var(--space-2xs);
-}
-
-.gallery__text {
-  color: var(--color-ink-soft);
 }
 
 .gallery__legal {
@@ -100,11 +151,32 @@
   max-width: none;
   font-size: var(--text-sm);
   font-style: italic;
-  color: var(--color-ink-soft);
+  color: var(--line-champagne-strong);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gallery__image {
+    transition: none;
+  }
+  .gallery__text {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 @media (max-width: 48rem) {
   .gallery__grid {
     grid-template-columns: 1fr;
+  }
+  .gallery__figure--feature .gallery__media {
+    aspect-ratio: 16 / 10;
+  }
+  .gallery__figure--plan .gallery__media {
+    aspect-ratio: 3 / 2;
+  }
+  /* En táctil la descripción va siempre visible. */
+  .gallery__text {
+    opacity: 1;
+    transform: none;
   }
 }
