@@ -25,6 +25,7 @@
  * @property {boolean} fullscreenMenu - Menú a pantalla completa con enlaces numerados.
  * @property {boolean} warehouseTilt - Inclinación sutil de las tarjetas de bodega.
  * @property {boolean} scrollReveals - Revelado de bloques al entrar en pantalla.
+ * @property {boolean} mediaReveal - Revelado cinematográfico (barrido) de imágenes.
  * @property {boolean} floorPlanDraw - Dibujo del plano SVG al entrar en pantalla.
  * @property {boolean} map3d - Mapa 3D del parque.
  * @property {boolean} customCursor - Cursor personalizado.
@@ -52,6 +53,7 @@ export const features = {
   fullscreenMenu: true,
   warehouseTilt: true,
   scrollReveals: true,
+  mediaReveal: true,
   floorPlanDraw: true,
   // En la portada, el recorrido guiado es la única escena 3D (una sola carga).
   // El mapa libre vivirá en /experiencia-3d; por eso map3d queda apagado aquí.

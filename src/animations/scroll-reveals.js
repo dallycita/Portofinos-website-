@@ -29,7 +29,6 @@ const REVEAL_SELECTOR = [
   '.product-line',
   '.warehouses__item',
   '.documents__item',
-  '.gallery__figure',
   '.ideal-list__item',
   '.backing__point',
   '.contact-form',

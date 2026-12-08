@@ -40,6 +40,7 @@ import { setupHeroIntro } from './animations/hero-intro.js';
 import { setupSmoothScroll } from './animations/smooth-scroll.js';
 import { setupToneTransitions } from './animations/tone-transitions.js';
 import { setupScrollReveals } from './animations/scroll-reveals.js';
+import { setupMediaReveal } from './animations/media-reveal.js';
 import { setupSplitHeadings } from './animations/split-headings.js';
 import { setupCounters } from './animations/counters.js';
 import { setupMagneticButtons } from './animations/magnetic-buttons.js';
@@ -117,6 +118,7 @@ function setupInteractions(header) {
   safeRun('qué hay cerca', true, setupNearby);
 
   safeRun('revelado al scroll', features.scrollReveals, setupScrollReveals);
+  safeRun('revelado de imágenes', features.mediaReveal, setupMediaReveal);
   safeRun('titulares SplitText', features.splitHeadings, setupSplitHeadings);
   // Tras SplitText (que anima el titular): la portada entra como una secuencia.
   safeRun('entrada de portada', features.heroIntro, setupHeroIntro);
