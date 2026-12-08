@@ -13,12 +13,13 @@
 
 import { createElement } from '../utils/dom.js';
 import { createSectionHeading } from '../components/section-heading.js';
-import { createPendingTag } from '../components/pending-tag.js';
 import { warehouses } from '../data/warehouses.js';
 import { projectDocuments, legalNotice } from '../data/site-content.js';
 
 /**
- * Crea una fila de documento: nombre + descarga o etiqueta de pendiente.
+ * Crea una fila de documento: nombre + descarga o estado "en preparación".
+ * El estado va discreto (no una alerta): comunica que el dossier existe y se
+ * entrega conforme avanza la obra, lo que para una empresa genera confianza.
  * @param {string} title - Nombre del documento.
  * @param {string | null} url - Ruta del archivo, o `null` si no existe.
  * @returns {HTMLLIElement} Fila del documento.
@@ -36,7 +37,9 @@ function createDocumentRow(title, url) {
       })
     );
   } else {
-    action.append(createPendingTag());
+    action.append(
+      createElement('span', { className: 'documents__status', text: 'En preparación' })
+    );
   }
 
   return createElement('li', {
@@ -57,7 +60,7 @@ export function createDocumentsSection() {
     title: 'Toda la información para decidir con confianza',
     id: 'documentos-title',
     intro:
-      'Fichas técnicas por bodega y documentos del proyecto. Se habilitan para descarga conforme el cliente los confirma.',
+      'Fichas técnicas por bodega, planos acotados y material del proyecto. El dossier completo se habilita para descarga conforme avanza la obra.',
   });
 
   // Ficha técnica por bodega (aún sin archivo) + documentos del proyecto.
@@ -75,9 +78,20 @@ export function createDocumentsSection() {
 
   const legal = createElement('p', { className: 'documents__legal', text: legalNotice });
 
+  // Dos columnas: a la izquierda el encabezado y el aviso; a la derecha el
+  // listado del dossier. Así deja de leerse como una lista de pendientes.
+  const aside = createElement('div', {
+    className: 'documents__aside',
+    children: [heading, legal],
+  });
+  const layout = createElement('div', {
+    className: 'documents__layout',
+    children: [aside, list],
+  });
+
   const inner = createElement('div', {
     className: 'container',
-    children: [heading, list, legal],
+    children: [layout],
   });
 
   return createElement('section', {

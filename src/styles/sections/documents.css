@@ -1,6 +1,20 @@
 /*
- * documents.css — Lista de documentos y condiciones.
+ * documents.css — Dossier del proyecto en dos columnas.
+ * Izquierda: encabezado y aviso. Derecha: listado del dossier. El estado
+ * "en preparación" va discreto (un punto champán), no como una alerta, para que
+ * la sección se lea como un dossier serio y no como una lista de pendientes.
  */
+
+.documents__layout {
+  display: grid;
+  grid-template-columns: 1fr 1.25fr;
+  gap: var(--space-2xl);
+  align-items: start;
+}
+
+.documents__aside .section-heading {
+  margin-bottom: var(--space-lg);
+}
 
 .documents__list {
   display: flex;
@@ -28,10 +42,37 @@
   border-bottom: 1px solid var(--color-champagne);
 }
 
+/* Estado discreto: punto champán + texto tenue en mayúsculas. */
+.documents__status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  flex-shrink: 0;
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-wide);
+  color: var(--color-ink-soft);
+}
+
+.documents__status::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: var(--color-champagne);
+}
+
 .documents__legal {
   margin-top: var(--space-lg);
   max-width: none;
   font-size: var(--text-sm);
   font-style: italic;
   color: var(--color-ink-soft);
+}
+
+@media (max-width: 60rem) {
+  .documents__layout {
+    grid-template-columns: 1fr;
+    gap: var(--space-xl);
+  }
 }
