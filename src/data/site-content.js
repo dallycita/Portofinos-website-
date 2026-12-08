@@ -149,9 +149,9 @@ export const hero = {
   lead: 'Bodegas Logistic en renta sobre el Km 192.5 de la Autopista Los Altos, en Salcajá, Quetzaltenango, con conexión directa a la Interamericana (CA-1) y control de acceso perimetral.',
   primaryCta: 'Ver bodegas',
   secondaryCta: 'Agendar visita',
-  image: null,
+  image: '/images/hero-parque.webp',
   imageAlt:
-    'Render de la fachada del Parque Industrial Portofino sobre la Autopista Los Altos.',
+    'Calle de servicio del Parque Industrial Portofino: bodegas con portones numerados y un camión cargando contenedor, bajo cielo despejado.',
 };
 
 /**
