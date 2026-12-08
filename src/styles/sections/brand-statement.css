@@ -13,7 +13,7 @@
 
 .brand-statement__text {
   max-width: none;
-  font-family: var(--font-brand);
+  font-family: var(--font-display);
   font-weight: var(--weight-heading);
   font-size: var(--text-4xl);
   line-height: var(--leading-tight);

@@ -19,7 +19,7 @@
 .nearby__option {
   position: relative;
   padding: var(--space-xs) 0 var(--space-xs) var(--space-md);
-  font-family: var(--font-brand);
+  font-family: var(--font-display);
   font-weight: 300;
   font-size: var(--text-3xl);
   line-height: 1.1;
@@ -135,7 +135,7 @@
 /* Etiquetas HTML de los pines (nítidas, con las fuentes del sitio). */
 .nearby-map__label {
   padding: 2px var(--space-xs);
-  font-family: var(--font-brand);
+  font-family: var(--font-display);
   font-weight: var(--weight-label);
   font-size: var(--text-xs);
   white-space: nowrap;

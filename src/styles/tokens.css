@@ -49,10 +49,12 @@
     var(--color-green-deep) 100%
   );
 
-  /* --- Tipografía --- */
-  --font-brand: 'Nunito Sans', system-ui, -apple-system, sans-serif;
-  --font-data: 'Fira Sans', system-ui, sans-serif;
-  --font-data-condensed: 'Fira Sans Condensed', 'Fira Sans', sans-serif;
+  /* --- Tipografía (oficial de marca: Archivo para títulos, Inter para texto) --- */
+  --font-display: 'Archivo', system-ui, -apple-system, sans-serif; /* Titulares */
+  --font-brand:
+    'Inter', system-ui, -apple-system, sans-serif; /* Texto, botones, etiquetas */
+  --font-data: 'Inter', system-ui, sans-serif; /* Cifras en línea (numerales tabulares) */
+  --font-data-condensed: 'Archivo', 'Inter', sans-serif; /* Cifras grandes de display */
 
   --weight-regular: 400;
   --weight-label: 600;
