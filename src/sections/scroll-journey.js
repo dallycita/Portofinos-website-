@@ -51,7 +51,8 @@ function createStep(stage, index) {
 export function createScrollJourneySection() {
   const heading = createSectionHeading({
     eyebrow: 'El recorrido',
-    title: 'Del acceso en la autopista hasta tu andén',
+    title: 'Del acceso en la autopista hasta',
+    titleAccent: 'tu andén',
     id: 'recorrido-title',
     intro:
       'Un único ingreso desde la autopista, garita de control, vía interna de doble sentido y patio de maniobras conducen hasta la puerta de cada bodega.',

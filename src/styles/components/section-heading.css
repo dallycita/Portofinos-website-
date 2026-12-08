@@ -24,6 +24,18 @@
   font-size: var(--text-3xl);
 }
 
+/* Acento final en serif itálica: firma editorial compartida con la portada. */
+.section-heading__title-accent {
+  font-family: var(--font-accent);
+  font-style: italic;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.section-heading--on-dark .section-heading__title-accent {
+  color: var(--color-champagne);
+}
+
 .section-heading__intro {
   margin-top: var(--space-md);
   font-size: var(--text-lg);

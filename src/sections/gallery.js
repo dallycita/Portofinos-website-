@@ -90,7 +90,8 @@ function createFigure(view, index) {
 export function createGallerySection() {
   const heading = createSectionHeading({
     eyebrow: 'Galería',
-    title: 'El parque en imágenes',
+    title: 'El parque en',
+    titleAccent: 'imágenes',
     id: 'galeria-title',
     intro:
       'Bodegas, calle de servicio, patio de maniobras y la planta de conjunto: así se ve y así opera el parque.',

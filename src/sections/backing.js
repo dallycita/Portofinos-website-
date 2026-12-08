@@ -23,6 +23,7 @@ export function createBackingSection() {
   const heading = createSectionHeading({
     eyebrow: 'Respaldo',
     title: backing.title,
+    titleAccent: backing.titleAccent,
     id: 'respaldo-title',
     intro: backing.description,
   });

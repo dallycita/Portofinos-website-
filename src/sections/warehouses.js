@@ -52,7 +52,8 @@ function createPhaseSummary() {
 export function createWarehousesSection() {
   const heading = createSectionHeading({
     eyebrow: 'Bodegas',
-    title: 'Cuatro bodegas disponibles',
+    title: 'Cuatro bodegas',
+    titleAccent: 'disponibles',
     id: 'bodegas-title',
     intro:
       'Metrajes confirmados de la Fase 2. Las especificaciones técnicas de cada bodega se entregan con la ficha a solicitud.',

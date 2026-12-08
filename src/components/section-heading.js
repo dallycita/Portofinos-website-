@@ -17,6 +17,7 @@ import { createElement } from '../utils/dom.js';
  * @typedef {object} SectionHeadingOptions
  * @property {string} eyebrow - Etiqueta corta en mayúsculas sobre el título.
  * @property {string} title - Título de la sección.
+ * @property {string} [titleAccent] - Frase final del título, en serif itálica (acento editorial).
  * @property {string} id - Id del título (para enlazar con `aria-labelledby`).
  * @property {string} [intro] - Texto introductorio opcional.
  * @property {boolean} [onDark] - `true` si va sobre fondo verde (etiqueta en champán).
@@ -45,11 +46,20 @@ export function createSectionHeading(options) {
     className: 'eyebrow section-heading__eyebrow',
     text: options.eyebrow,
   });
+  // El título puede llevar un acento final en serif itálica (firma editorial).
   const title = createElement('h2', {
     className: 'section-heading__title',
-    text: options.title,
+    text: options.titleAccent ? `${options.title} ` : options.title,
     attrs: { id: options.id },
   });
+  if (options.titleAccent) {
+    title.append(
+      createElement('span', {
+        className: 'section-heading__title-accent',
+        text: options.titleAccent,
+      })
+    );
+  }
 
   const children = [rule, eyebrow, title];
 

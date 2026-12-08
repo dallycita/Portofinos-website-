@@ -82,7 +82,8 @@ function createLineCard(line) {
 export function createProductLinesSection() {
   const heading = createSectionHeading({
     eyebrow: 'Líneas de producto',
-    title: 'Dos tipos de bodega para cada operación',
+    title: 'Dos tipos de bodega para',
+    titleAccent: 'cada operación',
     id: 'lineas-title',
     intro:
       'Sells, para operaciones ágiles desde 335 m²; Logistic, para distribución a gran escala hasta 4,960.50 m².',

@@ -47,7 +47,8 @@ function createFeatureCard(feature) {
 export function createSecuritySection() {
   const heading = createSectionHeading({
     eyebrow: 'Seguridad',
-    title: 'Un perímetro pensado para operar sin sobresaltos',
+    title: 'Un perímetro pensado para operar',
+    titleAccent: 'sin sobresaltos',
     id: 'seguridad-title',
     intro:
       'El parque opera como un recinto cerrado y controlado: un solo ingreso sobre la autopista, garita de control y perímetro definido.',

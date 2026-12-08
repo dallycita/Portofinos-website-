@@ -285,7 +285,8 @@ function createContactDetails() {
 export function createContactSection() {
   const heading = createSectionHeading({
     eyebrow: 'Contacto',
-    title: 'Déjanos tus datos y te contactamos',
+    title: 'Déjanos tus datos y te',
+    titleAccent: 'contactamos',
     id: 'contacto-title',
     intro:
       'Déjanos tu nombre, teléfono y correo. Al enviar, tu solicitud llega directo por WhatsApp y te contactamos con la disponibilidad y las fichas técnicas.',

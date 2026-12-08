@@ -59,7 +59,8 @@ function createProfileItem(profile, index) {
 export function createIdealSection() {
   const heading = createSectionHeading({
     eyebrow: 'Ideal para',
-    title: 'Pensado para operaciones que no pueden detenerse',
+    title: 'Pensado para operaciones que',
+    titleAccent: 'no pueden detenerse',
     id: 'ideal-para-title',
   });
 

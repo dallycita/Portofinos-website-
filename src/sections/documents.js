@@ -57,7 +57,8 @@ function createDocumentRow(title, url) {
 export function createDocumentsSection() {
   const heading = createSectionHeading({
     eyebrow: 'Documentos y condiciones',
-    title: 'Toda la información para decidir con confianza',
+    title: 'Toda la información para decidir con',
+    titleAccent: 'confianza',
     id: 'documentos-title',
     intro:
       'Fichas técnicas por bodega, planos acotados y material del proyecto. El dossier completo se habilita para descarga conforme avanza la obra.',

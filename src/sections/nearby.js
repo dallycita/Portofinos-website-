@@ -46,7 +46,8 @@ function createChip(route) {
 export function createNearbySection() {
   const heading = createSectionHeading({
     eyebrow: 'El entorno del parque',
-    title: 'Sobre el eje que conecta el occidente',
+    title: 'Sobre el eje que conecta',
+    titleAccent: 'el occidente',
     id: 'que-hay-cerca-title',
     intro: connectivity.description,
   });
