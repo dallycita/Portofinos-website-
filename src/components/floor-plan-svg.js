@@ -105,6 +105,6 @@ export function buildFloorPlanMarkup(instanceId) {
       <line data-draw class="floor-plan__highway" x1="20" y1="474" x2="800" y2="474" />
       <line data-draw class="floor-plan__highway" x1="20" y1="490" x2="800" y2="490" />
       <text class="floor-plan__label floor-plan__label--highway" x="410" y="510"
-        text-anchor="middle">LIBRAMIENTO DE SALCAJÁ</text>
+        text-anchor="middle">AUTOPISTA LOS ALTOS</text>
     </svg>`;
 }
