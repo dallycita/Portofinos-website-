@@ -1,37 +1,67 @@
 /*
- * warehouse-card.css — Tarjeta de bodega.
+ * warehouse-card.css — Tarjeta de bodega (producto).
+ * Cabecera tipo placa en verde profundo con el número grande y rejilla técnica;
+ * cuerpo claro con el área y las acciones. Se eleva al pasar el cursor.
  */
 
 .warehouse-card {
   display: flex;
   flex-direction: column;
-  gap: var(--space-md);
-  padding: var(--space-xl) var(--space-lg) var(--space-lg);
+  height: 100%;
+  overflow: hidden;
   background-color: var(--color-white);
   border: var(--border-hairline);
-  border-top: 2px solid var(--color-champagne);
   border-radius: var(--radius-sm);
   transition:
     transform var(--duration-base) var(--ease-standard),
-    box-shadow var(--duration-base) var(--ease-standard);
+    box-shadow var(--duration-base) var(--ease-standard),
+    border-color var(--duration-base) var(--ease-standard);
 }
 
-.warehouse-card__header {
+.warehouse-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-md);
+}
+
+/* --- Placa verde con el número --- */
+.warehouse-card__media {
+  position: relative;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-sm);
+  justify-content: center;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: var(--gradient-green);
+}
+
+.warehouse-card__grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(var(--line-champagne-faint) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line-champagne-faint) 1px, transparent 1px);
+  background-size: 2rem 2rem;
+  -webkit-mask-image: radial-gradient(
+    ellipse 80% 80% at 50% 50%,
+    #000 30%,
+    transparent 100%
+  );
+  mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, #000 30%, transparent 100%);
 }
 
 .warehouse-card__number {
-  font-size: var(--text-3xl);
-  font-weight: 500;
+  position: relative;
+  font-family: var(--font-data-condensed);
+  font-weight: var(--weight-heading);
+  font-size: clamp(3rem, 2rem + 4vw, 4.5rem);
   line-height: 1;
   color: var(--color-champagne);
 }
 
-/* Insignia de estado */
 .warehouse-card__status {
+  position: absolute;
+  top: var(--space-sm);
+  right: var(--space-sm);
   display: inline-flex;
   align-items: center;
   padding: 0.15rem var(--space-sm);
@@ -50,6 +80,15 @@
 .warehouse-card__status--occupied {
   background-color: var(--color-silver);
   color: var(--color-green);
+}
+
+/* --- Cuerpo --- */
+.warehouse-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  flex: 1;
+  padding: var(--space-lg);
 }
 
 .warehouse-card__name {

@@ -56,9 +56,15 @@ export function createWarehouseCard(warehouse) {
     attrs: { 'aria-hidden': 'true' },
   });
 
-  const header = createElement('div', {
-    className: 'warehouse-card__header',
-    children: [number, createStatusBadge(warehouse.status)],
+  // Cabecera tipo "placa" en verde profundo: el número grande como protagonista,
+  // con rejilla técnica de fondo y la insignia de estado en la esquina.
+  const grid = createElement('span', {
+    className: 'warehouse-card__grid',
+    attrs: { 'aria-hidden': 'true' },
+  });
+  const media = createElement('div', {
+    className: 'warehouse-card__media',
+    children: [grid, number, createStatusBadge(warehouse.status)],
   });
 
   const name = createElement('h3', {
@@ -101,10 +107,15 @@ export function createWarehouseCard(warehouse) {
     children: [viewButton, compareButton],
   });
 
+  const body = createElement('div', {
+    className: 'warehouse-card__body',
+    children: [name, area, actions],
+  });
+
   const card = createElement('article', {
     className: 'warehouse-card',
     attrs: { 'data-warehouse-id': warehouse.id },
-    children: [header, name, area, actions],
+    children: [media, body],
   });
 
   // La tarjeta reacciona al estado compartido: resaltado y estado del comparador.
