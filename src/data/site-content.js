@@ -34,11 +34,11 @@ export const legalNotice = 'Imágenes ilustrativas. Áreas sujetas a planos fina
  * @type {NavItem[]}
  */
 export const navItems = [
+  { label: 'Ubicación', targetId: 'que-hay-cerca' },
   { label: 'Seguridad', targetId: 'seguridad' },
-  { label: 'Conectividad', targetId: 'conectividad' },
   { label: 'Bodegas', targetId: 'bodegas' },
-  { label: 'Mapa 3D', targetId: 'mapa-3d' },
-  { label: 'Ideal para', targetId: 'ideal-para' },
+  { label: 'Recorrido', targetId: 'recorrido' },
+  { label: 'Galería', targetId: 'galeria' },
   { label: 'Contacto', targetId: 'contacto' },
 ];
 
@@ -55,10 +55,11 @@ export const navItems = [
  * @type {Chapter[]}
  */
 export const chapters = [
-  { number: '01', label: 'Ubicación y conectividad', targetId: 'recorrido' },
-  { number: '02', label: 'Seguridad y operación', targetId: 'seguridad' },
+  { number: '01', label: 'Ubicación', targetId: 'que-hay-cerca' },
+  { number: '02', label: 'Seguridad', targetId: 'seguridad' },
   { number: '03', label: 'Bodegas', targetId: 'bodegas' },
-  { number: '04', label: 'Visita', targetId: 'contacto' },
+  { number: '04', label: 'Recorrido', targetId: 'recorrido' },
+  { number: '05', label: 'Visita', targetId: 'contacto' },
 ];
 
 /**

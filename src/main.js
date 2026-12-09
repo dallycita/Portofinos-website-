@@ -72,9 +72,11 @@ function safeRun(label, enabled, run) {
 }
 
 /**
- * Monta el menú, las secciones y el pie en orden narrativo por capítulos:
- * portada · cifras · frase · 01 ubicación (recorrido + entorno) · 02 seguridad ·
- * 03 bodegas (líneas + fichas + documentos) · galería · respaldo · 04 visita.
+ * Monta el menú, las secciones y el pie en el orden narrativo (inspirado en la
+ * referencia): portada · proyecto (cifras + frase) · ubicación · seguridad ·
+ * bodegas (líneas + fichas + documentos) · recorrido 3D · galería · ideal ·
+ * respaldo · contacto. La ubicación sube antes de las bodegas y el recorrido 3D
+ * queda después de ellas, como cierre interactivo de la oferta.
  * @param {HTMLElement} main - Contenedor principal `<main>`.
  * @returns {HTMLElement} El encabezado montado (para las interacciones de barra).
  */
@@ -85,12 +87,12 @@ function mountStructure(main) {
     createHeroSection(),
     createStatsSection(),
     createBrandStatementSection(),
-    createScrollJourneySection(),
     createNearbySection(),
     createSecuritySection(),
     createProductLinesSection(),
     createWarehousesSection(),
     createDocumentsSection(),
+    createScrollJourneySection(),
     createGallerySection(),
     createIdealSection(),
     createBackingSection(),
