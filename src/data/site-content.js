@@ -280,6 +280,7 @@ export const securityFeatures = [
  * @typedef {object} IdealProfile
  * @property {string} title - Tipo de empresa o uso.
  * @property {string} description - Por qué Portofino le conviene.
+ * @property {string} image - Render asociado (se muestra flotante al pasar el cursor).
  */
 
 /**
@@ -291,16 +292,19 @@ export const idealProfiles = [
     title: 'Operaciones de distribución',
     description:
       'Empresas que mueven producto a diario y necesitan entrada y salida rápidas a la autopista.',
+    image: '/images/galeria-bodega-02-operacion.webp',
   },
   {
     title: 'Multinacionales con estándares de seguridad',
     description:
       'Compañías que exigen control de acceso y perímetro definido para auditar su cadena de suministro.',
+    image: '/images/galeria-calle-servicio.webp',
   },
   {
     title: 'Manufactura y almacenamiento regional',
     description:
       'Operaciones que atienden el occidente del país desde un punto conectado a Quetzaltenango y Cuatro Caminos.',
+    image: '/images/galeria-bodega-01-parqueo.webp',
   },
 ];
 

@@ -39,7 +39,7 @@ function createProfileItem(profile, index) {
 
   return createElement('li', {
     className: 'ideal-list__item',
-    attrs: { 'data-media-label': profile.title },
+    attrs: { 'data-media-label': profile.title, 'data-media-image': profile.image },
     children: [
       createElement('div', {
         className: 'ideal-list__head',

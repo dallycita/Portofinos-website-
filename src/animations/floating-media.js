@@ -3,10 +3,10 @@
 /**
  * floating-media.js — Medio flotante que sigue al cursor en una lista.
  *
- * Al pasar el cursor por los ítems de una lista, aparece un recuadro que sigue
- * al puntero con un leve retraso, mostrando una etiqueta del ítem. Mientras no
- * existan fotos definitivas, el recuadro es un marcador con el nombre del perfil
- * (no se inventa imagen). Solo con puntero fino y sin movimiento reducido.
+ * Al pasar el cursor por los ítems de una lista, aparece una imagen (render del
+ * perfil) que sigue al puntero con un leve retraso, con el nombre del perfil
+ * superpuesto. Si un ítem no tiene imagen, se muestra solo la etiqueta. Solo con
+ * puntero fino y sin movimiento reducido.
  *
  * @module animations/floating-media
  */
@@ -38,9 +38,13 @@ export function setupFloatingMedia(
   const media = document.createElement('div');
   media.className = 'floating-media';
   media.setAttribute('aria-hidden', 'true');
+  const image = document.createElement('img');
+  image.className = 'floating-media__image';
+  image.alt = '';
+  image.decoding = 'async';
   const label = document.createElement('span');
   label.className = 'floating-media__label';
-  media.append(label);
+  media.append(image, label);
   document.body.append(media);
 
   const moveX = gsap.quickTo(media, 'x', { duration: 0.4, ease: 'power3.out' });
@@ -57,6 +61,11 @@ export function setupFloatingMedia(
   for (const item of items) {
     item.addEventListener('pointerenter', () => {
       label.textContent = item.dataset.mediaLabel ?? '';
+      const source = item.dataset.mediaImage ?? '';
+      if (source) {
+        image.src = source;
+      }
+      media.classList.toggle('floating-media--has-image', Boolean(source));
       media.classList.add('floating-media--visible');
     });
   }
