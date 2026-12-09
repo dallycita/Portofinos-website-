@@ -19,9 +19,10 @@
 }
 
 .stats__value {
-  font-size: var(--text-3xl);
-  font-weight: 500;
-  line-height: var(--leading-tight);
+  font-size: clamp(2.5rem, 1.8rem + 3vw, 4rem);
+  font-weight: var(--weight-heading);
+  line-height: 1;
+  letter-spacing: -0.01em;
   color: var(--color-green);
 }
 
