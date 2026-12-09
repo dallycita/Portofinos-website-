@@ -60,8 +60,8 @@ export const features = {
   // En la portada, el recorrido guiado es la única escena 3D (una sola carga).
   // El mapa libre vivirá en /experiencia-3d; por eso map3d queda apagado aquí.
   map3d: false,
-  // El recorrido ahora es un plano fijo con etapas (sin WebGL): ver scroll-journey.
-  scrollJourney3d: false,
+  // Recorrido 3D guiado por scroll (WebGL con respaldo estático accesible).
+  scrollJourney3d: true,
   customCursor: true,
   preloader: true,
   horizontalGallery: true,

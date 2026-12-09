@@ -1,44 +1,88 @@
 // @ts-check
 
 /**
- * scroll-journey.js — Sección "El recorrido": del acceso hasta el andén.
+ * scroll-journey.js — Sección del recorrido 3D guiado por scroll.
  *
- * Presenta el recorrido por el parque como un plano fijo (la planta de conjunto
- * real) acompañado de las etapas numeradas: ingreso, garita, patio, vía interna y
- * andén. El plano se mantiene a la vista (sticky) mientras se leen las etapas. Es
- * una secuencia real, por eso va numerada. Los textos salen de `data/`.
+ * Pieza interactiva, ubicada tras las bodegas: una escena fijada (pin) por la que
+ * la cámara avanza con el scroll mientras aparece el texto de cada etapa del
+ * recorrido (del acceso en la autopista hasta el andén). El 3D se carga con
+ * `import()` cuando la sección se acerca, solo con WebGL y sin movimiento
+ * reducido; si no, se muestra el plano estático y las etapas como una lista
+ * legible (respaldo accesible). Los textos vienen de `data/site-content.js`.
  *
  * @module sections/scroll-journey
  */
 
-import { createElement } from '../utils/dom.js';
-import { createSectionHeading } from '../components/section-heading.js';
+import { createElement, query } from '../utils/dom.js';
+import { buildFloorPlanMarkup } from '../components/floor-plan-svg.js';
 import { journeyStages } from '../data/site-content.js';
-
-/** Ruta del plano de conjunto (ya adaptado al nombre Portofino). */
-const PLAN_IMAGE = '/images/galeria-planta-conjunto.webp';
+import { isWebglAvailable } from '../utils/webgl.js';
+import { prefersReducedMotion } from '../utils/environment.js';
 
 /**
- * Crea una etapa del recorrido (número + título + texto).
+ * Crea el texto de una etapa (número, título y descripción).
  * @param {import('../data/site-content.js').JourneyStage} stage - Etapa.
  * @param {number} index - Posición (0..n-1) para numerar.
- * @returns {HTMLLIElement} Etapa del recorrido.
+ * @returns {HTMLElement} Artículo de la etapa.
  */
-function createStep(stage, index) {
+function createCaption(stage, index) {
   const number = createElement('span', {
-    className: 'journey__step-number data-figure--condensed',
+    className: 'scroll-journey__caption-number data-figure--condensed',
     text: String(index + 1).padStart(2, '0'),
   });
-  const body = createElement('div', {
-    className: 'journey__step-body',
-    children: [
-      createElement('h3', { className: 'journey__step-title', text: stage.title }),
-      createElement('p', { className: 'journey__step-text', text: stage.text }),
-    ],
+  const title = createElement('h3', {
+    className: 'scroll-journey__caption-title',
+    text: stage.title,
   });
-  return createElement('li', {
-    className: 'journey__step',
-    children: [number, body],
+  const text = createElement('p', {
+    className: 'scroll-journey__caption-text',
+    text: stage.text,
+  });
+  return createElement('article', {
+    className: 'scroll-journey__caption',
+    attrs: { 'data-stage': String(index) },
+    children: [number, title, text],
+  });
+}
+
+/**
+ * Crea el respaldo estático: plano del parque y las etapas como lista.
+ * @returns {HTMLElement} Contenedor del respaldo.
+ */
+function createFallback() {
+  const plan = createElement('div', { className: 'scroll-journey__plan' });
+  plan.innerHTML = buildFloorPlanMarkup('recorrido');
+
+  const list = createElement('ol', {
+    className: 'scroll-journey__list',
+    children: journeyStages.map((stage, index) =>
+      createElement('li', {
+        className: 'scroll-journey__list-item',
+        children: [
+          createElement('span', {
+            className: 'scroll-journey__list-number data-figure--condensed',
+            text: String(index + 1).padStart(2, '0'),
+          }),
+          createElement('div', {
+            children: [
+              createElement('h3', {
+                className: 'scroll-journey__caption-title',
+                text: stage.title,
+              }),
+              createElement('p', {
+                className: 'scroll-journey__caption-text',
+                text: stage.text,
+              }),
+            ],
+          }),
+        ],
+      })
+    ),
+  });
+
+  return createElement('div', {
+    className: 'scroll-journey__fallback',
+    children: [plan, list],
   });
 }
 
@@ -49,55 +93,104 @@ function createStep(stage, index) {
  * document.querySelector('#contenido')?.append(createScrollJourneySection());
  */
 export function createScrollJourneySection() {
-  const heading = createSectionHeading({
-    eyebrow: 'El recorrido',
-    title: 'Del acceso en la autopista hasta',
-    titleAccent: 'tu andén',
-    id: 'recorrido-title',
-    intro:
-      'Un único ingreso desde la autopista, garita de control, vía interna de doble sentido y patio de maniobras conducen hasta la puerta de cada bodega.',
+  const eyebrow = createElement('p', {
+    className: 'eyebrow scroll-journey__eyebrow',
+    text: 'El recorrido',
   });
 
-  const media = createElement('figure', {
-    className: 'journey__media',
-    children: [
-      createElement('img', {
-        className: 'journey__plan',
-        attrs: {
-          src: PLAN_IMAGE,
-          alt: 'Plano de conjunto del Parque Industrial Portofino: bodegas, vía interna, patio de maniobras, garita y acceso a la Autopista Los Altos.',
-          loading: 'lazy',
-          decoding: 'async',
-        },
-      }),
-    ],
+  const captions = createElement('div', {
+    className: 'scroll-journey__captions',
+    children: journeyStages.map(createCaption),
   });
 
-  const steps = createElement('ol', {
-    className: 'journey__steps',
-    children: journeyStages.map(createStep),
+  const host = createElement('div', {
+    className: 'scroll-journey__canvas',
+    attrs: { 'aria-hidden': 'true' },
   });
 
-  const layout = createElement('div', {
-    className: 'journey__layout',
-    children: [media, steps],
+  const overlay = createElement('div', {
+    className: 'scroll-journey__overlay container',
+    children: [eyebrow, captions],
   });
 
-  const inner = createElement('div', {
-    className: 'container',
-    children: [heading, layout],
+  const stage = createElement('div', {
+    className: 'scroll-journey__stage',
+    children: [host, overlay],
   });
 
   return createElement('section', {
-    className: 'section section--surface scroll-journey',
-    attrs: { id: 'recorrido', 'aria-labelledby': 'recorrido-title' },
-    children: [inner],
+    className: 'scroll-journey',
+    attrs: { id: 'recorrido', 'aria-label': 'Recorrido por el parque' },
+    children: [stage, createFallback()],
   });
 }
 
 /**
- * El recorrido es estático y accesible: no requiere activación. Se conserva la
- * firma por compatibilidad con el arranque en `main.js`.
+ * Activa el recorrido 3D guiado por scroll. Debe llamarse tras montar la sección.
  * @returns {void}
+ * @example
+ * setupScrollJourney();
  */
-export function setupScrollJourney() {}
+export function setupScrollJourney() {
+  const section = /** @type {HTMLElement | null} */ (query('.scroll-journey'));
+  const stage = /** @type {HTMLElement | null} */ (query('.scroll-journey__stage'));
+  const host = /** @type {HTMLElement | null} */ (query('.scroll-journey__canvas'));
+  if (!section || !stage || !host) {
+    return;
+  }
+
+  // Sin WebGL o con movimiento reducido: respaldo estático con las etapas.
+  if (prefersReducedMotion() || !isWebglAvailable()) {
+    section.classList.add('scroll-journey--static');
+    return;
+  }
+
+  const captions = /** @type {HTMLElement[]} */ (
+    Array.from(section.querySelectorAll('.scroll-journey__caption'))
+  );
+  const stageKeys = journeyStages.map((stage) => stage.key);
+
+  /**
+   * Marca activa la etapa indicada y desmarca las demás.
+   * @param {number} index - Índice de la etapa activa.
+   * @returns {void}
+   */
+  function setActiveCaption(index) {
+    captions.forEach((caption, captionIndex) => {
+      caption.classList.toggle('scroll-journey__caption--active', captionIndex === index);
+    });
+  }
+
+  let state = /** @type {'idle' | 'loading' | 'ready'} */ ('idle');
+
+  const observer = new IntersectionObserver(
+    async (entries) => {
+      if (!entries.some((entry) => entry.isIntersecting) || state !== 'idle') {
+        return;
+      }
+      state = 'loading';
+      section.classList.add('scroll-journey--live');
+      try {
+        const { createScrollJourney } = await import('../three/site-map-3d/journey.js');
+        await createScrollJourney({
+          host,
+          trigger: section,
+          pinTarget: stage,
+          stageKeys,
+          onActiveChange: setActiveCaption,
+        });
+        state = 'ready';
+      } catch (error) {
+        // Si falla, se vuelve al respaldo estático y no se reintenta.
+        console.error('No se pudo iniciar el recorrido 3D:', error);
+        section.classList.remove('scroll-journey--live');
+        section.classList.add('scroll-journey--static');
+        state = 'idle';
+        observer.disconnect();
+      }
+    },
+    { rootMargin: '200px' }
+  );
+
+  observer.observe(section);
+}
