@@ -26,6 +26,7 @@
   justify-content: space-between;
   gap: var(--space-md);
   padding-block: var(--space-xs);
+  padding-inline: var(--gutter);
   background-color: var(--color-green-deep);
 }
 

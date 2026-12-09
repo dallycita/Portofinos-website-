@@ -179,7 +179,7 @@ function createUtilityBar() {
   right.append(createLanguageToggle());
 
   const bar = createElement('div', {
-    className: 'site-header__utility container',
+    className: 'site-header__utility',
     children: [left, right],
   });
   return { bar, clock };
@@ -307,7 +307,7 @@ export function createSiteHeader() {
 
   // Header flotante (pastilla de vidrio) con la marca y las herramientas.
   const bar = createElement('div', {
-    className: 'site-header__bar container',
+    className: 'site-header__bar',
     children: [createBrand(), tools],
   });
 

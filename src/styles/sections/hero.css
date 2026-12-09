@@ -171,6 +171,8 @@
   z-index: 1;
   display: flex;
   width: 100%;
+  /* A ancho completo (como la cabecera): el título se alinea con el logo. */
+  max-width: none;
   /* Aire para la cabecera flotante arriba; espacio al pie para el panel. */
   padding-block: clamp(7.5rem, 6rem + 2.5vw, 9rem) var(--space-xl);
 }
@@ -188,10 +190,12 @@
 /* Titular enorme: grotesca pesada; el acento en serif itálica va en su propia
    línea, indentado a la derecha (como "do Ciebie." en la referencia). */
 .hero__title {
+  /* Ancho acotado: la grotesca cae en dos líneas (como "Przestrzeń / dopasowana"). */
+  max-width: 55%;
   color: var(--color-white);
   font-family: var(--font-display);
   font-weight: var(--weight-heading);
-  font-size: clamp(2.5rem, 1rem + 7.8vw, 10rem);
+  font-size: clamp(2.5rem, 1rem + 8.5vw, 11rem);
   line-height: 0.86;
   letter-spacing: -0.02em;
   text-shadow: 0 2px 30px var(--overlay-scrim);
@@ -200,11 +204,23 @@
 .hero__title-accent {
   display: block;
   margin-left: clamp(2rem, 16vw, 20rem);
+  /* El acento se mantiene en una línea y se extiende a la derecha. */
+  white-space: nowrap;
   font-family: var(--font-accent);
   font-style: italic;
   font-weight: 500;
   letter-spacing: 0;
   color: var(--color-champagne);
+}
+
+@media (max-width: 48rem) {
+  .hero__title {
+    max-width: none;
+  }
+  .hero__title-accent {
+    white-space: normal;
+    margin-left: clamp(1.5rem, 10vw, 6rem);
+  }
 }
 
 /* Panel esmerilado sobre la foto (glassmorphism), compacto y abajo-izquierda. */
