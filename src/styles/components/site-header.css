@@ -1,37 +1,87 @@
 /*
- * site-header.css — Barra superior inteligente y menú a pantalla completa.
+ * site-header.css — Cabecera flotante sobre la portada + menú a pantalla completa.
+ * Barra de utilidad fina (verde profundo) arriba del todo y, debajo, un header
+ * tipo "pastilla" de vidrio que flota sobre la foto. Se oculta al bajar.
  */
 
 .site-header {
-  position: sticky;
+  position: fixed;
   top: 0;
+  left: 0;
+  right: 0;
   z-index: var(--z-header);
-  background-color: var(--color-green-deep);
-  border-bottom: 1px solid var(--line-champagne-soft);
-  transition:
-    transform var(--duration-base) var(--ease-emphasized),
-    background-color var(--duration-base) var(--ease-standard);
+  transition: transform var(--duration-base) var(--ease-emphasized);
   will-change: transform;
 }
 
-/* Al hacer scroll: fondo translúcido con desenfoque sobre el contenido. */
-.site-header--scrolled {
-  background-color: var(--overlay-header);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-}
-
-/* Al bajar: la barra se oculta hacia arriba. */
+/* Al bajar: toda la cabecera se oculta hacia arriba. */
 .site-header--hidden {
   transform: translateY(-100%);
 }
 
+/* --- Barra de utilidad --- */
+.site-header__utility {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding-block: var(--space-xs);
+  background-color: var(--color-green-deep);
+}
+
+.site-header__utility-left,
+.site-header__utility-right {
+  display: flex;
+  align-items: center;
+  gap: var(--space-lg);
+}
+
+.site-header__place {
+  font-size: var(--text-xs);
+  font-weight: var(--weight-label);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-label);
+  color: var(--color-champagne);
+}
+
+.site-header__clock {
+  font-family: var(--font-data-condensed);
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-wide);
+  color: var(--color-silver);
+}
+
+.site-header__social {
+  display: inline-flex;
+  color: var(--color-silver);
+  transition: color var(--duration-fast) var(--ease-standard);
+}
+
+.site-header__social svg {
+  width: 1rem;
+  height: 1rem;
+  display: block;
+}
+
+.site-header__social:hover {
+  color: var(--color-champagne);
+}
+
+/* --- Header flotante (pastilla de vidrio) --- */
 .site-header__bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-lg);
+  margin: var(--space-sm) var(--gutter) 0;
+  padding: var(--space-sm) var(--space-lg);
   min-height: var(--header-height);
+  background-color: var(--surface-glass);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  backdrop-filter: blur(14px) saturate(1.2);
+  border: 1px solid var(--line-champagne-soft);
+  border-radius: var(--radius-lg);
 }
 
 /* --- Marca --- */
@@ -56,13 +106,7 @@
   color: var(--color-champagne);
 }
 
-/* --- Herramientas de la derecha --- */
-.site-header__tools {
-  display: flex;
-  align-items: center;
-  gap: var(--space-md);
-}
-
+/* --- Idioma (en la barra de utilidad) --- */
 .site-header__langs {
   display: flex;
   align-items: center;
@@ -72,7 +116,7 @@
 .site-header__lang {
   padding: var(--space-2xs) var(--space-xs);
   font-family: var(--font-data-condensed);
-  font-size: var(--text-sm);
+  font-size: var(--text-xs);
   letter-spacing: var(--tracking-wide);
   color: var(--color-silver);
   background: none;
@@ -90,12 +134,22 @@
   cursor: not-allowed;
 }
 
+/* --- Herramientas de la pastilla --- */
+.site-header__tools {
+  display: flex;
+  align-items: center;
+  gap: var(--space-lg);
+}
+
 .site-header__schedule {
   padding: var(--space-xs) var(--space-md);
   font-size: var(--text-sm);
 }
 
 .site-header__menu-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
   padding: var(--space-2xs) 0;
   font-family: var(--font-brand);
   font-size: var(--text-sm);
@@ -105,11 +159,22 @@
   color: var(--color-white);
   background: none;
   border: none;
-  border-bottom: 2px solid var(--color-champagne);
 }
 
-/* En pantallas angostas, el botón "Agendar visita" cede espacio. */
-@media (max-width: 34rem) {
+.site-header__menu-icon {
+  display: inline-flex;
+}
+
+.site-header__menu-icon svg {
+  width: 1.4rem;
+  height: 1.4rem;
+  display: block;
+}
+
+@media (max-width: 40rem) {
+  .site-header__utility-left {
+    display: none;
+  }
   .site-header__schedule {
     display: none;
   }

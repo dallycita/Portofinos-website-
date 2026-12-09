@@ -118,6 +118,17 @@ export function createHeroSection() {
 
   children.push(inner);
 
+  // Coordenadas como detalle editorial (aproximadas, decorativas).
+  const coords = createElement('div', {
+    className: 'hero__coords',
+    attrs: { 'aria-hidden': 'true' },
+    children: [
+      createElement('span', { text: '14.88° N' }),
+      createElement('span', { text: '91.46° O' }),
+    ],
+  });
+  children.push(coords);
+
   // Pista de scroll: invita a seguir bajando (decorativa).
   const cue = createElement('div', {
     className: 'hero__cue',

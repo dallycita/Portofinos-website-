@@ -14,12 +14,21 @@
  */
 
 import { createElement } from '../utils/dom.js';
-import { chapters, languages, topBar, hero } from '../data/site-content.js';
+import { chapters, languages, topBar, hero, contact } from '../data/site-content.js';
 import { scrollToTarget } from '../animations/smooth-scroll.js';
 import { pushPageInert, popPageInert } from '../utils/page-inert.js';
+import { isPending } from '../data/warehouses.js';
 
 /** Id del menú a pantalla completa, compartido con el botón (aria). */
 const MENU_ID = 'menu-principal';
+
+/** Ícono de hamburguesa para el botón del menú. */
+const MENU_ICON =
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 7h18M3 12h18M3 17h18"/></svg>';
+
+/** Ícono de WhatsApp para la barra de utilidad. */
+const WHATSAPP_ICON =
+  '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.5 15.3L2 22l4.8-1.5A10 10 0 1 0 12 2zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-2.9.9.9-2.8-.2-.3A8 8 0 1 1 12 20zm4.5-5.9c-.2-.1-1.4-.7-1.7-.8-.2-.1-.4-.1-.5.1l-.7.9c-.1.2-.3.2-.5.1a6.6 6.6 0 0 1-3.2-2.8c-.1-.2 0-.4.1-.5l.4-.5.2-.4v-.4l-.8-1.8c-.2-.4-.4-.4-.5-.4h-.5c-.2 0-.4.1-.6.3a2.8 2.8 0 0 0-.9 2.1c0 1.2.9 2.4 1 2.6.1.2 1.8 2.8 4.3 3.8 1.6.6 2.2.7 3 .6.5-.1 1.4-.6 1.6-1.1.2-.6.2-1 .1-1.1l-.3-.2z"/></svg>';
 
 /** Selector de elementos enfocables dentro del menú. */
 const FOCUSABLE_SELECTOR =
@@ -113,6 +122,67 @@ function createChapterList(onNavigate) {
 function headerHeight() {
   const header = document.querySelector('.site-header');
   return header instanceof HTMLElement ? header.offsetHeight : 0;
+}
+
+/**
+ * Hora local de Guatemala "HH:MM:SS", para el reloj de la barra de utilidad.
+ * @returns {string} Hora formateada.
+ */
+function guatemalaTime() {
+  return new Intl.DateTimeFormat('es-GT', {
+    timeZone: 'America/Guatemala',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: false,
+  }).format(new Date());
+}
+
+/**
+ * Crea la barra de utilidad fina (ubicación · reloj local · WhatsApp · idioma),
+ * al estilo editorial de la referencia.
+ * @returns {{ bar: HTMLDivElement, clock: HTMLElement }} La barra y su reloj.
+ */
+function createUtilityBar() {
+  const place = createElement('span', {
+    className: 'site-header__place',
+    text: 'Salcajá · Quetzaltenango',
+  });
+  const left = createElement('div', {
+    className: 'site-header__utility-left',
+    children: [place],
+  });
+
+  const clock = createElement('span', {
+    className: 'site-header__clock',
+    attrs: { 'aria-hidden': 'true' },
+  });
+  const right = createElement('div', {
+    className: 'site-header__utility-right',
+    children: [clock],
+  });
+
+  // WhatsApp solo si el número está confirmado (nunca un enlace falso).
+  if (!isPending(contact.whatsapp)) {
+    const whatsapp = createElement('a', {
+      className: 'site-header__social',
+      attrs: {
+        href: `https://wa.me/${contact.whatsapp.replace(/\D/g, '')}`,
+        target: '_blank',
+        rel: 'noopener',
+        'aria-label': 'WhatsApp',
+      },
+    });
+    whatsapp.innerHTML = WHATSAPP_ICON;
+    right.append(whatsapp);
+  }
+  right.append(createLanguageToggle());
+
+  const bar = createElement('div', {
+    className: 'site-header__utility container',
+    children: [left, right],
+  });
+  return { bar, clock };
 }
 
 /**
@@ -220,23 +290,37 @@ export function createSiteHeader() {
 
   const menuToggle = createElement('button', {
     className: 'site-header__menu-toggle',
-    text: topBar.menuOpen,
     attrs: { type: 'button', 'aria-expanded': 'false', 'aria-controls': MENU_ID },
   });
+  const menuIcon = createElement('span', {
+    className: 'site-header__menu-icon',
+    attrs: { 'aria-hidden': 'true' },
+  });
+  menuIcon.innerHTML = MENU_ICON;
+  menuToggle.append(topBar.menuOpen, menuIcon);
   menuToggle.addEventListener('click', openMenu);
 
   const tools = createElement('div', {
     className: 'site-header__tools',
-    children: [createLanguageToggle(), scheduleButton, menuToggle],
+    children: [scheduleButton, menuToggle],
   });
 
+  // Header flotante (pastilla de vidrio) con la marca y las herramientas.
   const bar = createElement('div', {
     className: 'site-header__bar container',
     children: [createBrand(), tools],
   });
 
+  // Barra de utilidad con el reloj local en vivo.
+  const { bar: utilityBar, clock } = createUtilityBar();
+  const updateClock = () => {
+    clock.textContent = `Guatemala · ${guatemalaTime()}`;
+  };
+  updateClock();
+  window.setInterval(updateClock, 1000);
+
   return createElement('header', {
     className: 'site-header',
-    children: [bar],
+    children: [utilityBar, bar],
   });
 }

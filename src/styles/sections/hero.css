@@ -5,9 +5,9 @@
 .hero {
   position: relative;
   display: flex;
-  align-items: flex-end;
-  /* Ocupa la pantalla restante bajo el menú fijo. svh evita saltos en móvil. */
-  min-height: calc(100svh - var(--header-height));
+  align-items: stretch;
+  /* Ocupa toda la pantalla: la cabecera flota encima de la foto. */
+  min-height: 100svh;
   overflow: hidden;
   /* Verde de marca de respaldo: si no hay foto, el texto se apoya aquí. */
   background: var(--gradient-green);
@@ -89,6 +89,29 @@
   }
 }
 
+/* Coordenadas: detalle editorial en el costado derecho (sobre el índice). */
+.hero__coords {
+  position: absolute;
+  right: var(--gutter);
+  top: 28%;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+  text-align: right;
+  font-family: var(--font-data-condensed);
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-wide);
+  color: var(--color-champagne);
+  text-shadow: 0 1px 12px var(--overlay-scrim);
+}
+
+@media (max-width: 64rem) {
+  .hero__coords {
+    display: none;
+  }
+}
+
 /* Sin foto: el plano del parque en champán tenue llena el lado derecho como
    motivo de marca, para que la portada no se sienta vacía. */
 .hero__decor {
@@ -146,12 +169,20 @@
 .hero__inner {
   position: relative;
   z-index: 1;
+  display: flex;
   width: 100%;
-  padding-block: var(--space-2xl) var(--space-3xl);
+  /* Deja aire arriba para la cabecera flotante. */
+  padding-block: clamp(8rem, 6rem + 6vw, 11rem) var(--space-2xl);
 }
 
+/* Título arriba, panel abajo (como en la referencia). */
 .hero__content {
-  max-width: 58rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  flex: 1;
+  gap: var(--space-2xl);
+  max-width: 60rem;
 }
 
 /* Titular grande: primera parte en grotesca pesada + acento en serif itálica.
@@ -160,10 +191,9 @@
   color: var(--color-white);
   font-family: var(--font-display);
   font-weight: var(--weight-heading);
-  font-size: clamp(2.75rem, 1.7rem + 5vw, 5.75rem);
-  line-height: 0.98;
+  font-size: clamp(3rem, 1.6rem + 6.6vw, 7.5rem);
+  line-height: 0.95;
   letter-spacing: -0.02em;
-  margin-bottom: var(--space-xl);
   text-shadow: 0 2px 30px var(--overlay-scrim);
 }
 
