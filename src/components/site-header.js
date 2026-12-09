@@ -300,9 +300,10 @@ export function createSiteHeader() {
   menuToggle.append(topBar.menuOpen, menuIcon);
   menuToggle.addEventListener('click', openMenu);
 
+  // Orden como en la referencia: primero el menú, y el botón de acción al extremo.
   const tools = createElement('div', {
     className: 'site-header__tools',
-    children: [scheduleButton, menuToggle],
+    children: [menuToggle, scheduleButton],
   });
 
   // Header flotante (pastilla de vidrio) con la marca y las herramientas.

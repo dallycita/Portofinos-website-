@@ -129,17 +129,6 @@ export function createHeroSection() {
   });
   children.push(coords);
 
-  // Pista de scroll: invita a seguir bajando (decorativa).
-  const cue = createElement('div', {
-    className: 'hero__cue',
-    attrs: { 'aria-hidden': 'true' },
-    children: [
-      createElement('span', { className: 'hero__cue-text', text: 'Desliza' }),
-      createElement('span', { className: 'hero__cue-line' }),
-    ],
-  });
-  children.push(cue);
-
   return createElement('section', {
     className: 'hero',
     attrs: { id: 'inicio', 'aria-labelledby': 'hero-title' },

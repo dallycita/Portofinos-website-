@@ -31,65 +31,16 @@
     linear-gradient(
       to top,
       var(--color-green-deep) 0%,
-      var(--overlay-scrim) 26%,
-      transparent 60%
+      var(--overlay-scrim) 24%,
+      transparent 58%
     ),
-    linear-gradient(105deg, var(--overlay-scrim) 0%, transparent 44%);
+    linear-gradient(105deg, var(--overlay-scrim) 0%, transparent 50%),
+    /* Velo verde uniforme: oscurecimiento parejo, sensación cinematográfica. */
+    var(--overlay-green-soft);
   pointer-events: none;
 }
 
-/* Pista de scroll en la esquina inferior derecha. */
-.hero__cue {
-  position: absolute;
-  bottom: var(--space-xl);
-  right: var(--gutter);
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-xs);
-}
-
-.hero__cue-text {
-  font-size: var(--text-xs);
-  text-transform: uppercase;
-  letter-spacing: var(--tracking-label);
-  color: var(--color-champagne);
-}
-
-.hero__cue-line {
-  width: 1px;
-  height: 2.5rem;
-  background: linear-gradient(to bottom, var(--color-champagne), transparent);
-  transform-origin: top;
-  animation: hero-cue 1.8s var(--ease-standard) infinite;
-}
-
-@keyframes hero-cue {
-  0%,
-  100% {
-    transform: scaleY(0.4);
-    opacity: 0.5;
-  }
-  50% {
-    transform: scaleY(1);
-    opacity: 1;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .hero__cue-line {
-    animation: none;
-  }
-}
-
-@media (max-width: 48rem) {
-  .hero__cue {
-    display: none;
-  }
-}
-
-/* Coordenadas: detalle editorial en el costado derecho, abajo (como la referencia). */
+/* Coordenadas: detalle editorial discreto en el costado derecho, abajo. */
 .hero__coords {
   position: absolute;
   right: var(--gutter);
@@ -102,7 +53,7 @@
   font-family: var(--font-data-condensed);
   font-size: var(--text-xs);
   letter-spacing: var(--tracking-wide);
-  color: var(--color-champagne);
+  color: var(--color-silver);
   text-shadow: 0 1px 12px var(--overlay-scrim);
 }
 
@@ -210,7 +161,8 @@
   font-style: italic;
   font-weight: 500;
   letter-spacing: 0;
-  color: var(--color-champagne);
+  /* Mismo color que el título: la última línea se integra, no se ve decorativa. */
+  color: var(--color-white);
 }
 
 @media (max-width: 48rem) {

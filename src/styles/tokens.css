@@ -31,6 +31,7 @@
   --overlay-amber: rgba(212, 162, 60, 0.12); /* Relleno tenue para resaltar disponible */
   --overlay-scrim: rgba(9, 41, 31, 0.5); /* Velo verde profundo tras diálogos */
   --surface-glass: rgba(9, 41, 31, 0.42); /* Panel esmerilado sobre fotos (hero) */
+  --overlay-green-soft: rgba(9, 41, 31, 0.34); /* Velo verde uniforme sobre la foto */
   --overlay-header: rgba(
     9,
     41,

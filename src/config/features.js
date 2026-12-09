@@ -49,7 +49,8 @@ export const features = {
   splitHeadings: true,
   animatedCounters: true,
   magneticButtons: true,
-  chapterProgress: true,
+  // Desactivado: la referencia no lleva navegación numerada lateral en la portada.
+  chapterProgress: false,
   smartHeader: true,
   fullscreenMenu: true,
   warehouseTilt: true,
