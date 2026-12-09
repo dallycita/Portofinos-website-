@@ -28,11 +28,20 @@ export function createBackingSection() {
     intro: backing.description,
   });
 
+  // Cada punto va con una marca de verificación: lee como "ya probado".
+  const checkIcon =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
   const points = createElement('ul', {
     className: 'backing__points',
-    children: backing.points.map((point) =>
-      createElement('li', { className: 'backing__point', text: point })
-    ),
+    children: backing.points.map((point) => {
+      const icon = createElement('span', { className: 'backing__point-icon' });
+      icon.innerHTML = checkIcon;
+      const text = createElement('span', {
+        className: 'backing__point-text',
+        text: point,
+      });
+      return createElement('li', { className: 'backing__point', children: [icon, text] });
+    }),
   });
 
   const inner = createElement('div', {
