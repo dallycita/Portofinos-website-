@@ -1,41 +1,48 @@
 /*
- * brand-statement.css — Gran frase de marca sobre verde profundo, a sangre
- * completa. Es el primer momento oscuro tras la banda de cifras: da respiro,
- * marca el tono y rompe la monotonía de las secciones claras. Sobre el verde,
- * una rejilla técnica tenue (textura de plano) aporta profundidad sin ruido.
+ * brand-statement.css — Gran frase de marca sobre una foto a sangre completa.
+ * La foto del parque se oscurece con un degradado verde para que la frase se lea;
+ * el acento final va en serif itálica (champán), como en la portada.
  */
 
 .brand-statement {
   position: relative;
   overflow: hidden;
-  /* Más aire que una sección normal: este bloque respira. */
   padding-block: clamp(5rem, 3.5rem + 7vw, 9rem);
 }
 
-/* Rejilla técnica (líneas de champán translúcidas) como textura de plano. */
-.brand-statement__grid {
+/* Foto de fondo (algo más alta para el paralaje sin descubrir bordes). */
+.brand-statement__media {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 112%;
+  z-index: 0;
+}
+
+.brand-statement__image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Velo verde: opaco a la izquierda (donde va el texto), transparente a la derecha. */
+.brand-statement__media::after {
+  content: '';
   position: absolute;
   inset: 0;
-  background-image:
-    linear-gradient(var(--line-champagne-faint) 1px, transparent 1px),
-    linear-gradient(90deg, var(--line-champagne-faint) 1px, transparent 1px);
-  background-size: 4.5rem 4.5rem;
-  /* Se desvanece hacia los bordes para que no compita con el texto. */
-  -webkit-mask-image: radial-gradient(
-    ellipse 90% 80% at 30% 50%,
-    #000 35%,
+  background: linear-gradient(
+    100deg,
+    var(--color-green-deep) 0%,
+    var(--overlay-scrim) 56%,
     transparent 100%
   );
-  mask-image: radial-gradient(ellipse 90% 80% at 30% 50%, #000 35%, transparent 100%);
-  pointer-events: none;
 }
 
 .brand-statement__inner {
   position: relative;
+  z-index: 1;
   max-width: 64rem;
 }
 
-/* Línea champán superior: marca editorial de inicio de bloque. */
 .brand-statement__rule {
   display: block;
   width: 3.5rem;
@@ -58,4 +65,13 @@
   letter-spacing: -0.01em;
   color: var(--color-white);
   text-wrap: balance;
+  text-shadow: 0 2px 30px var(--overlay-scrim);
+}
+
+.brand-statement__text-accent {
+  font-family: var(--font-accent);
+  font-style: italic;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--color-champagne);
 }

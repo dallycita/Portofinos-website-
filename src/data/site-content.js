@@ -129,11 +129,12 @@ export const journeyStages = [
 
 /**
  * Frase de marca grande entre la banda de cifras y el primer capítulo.
- * @type {{ eyebrow: string, text: string }}
+ * @type {{ eyebrow: string, text: string, textAccent: string }}
  */
 export const brandStatement = {
   eyebrow: 'Parque Industrial Portofino',
-  text: 'Un parque pensado para operaciones que no pueden detenerse: conectado a la autopista, cerrado y vigilado, listo para crecer.',
+  text: 'Un parque pensado para operaciones que no pueden detenerse: conectado a la autopista, cerrado y vigilado,',
+  textAccent: 'listo para crecer.',
 };
 
 /**
