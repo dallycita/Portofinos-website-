@@ -1,42 +1,222 @@
 /*
- * security.css — Cuadrícula de características de seguridad y operación.
+ * security.css — Seguridad y operación: recorrido vertical sobre foto fija.
+ *
+ * Tres capas: el telón (foto + velo) queda a la vista con `position: sticky`
+ * mientras dura la sección, el titular se fija a la derecha, y las tarjetas
+ * desfilan por la izquierda en zigzag. Todo va atado al scroll real: no hay
+ * animación automática, y hacia arriba el recorrido se deshace igual de fluido.
  */
 
-.security-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: var(--space-lg);
+.security {
+  /* Alto del telón y del titular fijo: una pantalla completa. */
+  --security-stage-height: 100vh;
+  /* Aire antes de la primera tarjeta y después de la última. */
+  --security-lead-in: 30vh;
+  --security-lead-out: 34vh;
+  /* Separación entre tarjetas: cada una cruza la pantalla antes de la siguiente. */
+  --security-card-gap: 44vh;
+
+  position: relative;
+  /* Las capas no deben escaparse del apilamiento de la sección. */
+  isolation: isolate;
+  /* Mientras la foto carga, el fondo ya es del tono de la marca. */
+  background-color: var(--color-green-deep);
+  color: var(--color-white);
 }
 
-.security-card {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-xs);
-  padding: var(--space-xl) var(--space-lg) var(--space-lg);
-  background-color: var(--color-white);
-  border: var(--border-hairline);
-  border-top: 2px solid var(--color-champagne);
-  border-radius: var(--radius-sm);
-}
-
-.security-card__title {
-  font-size: var(--text-lg);
-  color: var(--color-green);
-}
-
-.security-card__description {
-  color: var(--color-ink-soft);
-  font-size: var(--text-base);
-}
-
-@media (max-width: 60rem) {
-  .security-grid {
-    grid-template-columns: repeat(2, 1fr);
+@supports (height: 100svh) {
+  .security {
+    --security-stage-height: 100svh;
   }
 }
 
-@media (max-width: 40rem) {
-  .security-grid {
-    grid-template-columns: 1fr;
+/* --- Telón: la foto permanece a la vista mientras pasan las tarjetas --- */
+
+.security__backdrop {
+  position: sticky;
+  top: 0;
+  z-index: 0;
+  height: var(--security-stage-height);
+  overflow: hidden;
+  /* Se saca del flujo (su alto se descuenta) para que las tarjetas arranquen
+     arriba del todo y pasen por encima de la foto, no después de ella. */
+  margin-bottom: calc(var(--security-stage-height) * -1);
+}
+
+.security__photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Velo sobrio sobre la foto: asienta el titular de la derecha y las tarjetas de
+   la izquierda sin apagar el parque. */
+.security__backdrop::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    /* Costados más oscuros que el centro: ahí van las letras. */
+    linear-gradient(to right, var(--overlay-scrim) 0%, transparent 40%),
+    /* Capa extra a la derecha: el titular cae sobre los rótulos claros de la
+       bodega, que de otro modo compiten con él. */
+    linear-gradient(to left, var(--overlay-scrim) 0%, transparent 42%),
+    linear-gradient(to top, var(--overlay-scrim) 0%, transparent 55%),
+    /* Velo uniforme: la foto queda como textura, no como protagonista. Va como
+       degradado plano porque un color suelto solo es válido en la última capa:
+       puesto antes, el navegador descarta todo el `background`. */
+    linear-gradient(var(--overlay-scrim), var(--overlay-scrim)),
+    var(--overlay-green-soft);
+  pointer-events: none;
+}
+
+/* --- Escenario: titular fijo a la derecha, tarjetas desfilando a la izquierda --- */
+
+.security__stage {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--gutter);
+}
+
+.security__aside {
+  grid-column: 2;
+  grid-row: 1;
+  position: sticky;
+  top: 0;
+  /* Una pantalla de alto: el titular queda fijo durante todo el recorrido y se
+     suelta solo cuando la última tarjeta termina de pasar. */
+  height: var(--security-stage-height);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+/* El bloque de encabezado se alinea a la derecha, como en la referencia. */
+.security__aside .section-heading {
+  /* Lo bastante ancho para que el titular caiga en tres líneas, como la
+     referencia, en vez de romperse en cuatro. */
+  max-width: 34rem;
+  margin-bottom: 0;
+  text-align: right;
+}
+
+.security__aside .section-heading__rule {
+  margin-left: auto;
+}
+
+/* Acento en la MISMA familia del titular, en itálica ligera (no serif), igual
+   que el cierre del titular de portada. */
+.security .section-heading__title-accent {
+  /* En su propia línea, como el cierre del titular de la referencia. */
+  display: block;
+  font-family: var(--font-display);
+  font-weight: var(--weight-regular);
+}
+
+.security__cards {
+  grid-column: 1;
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--security-card-gap);
+  margin: 0;
+  padding: var(--security-lead-in) 0 var(--security-lead-out);
+  list-style: none;
+}
+
+/* --- Tarjetas de vidrio, en zigzag --- */
+
+.security-card {
+  display: grid;
+  gap: var(--space-sm);
+  width: min(26rem, 100%);
+  padding: var(--space-xl);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: var(--radius-lg);
+  background-color: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(16px) saturate(1.2);
+  color: var(--color-white);
+}
+
+/* Zigzag: las pares se corren hacia la derecha de su columna. */
+.security-card:nth-child(even) {
+  margin-left: auto;
+}
+
+.security-card__index {
+  justify-self: end;
+  /* Separa el número del título, como el hueco del icono en la referencia. */
+  margin-bottom: var(--space-xl);
+  color: rgba(255, 255, 255, 0.55);
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-regular);
+  letter-spacing: 0.04em;
+}
+
+.security-card__title {
+  color: var(--color-white);
+  font-size: var(--text-xl);
+}
+
+.security-card__description {
+  color: rgba(255, 255, 255, 0.78);
+  font-size: var(--text-base);
+}
+
+/* --- Pantallas angostas: una sola columna, sin recorrido fijado --- */
+
+@media (max-width: 60rem) {
+  .security {
+    --security-lead-in: 16vh;
+    --security-lead-out: 18vh;
+    --security-card-gap: 24vh;
+  }
+
+  .security__stage {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .security__aside {
+    grid-column: 1;
+    grid-row: 1;
+    height: auto;
+    /* Sin columna propia, un titular fijo se montaría encima de las tarjetas:
+       aquí va en flujo normal y solo la foto se queda atrás. */
+    position: static;
+    padding-top: var(--space-3xl);
+    justify-content: flex-start;
+  }
+
+  .security__aside .section-heading {
+    max-width: none;
+    text-align: left;
+  }
+
+  .security__aside .section-heading__rule {
+    margin-left: 0;
+  }
+
+  .security__cards {
+    grid-column: 1;
+    grid-row: 2;
+    padding-top: var(--space-2xl);
+  }
+
+  .security-card {
+    width: 100%;
+  }
+
+  .security-card:nth-child(even) {
+    margin-left: 0;
+  }
+}
+
+/* Sin `backdrop-filter` el vidrio se vuelve un panel sólido legible. */
+@supports not (backdrop-filter: blur(1px)) {
+  .security-card {
+    background-color: rgba(9, 41, 31, 0.82);
   }
 }
