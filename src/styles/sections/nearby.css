@@ -99,11 +99,12 @@
 
 .entorno__title {
   margin: 0;
+  /* Más contenido que el hero: el mapa es el protagonista, no el titular. */
   font-family: var(--font-display);
-  font-weight: var(--weight-button);
-  font-size: clamp(2.4rem, 1.4rem + 3.4vw, 4.75rem);
-  line-height: 1.02;
-  letter-spacing: -0.01em;
+  font-weight: var(--weight-label);
+  font-size: clamp(1.85rem, 1.2rem + 2.1vw, 3.1rem);
+  line-height: 1.06;
+  letter-spacing: -0.015em;
   color: var(--color-white);
 }
 
@@ -115,10 +116,11 @@
 
 .entorno__lead {
   margin: 0;
-  max-width: 32rem;
-  font-size: var(--text-base);
+  max-width: 30rem;
+  font-weight: var(--weight-regular);
+  font-size: var(--text-sm);
   line-height: var(--leading-normal);
-  color: rgba(255, 255, 255, 0.82);
+  color: rgba(255, 255, 255, 0.78);
 }
 
 /* --- Leyenda de marcadores (dos fichas al estilo de la referencia) --- */
@@ -135,11 +137,12 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-sm);
-  padding: var(--space-sm) var(--space-lg);
-  border-radius: 999px;
+  /* Rectangulares con esquinas apenas redondeadas, como la referencia. */
+  padding: var(--space-xs) var(--space-md);
+  border-radius: var(--radius-md);
   font-size: var(--text-xs);
-  font-weight: var(--weight-label);
-  letter-spacing: var(--tracking-label);
+  font-weight: var(--weight-regular);
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 

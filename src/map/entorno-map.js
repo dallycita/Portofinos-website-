@@ -47,6 +47,52 @@ function createPin(variant, delayMs = 0) {
 }
 
 /**
+ * Añade una capa de etiquetas con los nombres de los lugares importantes.
+ *
+ * Es una capa `symbol` de MapLibre (no etiquetas en el DOM) para aprovechar su
+ * detección de colisiones: coloca cada nombre alrededor de su punto y oculta los
+ * que no caben, de modo que el racimo de destinos no se amontona. Solo nombra el
+ * parque y sus destinos; el resto del mapa queda sin texto.
+ * @param {import('maplibre-gl').Map} map - Mapa ya cargado.
+ * @param {Array<{ name: string, kind: string, lngLat: [number, number] }>} places - Lugares.
+ * @returns {void}
+ */
+function addPlaceLabels(map, places) {
+  map.addSource('entorno-lugares', {
+    type: 'geojson',
+    data: {
+      type: 'FeatureCollection',
+      features: places.map((place) => ({
+        type: 'Feature',
+        properties: { name: place.name, kind: place.kind },
+        geometry: { type: 'Point', coordinates: place.lngLat },
+      })),
+    },
+  });
+  map.addLayer({
+    id: 'entorno-etiquetas',
+    type: 'symbol',
+    source: 'entorno-lugares',
+    layout: {
+      'text-field': ['get', 'name'],
+      'text-font': ['Noto Sans Regular'],
+      'text-size': 12,
+      'text-transform': 'uppercase',
+      'text-letter-spacing': 0.06,
+      'text-variable-anchor': ['left', 'right', 'top', 'bottom'],
+      'text-radial-offset': 1.1,
+      'text-justify': 'auto',
+      'text-allow-overlap': false,
+    },
+    paint: {
+      'text-color': ['match', ['get', 'kind'], 'park', '#c8b08a', '#ffffff'],
+      'text-halo-color': '#061c16',
+      'text-halo-width': 1.4,
+    },
+  });
+}
+
+/**
  * Inicializa el mapa interactivo del entorno dentro de `host`.
  * @param {object} options - Opciones.
  * @param {HTMLElement} options.host - Contenedor del mapa.
@@ -62,15 +108,17 @@ export async function createEntornoMap({ host }) {
   // centro del mapa hacia la derecha con `padding` para que el parque no quede
   // tapado. En móvil el panel va arriba, así que no se aplica desplazamiento.
   const isWide = window.matchMedia('(min-width: 48rem)').matches;
-  const mapPadding = isWide ? { left: Math.min(window.innerWidth * 0.38, 560) } : {};
+  // Desplazamiento generoso: deja limpia la mitad izquierda (solo trazado del mapa)
+  // para el texto y lleva los marcadores con nombre a la derecha, como la referencia.
+  const mapPadding = isWide ? { left: Math.min(window.innerWidth * 0.52, 820) } : {};
 
   const map = new maplibregl.Map({
     container: host,
     style: createGreenStyle(),
     center: park,
-    zoom: 10,
-    pitch: 52,
-    bearing: -15,
+    zoom: 11,
+    pitch: 38,
+    bearing: -12,
     padding: mapPadding,
     // No secuestra el scroll de la página: pide Ctrl/⌘ o dos dedos para navegar.
     cooperativeGestures: true,
@@ -109,6 +157,19 @@ export async function createEntornoMap({ host }) {
       .setPopup(popup)
       .addTo(map);
   });
+
+  // Etiquetas de lo importante (parque + destinos), con colisiones gestionadas.
+  addPlaceLabels(map, [
+    { name: 'Portofino', kind: 'park', lngLat: park },
+    ...nearbyPlaces.map((place) => ({
+      name: place.name,
+      kind: 'dest',
+      lngLat: /** @type {[number, number]} */ ([
+        place.coordinates.longitude,
+        place.coordinates.latitude,
+      ]),
+    })),
+  ]);
 
   return map;
 }
