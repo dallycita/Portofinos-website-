@@ -10,9 +10,12 @@
 
 .product-lines {
   /* Alto de la franja de foto, sobre la que se apoyan las tarjetas. */
-  --lines-photo-height: 62vh;
+  --lines-photo-height: 54vh;
   /* Escalón vertical entre la primera tarjeta y la segunda. */
-  --lines-stagger: 4.5rem;
+  --lines-stagger: 3rem;
+  /* Ancho del par de tarjetas: acotado para que no se vuelvan enormes en
+     pantallas anchas, donde la columna completa las estiraba de más. */
+  --lines-grid-max: 68rem;
 
   /* Dos filas: el encabezado sobre fondo limpio y, debajo, la franja de foto
      con las tarjetas encima compartiendo celda. */
@@ -69,7 +72,7 @@
   grid-column: 1;
   position: relative;
   z-index: 1;
-  padding-top: 11rem;
+  padding-top: 8rem;
 }
 
 /* --- Encabezado propio: etiqueta arriba, titular y entradilla en una fila --- */
@@ -129,8 +132,9 @@
 .product-lines__grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-lg);
+  gap: var(--space-md);
   align-items: start;
+  width: min(var(--lines-grid-max), 100%);
 }
 
 /* La segunda tarjeta baja un escalón, como en la referencia. */
@@ -141,11 +145,11 @@
 .product-card {
   display: flex;
   flex-direction: column;
-  gap: var(--space-lg);
-  padding: var(--space-xl);
+  gap: var(--space-md);
+  padding: var(--space-lg);
   border: 1px solid var(--color-line);
   /* Esquinas suavemente redondeadas, como la referencia. */
-  border-radius: 1.25rem;
+  border-radius: 1rem;
   /* Arriba translúcida sobre la foto y sólida hacia abajo: la tarjeta se apoya
      en la imagen en vez de taparla de golpe. */
   background-image: linear-gradient(
@@ -197,8 +201,8 @@
 /* Aro fino de la esquina: el adorno geométrico de la referencia. */
 .product-card__ring {
   flex: none;
-  width: 5.5rem;
-  height: 5.5rem;
+  width: 3.75rem;
+  height: 3.75rem;
   margin: calc(var(--space-xs) * -1) calc(var(--space-xs) * -1) 0 0;
   border: 1px solid var(--color-champagne);
   border-radius: 50%;
@@ -215,7 +219,7 @@
 .product-card__name {
   margin: 0;
   color: var(--color-green);
-  font-size: var(--text-2xl);
+  font-size: var(--text-xl);
   font-weight: var(--weight-label);
   letter-spacing: -0.01em;
 }
@@ -230,7 +234,7 @@
   background-color: var(--color-surface);
   color: var(--color-green);
   font-family: var(--font-data-condensed);
-  font-size: var(--text-sm);
+  font-size: var(--text-xs);
   letter-spacing: var(--tracking-wide);
   text-transform: uppercase;
 }
@@ -245,7 +249,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-2xs);
-  padding-block: var(--space-md);
+  padding-block: var(--space-sm);
   border-block: 1px solid var(--color-line);
 }
 
@@ -255,7 +259,8 @@
 
 .product-card__area {
   color: var(--color-green);
-  font-size: var(--text-4xl);
+  /* Sigue siendo la cifra protagonista, pero sin comerse la tarjeta. */
+  font-size: clamp(1.75rem, 1.35rem + 1.5vw, 2.5rem);
   line-height: 1;
 }
 
@@ -265,7 +270,7 @@
 
 .product-card__area-note {
   color: var(--color-ink-soft);
-  font-size: var(--text-sm);
+  font-size: var(--text-xs);
 }
 
 .product-card--flagship .product-card__area-note {
@@ -275,7 +280,7 @@
 .product-card__points {
   display: flex;
   flex-direction: column;
-  gap: var(--space-xs);
+  gap: var(--space-2xs);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -283,8 +288,9 @@
 
 .product-card__point {
   position: relative;
-  padding-left: var(--space-lg);
+  padding-left: var(--space-md);
   color: var(--color-ink-soft);
+  font-size: var(--text-sm);
 }
 
 .product-card--flagship .product-card__point {
@@ -304,7 +310,7 @@
 .product-card__ideal {
   margin: 0;
   color: var(--color-ink-soft);
-  font-size: var(--text-sm);
+  font-size: var(--text-xs);
 }
 
 .product-card--flagship .product-card__ideal {
@@ -320,7 +326,7 @@
   gap: var(--space-md);
   /* Se ancla al pie aunque las dos tarjetas tengan distinto número de puntos. */
   margin-top: auto;
-  padding: var(--space-xs) var(--space-xs) var(--space-xs) var(--space-lg);
+  padding: var(--space-2xs) var(--space-2xs) var(--space-2xs) var(--space-md);
   border: 1px solid var(--color-line);
   border-radius: 999px;
   color: var(--color-green);
@@ -338,11 +344,11 @@
   display: grid;
   place-items: center;
   flex: none;
-  width: 2.25rem;
-  height: 2.25rem;
+  width: 1.9rem;
+  height: 1.9rem;
   border-radius: 50%;
   background-color: var(--color-surface);
-  font-size: var(--text-base);
+  font-size: var(--text-sm);
   transition: transform var(--duration-base) var(--ease-standard);
 }
 
@@ -384,11 +390,11 @@
 
 @media (max-width: 52rem) {
   .product-lines {
-    --lines-photo-height: 34vh;
+    --lines-photo-height: 32vh;
   }
 
   .product-lines__stage {
-    padding-top: 7rem;
+    padding-top: 5.5rem;
   }
 
   .product-lines__header-row {
@@ -407,8 +413,8 @@
   }
 
   .product-card__ring {
-    width: 4rem;
-    height: 4rem;
+    width: 3rem;
+    height: 3rem;
   }
 }
 
