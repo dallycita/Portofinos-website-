@@ -136,10 +136,18 @@ export function createSecuritySection() {
       decoding: 'async',
     },
   });
+  // El telón vive dentro de una capa del alto exacto del recorrido: así el
+  // `sticky` no puede seguir pegado más allá del final de la sección y colarse
+  // sobre la siguiente (lo que pasaba al sacarlo del flujo con margen negativo).
   const backdrop = createElement('div', {
     className: 'security__backdrop',
     attrs: { 'aria-hidden': 'true' },
-    children: [photo],
+    children: [
+      createElement('div', {
+        className: 'security__backdrop-sticky',
+        children: [photo],
+      }),
+    ],
   });
 
   // El titular va primero en el DOM (es el encabezado de la sección); la
@@ -156,10 +164,15 @@ export function createSecuritySection() {
     className: 'security__stage container',
     children: [aside, list],
   });
+  // Telón y escenario comparten celda: la capa mide lo que mide el recorrido.
+  const layers = createElement('div', {
+    className: 'security__layers',
+    children: [backdrop, stage],
+  });
 
   return createElement('section', {
     className: 'security',
     attrs: { id: 'seguridad', 'aria-labelledby': TITLE_ID },
-    children: [backdrop, stage],
+    children: [layers],
   });
 }

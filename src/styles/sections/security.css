@@ -34,15 +34,23 @@
 
 /* --- Telón: la foto permanece a la vista mientras pasan las tarjetas --- */
 
+/* Telón y escenario ocupan la misma celda: el telón mide exactamente lo que
+   mide el recorrido, que es lo que acota hasta dónde puede quedarse pegado. */
+.security__layers {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .security__backdrop {
+  grid-area: 1 / 1;
+  z-index: 0;
+}
+
+.security__backdrop-sticky {
   position: sticky;
   top: 0;
-  z-index: 0;
   height: var(--security-stage-height);
   overflow: hidden;
-  /* Se saca del flujo (su alto se descuenta) para que las tarjetas arranquen
-     arriba del todo y pasen por encima de la foto, no después de ella. */
-  margin-bottom: calc(var(--security-stage-height) * -1);
 }
 
 .security__photo {
@@ -53,7 +61,7 @@
 
 /* Velo sobrio sobre la foto: asienta el titular de la derecha y las tarjetas de
    la izquierda sin apagar el parque. */
-.security__backdrop::after {
+.security__backdrop-sticky::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -75,6 +83,7 @@
 /* --- Escenario: titular fijo a la derecha, tarjetas desfilando a la izquierda --- */
 
 .security__stage {
+  grid-area: 1 / 1;
   position: relative;
   z-index: 1;
   display: grid;
