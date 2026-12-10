@@ -15,7 +15,6 @@ import { features } from './config/features.js';
 import { createSiteHeader } from './components/site-header.js';
 import { createSiteFooter } from './components/site-footer.js';
 import { createHeroSection } from './sections/hero.js';
-import { createStatsSection } from './sections/stats.js';
 import { createBrandStatementSection } from './sections/brand-statement.js';
 import {
   createScrollJourneySection,
@@ -43,6 +42,7 @@ import { setupScrollReveals } from './animations/scroll-reveals.js';
 import { setupMediaReveal } from './animations/media-reveal.js';
 import { setupParallax } from './animations/parallax.js';
 import { setupSplitHeadings } from './animations/split-headings.js';
+import { setupMissionReveal } from './animations/mission-reveal.js';
 import { setupCounters } from './animations/counters.js';
 import { setupMagneticButtons } from './animations/magnetic-buttons.js';
 import { setupCardTilt } from './animations/card-tilt.js';
@@ -85,7 +85,6 @@ function mountStructure(main) {
   document.body.prepend(header);
   main.append(
     createHeroSection(),
-    createStatsSection(),
     createBrandStatementSection(),
     createNearbySection(),
     createSecuritySection(),
@@ -126,6 +125,7 @@ function setupInteractions(header) {
   safeRun('titulares SplitText', features.splitHeadings, setupSplitHeadings);
   // Tras SplitText (que anima el titular): la portada entra como una secuencia.
   safeRun('entrada de portada', features.heroIntro, setupHeroIntro);
+  safeRun('entrada de misión', features.missionReveal, setupMissionReveal);
   safeRun('cifras animadas', features.animatedCounters, setupCounters);
   safeRun('botones magnéticos', features.magneticButtons, setupMagneticButtons);
   safeRun('tilt de tarjetas', features.warehouseTilt, setupCardTilt);

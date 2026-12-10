@@ -13,13 +13,15 @@
 
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { DURATIONS } from './motion-tokens.js';
 import { prefersReducedMotion } from '../utils/environment.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
 /** Selector de las cifras a animar. */
 const COUNTER_SELECTOR = '.stats__value';
+
+/** Duración del conteo, en segundos: pausado para que la cifra se lea subir. */
+const COUNT_DURATION_SECONDS = 1.8;
 
 /**
  * Anima una cifra desde cero hasta su valor, respetando su formato original.
@@ -51,7 +53,7 @@ function animateCounter(element) {
     onEnter: () => {
       gsap.to(state, {
         value: target,
-        duration: DURATIONS.slow,
+        duration: COUNT_DURATION_SECONDS,
         ease: 'power1.out',
         onUpdate: () => {
           element.textContent = formatter.format(state.value);

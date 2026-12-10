@@ -1,77 +1,207 @@
 /*
- * brand-statement.css — Gran frase de marca sobre una foto a sangre completa.
- * La foto del parque se oscurece con un degradado verde para que la frase se lea;
- * el acento final va en serif itálica (champán), como en la portada.
+ * brand-statement.css — Sección de misión a pantalla completa (estilo
+ * referencia): foto grande a la izquierda, línea vertical divisoria y, a la
+ * derecha, cita de marca a dos tonos (tono verde), párrafo de apoyo y fila de
+ * cifras clave encuadrada. Fondo claro, texto verde (nunca blanco sobre claro).
  */
 
 .brand-statement {
   position: relative;
-  overflow: hidden;
-  padding-block: clamp(5rem, 3.5rem + 7vw, 9rem);
+  /* Ocupa toda la pantalla: la sección clara llena el viewport. */
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  padding-block: clamp(4rem, 2.5rem + 4vw, 7rem);
 }
 
-/* Foto de fondo (algo más alta para el paralaje sin descubrir bordes). */
+/* Aprovecha el ancho (márgenes ~4%, como la referencia), sin estirarse de más
+   en monitores enormes. */
+.brand-statement__inner {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: none;
+  margin-inline: auto;
+  /* Márgenes ~3% a cada lado: aprovecha el ancho como la referencia. */
+  padding-inline: clamp(1.5rem, 3vw, 5rem);
+}
+
+/* Dos columnas: foto grande | texto. */
+.brand-statement__grid {
+  display: grid;
+  grid-template-columns: 0.82fr 1.18fr;
+  gap: clamp(2rem, 1rem + 3vw, 4.5rem);
+  align-items: stretch;
+  /* Alto contenido: foto grande pero no desproporcionadamente alta. */
+  min-height: min(64vh, 42rem);
+}
+
+/* Foto grande en tarjeta redondeada; se estira a lo alto de la columna. */
 .brand-statement__media {
-  position: absolute;
-  inset: 0 0 auto 0;
-  height: 112%;
-  z-index: 0;
+  margin: 0;
+  overflow: hidden;
+  border-radius: 1.5rem;
+  min-height: 28rem;
 }
 
 .brand-statement__image {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  /* Encuadre hacia la izquierda: muestra los tráileres y la bodega, no solo
+     cielo y asfalto. */
+  object-position: 32% center;
 }
 
-/* Velo verde: opaco a la izquierda (donde va el texto), transparente a la derecha. */
-.brand-statement__media::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    100deg,
-    var(--color-green-deep) 0%,
-    var(--overlay-scrim) 56%,
-    transparent 100%
-  );
-}
-
-.brand-statement__inner {
+/* Columna de texto: línea vertical a su izquierda; cita arriba y cifras al pie. */
+.brand-statement__body {
   position: relative;
-  z-index: 1;
-  max-width: 64rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-2xl);
+  padding-left: clamp(2rem, 1rem + 3vw, 4.5rem);
+  border-left: 1px solid rgba(16, 61, 47, 0.2);
 }
 
-.brand-statement__rule {
-  display: block;
-  width: 3.5rem;
-  height: 2px;
-  margin-bottom: var(--space-lg);
-  background-color: var(--color-champagne);
+/* Etiqueta vertical discreta en el costado derecho. */
+.brand-statement__label {
+  position: absolute;
+  top: 0;
+  right: 0;
+  writing-mode: vertical-rl;
+  text-transform: uppercase;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-label);
+  letter-spacing: 0.32em;
+  color: var(--color-ink-soft);
 }
 
-.brand-statement__eyebrow {
-  color: var(--color-champagne);
-  margin-bottom: var(--space-lg);
-}
-
+/* Cita: sans de peso medio, en tono VERDE de marca (no negro). */
 .brand-statement__text {
-  max-width: none;
+  max-width: 52rem;
+  margin: 0;
+  padding-right: var(--space-xl);
   font-family: var(--font-display);
-  font-weight: var(--weight-heading);
-  font-size: var(--text-4xl);
-  line-height: var(--leading-tight);
+  font-weight: var(--weight-label);
+  font-size: var(--text-3xl);
+  line-height: var(--leading-snug);
   letter-spacing: -0.01em;
-  color: var(--color-white);
+  color: var(--color-green);
   text-wrap: balance;
-  text-shadow: 0 2px 30px var(--overlay-scrim);
 }
 
+/* Cierre de la cita atenuado (segundo tono), misma familia sans. */
 .brand-statement__text-accent {
-  font-family: var(--font-accent);
-  font-style: italic;
-  font-weight: 500;
-  letter-spacing: 0;
-  color: var(--color-champagne);
+  color: #9bb0a6;
+}
+
+/* Párrafo de apoyo, ligero y aireado. */
+.brand-statement__support {
+  margin: var(--space-lg) 0 0;
+  max-width: 38rem;
+  color: var(--color-ink-soft);
+  font-size: var(--text-base);
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-normal);
+}
+
+/* --- Fila de cifras clave, encuadrada (líneas verticales + horizontales) --- */
+.brand-statement__stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-top: 1px solid rgba(16, 61, 47, 0.2);
+  border-bottom: 1px solid rgba(16, 61, 47, 0.2);
+  list-style: none;
+}
+
+.brand-statement__stat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  padding: clamp(1.25rem, 0.8rem + 1.2vw, 2rem) var(--space-lg);
+  /* Línea vertical divisoria entre cada cifra. */
+  border-left: 1px solid rgba(16, 61, 47, 0.2);
+}
+
+.brand-statement__stat:first-child {
+  padding-left: 0;
+  border-left: none;
+}
+
+.brand-statement__stat-label {
+  font-size: 0.6875rem;
+  font-weight: var(--weight-label);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-label);
+  color: var(--color-ink-soft);
+}
+
+/* Números: MISMA familia que el texto (Archivo), en tono verde y más grandes.
+   Se alinean abajo aunque las etiquetas ocupen distinto número de líneas.
+   Selector de 2 clases para ganar a `.stats__value` de stats.css. */
+.brand-statement__stat .brand-statement__stat-value {
+  margin-top: auto;
+  font-family: var(--font-display);
+  font-weight: var(--weight-regular);
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(2rem, 1.4rem + 1.8vw, 3rem);
+  line-height: 1;
+  letter-spacing: -0.01em;
+  color: var(--color-green);
+}
+
+/* --- Responsive --- */
+@media (max-width: 60rem) {
+  .brand-statement {
+    min-height: 0;
+  }
+  .brand-statement__grid {
+    grid-template-columns: 1fr;
+    gap: clamp(1.5rem, 1rem + 3vw, 2.5rem);
+    min-height: 0;
+  }
+  .brand-statement__media {
+    min-height: 0;
+    aspect-ratio: 16 / 10;
+  }
+  .brand-statement__body {
+    gap: var(--space-xl);
+    padding-left: 0;
+    border-left: none;
+  }
+  .brand-statement__label {
+    display: none;
+  }
+  .brand-statement__text {
+    padding-right: 0;
+    max-width: none;
+  }
+  .brand-statement__support {
+    max-width: none;
+  }
+  .brand-statement__stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  /* En dos columnas, la 3ª cifra abre fila: sin línea a la izquierda. */
+  .brand-statement__stat:nth-child(odd) {
+    padding-left: 0;
+    border-left: none;
+  }
+  .brand-statement__stat:nth-child(n + 3) {
+    border-top: 1px solid rgba(16, 61, 47, 0.2);
+  }
+}
+
+@media (max-width: 30rem) {
+  .brand-statement__stats {
+    grid-template-columns: 1fr;
+  }
+  .brand-statement__stat {
+    padding-left: 0;
+    border-left: none;
+  }
+  .brand-statement__stat:not(:first-child) {
+    border-top: 1px solid rgba(16, 61, 47, 0.2);
+  }
 }

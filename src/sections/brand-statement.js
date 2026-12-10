@@ -1,39 +1,73 @@
 // @ts-check
 
 /**
- * brand-statement.js — Frase de marca sobre una foto a sangre completa.
+ * brand-statement.js — Sección de misión al estilo de la referencia.
  *
- * Momento editorial entre la banda de cifras y el recorrido: una foto real del
- * parque a pantalla ancha, oscurecida, con una gran frase de marca encima (con un
- * acento en serif itálica). Da respiro, marca el tono y usa imagen de gran formato
- * como en la referencia. El texto viene de `data/site-content.js`.
+ * Fusiona la foto del parque (tarjeta a la izquierda), la cita de marca a dos
+ * tonos (primera parte sólida, cierre atenuado) y la fila de cifras clave, antes
+ * separada en su propia banda. Fondo claro, texto verde. Todo el contenido y las
+ * cifras vienen de `data/site-content.js` (solo datos confirmados).
  *
  * @module sections/brand-statement
  */
 
 import { createElement } from '../utils/dom.js';
-import { brandStatement } from '../data/site-content.js';
-
-/** Foto de fondo de la frase de marca. */
-const MEDIA_IMAGE = '/images/brand-mision.webp';
+import { brandStatement, keyFigures } from '../data/site-content.js';
 
 /**
- * Crea la sección de frase de marca.
+ * Crea un ítem de cifra clave (etiqueta pequeña arriba + valor grande).
+ * El valor conserva la clase `stats__value` para que el contador animado lo
+ * encuentre y cuente hacia su valor con el formato original.
+ * @param {import('../data/site-content.js').KeyFigure} figure - Cifra a mostrar.
+ * @returns {HTMLLIElement} Ítem de la fila de cifras.
+ */
+function createFigureItem(figure) {
+  const label = createElement('span', {
+    className: 'brand-statement__stat-label',
+    text: figure.label,
+  });
+  const value = createElement('span', {
+    className: 'brand-statement__stat-value stats__value',
+    text: figure.value,
+  });
+
+  return createElement('li', {
+    className: 'brand-statement__stat',
+    children: [label, value],
+  });
+}
+
+/**
+ * Crea la sección de misión.
  * @returns {HTMLElement} Elemento `<section>`.
  * @example
  * document.querySelector('#contenido')?.append(createBrandStatementSection());
  */
 export function createBrandStatementSection() {
-  const rule = createElement('span', {
-    className: 'brand-statement__rule',
-    attrs: { 'aria-hidden': 'true' },
-  });
-  const eyebrow = createElement('p', {
-    className: 'eyebrow brand-statement__eyebrow',
-    text: brandStatement.eyebrow,
+  // Foto del parque en tarjeta redondeada (izquierda).
+  const media = createElement('figure', {
+    className: 'brand-statement__media',
+    children: [
+      createElement('img', {
+        className: 'brand-statement__image',
+        attrs: {
+          src: brandStatement.image,
+          alt: brandStatement.imageAlt,
+          loading: 'lazy',
+          decoding: 'async',
+        },
+      }),
+    ],
   });
 
-  // Frase con acento final en serif itálica (firma editorial compartida).
+  // Etiqueta vertical discreta (como la de la referencia).
+  const label = createElement('span', {
+    className: 'brand-statement__label',
+    attrs: { 'aria-hidden': 'true' },
+    text: brandStatement.label,
+  });
+
+  // Cita a dos tonos: la primera parte sólida y el cierre atenuado.
   const text = createElement('p', {
     className: 'brand-statement__text',
     text: `${brandStatement.text} `,
@@ -45,26 +79,41 @@ export function createBrandStatementSection() {
     })
   );
 
-  const inner = createElement('div', {
-    className: 'container brand-statement__inner',
-    children: [rule, eyebrow, text],
+  const support = createElement('p', {
+    className: 'brand-statement__support',
+    text: brandStatement.supporting,
   });
 
-  // Foto real del parque a sangre completa, oscurecida para la lectura.
-  const media = createElement('div', {
-    className: 'brand-statement__media',
-    attrs: { 'aria-hidden': 'true' },
-    children: [
-      createElement('img', {
-        className: 'brand-statement__image',
-        attrs: { src: MEDIA_IMAGE, alt: '', loading: 'lazy', decoding: 'async' },
-      }),
-    ],
+  // Fila de cifras clave, fusionada en la columna de texto (al lado de la línea).
+  const stats = createElement('ul', {
+    className: 'brand-statement__stats',
+    children: keyFigures.map(createFigureItem),
+  });
+
+  // Cita + apoyo arriba; las cifras se anclan abajo (como la referencia).
+  const leadGroup = createElement('div', {
+    className: 'brand-statement__lead',
+    children: [text, support],
+  });
+
+  const body = createElement('div', {
+    className: 'brand-statement__body',
+    children: [label, leadGroup, stats],
+  });
+
+  const grid = createElement('div', {
+    className: 'brand-statement__grid',
+    children: [media, body],
+  });
+
+  const inner = createElement('div', {
+    className: 'brand-statement__inner',
+    children: [grid],
   });
 
   return createElement('section', {
-    className: 'section section--green brand-statement',
+    className: 'section section--surface brand-statement',
     attrs: { 'aria-label': brandStatement.eyebrow },
-    children: [media, inner],
+    children: [inner],
   });
 }
