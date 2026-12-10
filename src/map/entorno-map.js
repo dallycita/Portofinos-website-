@@ -28,7 +28,7 @@ import {
   parkLocationIsApproximate,
 } from '../data/nearby-places.js';
 import { isPending } from '../data/warehouses.js';
-import { prefersReducedMotion } from '../utils/environment.js';
+import { prefersReducedMotion, hasFinePointer } from '../utils/environment.js';
 import { createGreenStyle } from './green-style.js';
 import { computeWaveDelays, CENTER_REVEAL_MS } from './pin-reveal.js';
 
@@ -234,10 +234,17 @@ export async function createEntornoMap({ host }) {
     zoom: withFlight ? START_ZOOM : target.zoom,
     pitch: withFlight ? 0 : target.pitch,
     bearing: withFlight ? 0 : target.bearing,
-    // No secuestra el scroll de la página: pide Ctrl/⌘ o dos dedos para navegar.
-    cooperativeGestures: true,
     attributionControl: { compact: true },
   });
+
+  // Nada de avisos del tipo «usa Ctrl + scroll»: en vez de `cooperativeGestures`
+  // simplemente se apagan los gestos que competirían con el scroll de la página.
+  // La rueda nunca hace zoom (la página baja con normalidad) y en táctil el dedo
+  // tampoco arrastra el mapa. Se zoomea con los controles, doble clic o pellizco.
+  map.scrollZoom.disable();
+  if (!hasFinePointer()) {
+    map.dragPan.disable();
+  }
 
   map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-right');
 
