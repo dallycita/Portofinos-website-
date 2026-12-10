@@ -23,6 +23,21 @@ const COUNTER_SELECTOR = '.stats__value';
 /** Duración del conteo, en segundos: pausado para que la cifra se lea subir. */
 const COUNT_DURATION_SECONDS = 1.8;
 
+/** Parte de la pantalla a partir de la cual la cifra ya se considera vista. */
+const REVEAL_RATIO = 0.9;
+
+/**
+ * Indica si la cifra ya está a la vista (o ha quedado atrás) al arrancar.
+ *
+ * Si la página se abre a mitad de recorrido (un enlace con ancla, por ejemplo),
+ * la cifra nunca cruzaría su disparador y se quedaría congelada en cero.
+ * @param {HTMLElement} element - Elemento con la cifra.
+ * @returns {boolean} `true` si ya no tiene sentido esperar al scroll.
+ */
+function isAlreadyInView(element) {
+  return element.getBoundingClientRect().top < window.innerHeight * REVEAL_RATIO;
+}
+
 /**
  * Anima una cifra desde cero hasta su valor, respetando su formato original.
  * @param {HTMLElement} element - Elemento con la cifra como texto.
@@ -45,6 +60,11 @@ function animateCounter(element) {
     maximumFractionDigits: decimals,
     useGrouping: originalText.includes(','),
   });
+
+  // Ya a la vista al arrancar: se deja su valor final, sin animar desde cero.
+  if (isAlreadyInView(element)) {
+    return;
+  }
 
   const state = { value: 0 };
   element.textContent = formatter.format(0);

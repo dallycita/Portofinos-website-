@@ -10,6 +10,9 @@
  * @module main
  */
 
+// Debe ir ANTES que cualquier import de GSAP: ScrollTrigger se queda con el
+// valor de history.scrollRestoration que encuentre al cargarse.
+import './utils/scroll-restoration.js';
 import './styles/main.css';
 import { features } from './config/features.js';
 import { createSiteHeader } from './components/site-header.js';

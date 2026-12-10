@@ -168,7 +168,10 @@ export function setupWarehousesReveal() {
   const observer = new IntersectionObserver(
     (entries) => {
       for (const entry of entries) {
-        if (!entry.isIntersecting) {
+        // Si la página se abrió por debajo de la sección, esta nunca llegará a
+        // cruzarse: se reproduce igual para que no quede escondida.
+        const alreadyPassed = entry.boundingClientRect.bottom < 0;
+        if (!entry.isIntersecting && !alreadyPassed) {
           continue;
         }
         // Una sola vez por visita: se deja de observar antes de animar.
