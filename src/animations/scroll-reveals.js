@@ -26,7 +26,6 @@ const REVEAL_SELECTOR = [
   '.stats__item',
   '.nearby__layout',
   '.security-card',
-  '.product-line',
   '.warehouses__item',
   '.documents__item',
   '.ideal-list__item',

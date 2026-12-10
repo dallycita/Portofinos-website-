@@ -1,77 +1,247 @@
 /*
- * product-lines.css — Dos líneas de producto (Sells y Logistic).
- * El metraje es la cifra protagonista. La línea Logistic (Fase 2, el foco del
- * sitio) se destaca con una tarjeta en verde profundo frente a la de Sells.
+ * product-lines.css — Dos líneas de producto (Sells y Logistic) sobre fotografía.
+ *
+ * Composición de la referencia: la foto del parque ocupa la parte alta de la
+ * sección y las dos tarjetas se apoyan sobre ella, escalonadas en vertical. El
+ * borde superior de cada tarjeta es translúcido y se vuelve sólido hacia abajo,
+ * para que se integren con la foto en vez de parecer dos bloques pegados.
+ * El metraje es la cifra protagonista; Logistic (Fase 2) va en verde profundo.
  */
+
+.product-lines {
+  /* Alto de la franja de foto, sobre la que se apoyan las tarjetas. */
+  --lines-photo-height: 62vh;
+  /* Escalón vertical entre la primera tarjeta y la segunda. */
+  --lines-stagger: 4.5rem;
+
+  /* Dos filas: el encabezado sobre fondo limpio y, debajo, la franja de foto
+     con las tarjetas encima compartiendo celda. */
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  isolation: isolate;
+  padding-block: var(--space-3xl);
+  background-color: var(--color-surface);
+  overflow: hidden;
+}
+
+.product-lines__header-band {
+  grid-row: 1;
+  position: relative;
+  z-index: 1;
+}
+
+/* --- Fotografía de fondo, con sitio de sobra para el paralaje --- */
+
+.product-lines__backdrop {
+  grid-row: 2;
+  grid-column: 1;
+  /* Arranca justo donde arranca la fila de tarjetas, no antes. */
+  align-self: start;
+  position: relative;
+  z-index: 0;
+  height: var(--lines-photo-height);
+  overflow: hidden;
+}
+
+.product-lines__photo {
+  /* Más alta que su marco: el paralaje se mueve sin descubrir los bordes. */
+  position: absolute;
+  inset: -8% 0 auto 0;
+  width: 100%;
+  height: 116%;
+  object-fit: cover;
+}
+
+/* Velo: asienta el titular verde arriba y funde la foto con el fondo claro. */
+.product-lines__backdrop::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to bottom, var(--color-surface) 0%, transparent 18%),
+    linear-gradient(to top, var(--color-surface) 0%, transparent 38%);
+  pointer-events: none;
+}
+
+/* La franja de foto asoma por encima de las tarjetas: se apoyan en ella. */
+.product-lines__stage {
+  grid-row: 2;
+  grid-column: 1;
+  position: relative;
+  z-index: 1;
+  padding-top: 11rem;
+}
+
+/* --- Encabezado propio: etiqueta arriba, titular y entradilla en una fila --- */
+
+.product-lines__eyebrow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  margin: 0 0 var(--space-lg);
+  color: var(--color-green);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.product-lines__cross {
+  font-size: 0.8em;
+  opacity: 0.55;
+}
+
+/* Titular a la izquierda y entradilla a la derecha, alineadas por su base. */
+.product-lines__header-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  gap: var(--space-xl);
+  align-items: end;
+  margin-bottom: var(--space-3xl);
+}
+
+.product-lines__title {
+  margin: 0;
+  color: var(--color-green);
+  font-size: clamp(1.9rem, 1.3rem + 2.2vw, 3.1rem);
+  font-weight: var(--weight-label);
+  line-height: var(--leading-tight);
+  letter-spacing: -0.015em;
+}
+
+/* Acento en la MISMA familia del titular, en itálica ligera (no serif). */
+.product-lines__title-accent {
+  display: block;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: var(--weight-regular);
+}
+
+.product-lines__lead {
+  margin: 0;
+  padding-bottom: 0.35rem;
+  color: var(--color-ink-soft);
+  font-size: var(--text-base);
+}
+
+/* --- Tarjetas escalonadas --- */
 
 .product-lines__grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-lg);
-  align-items: stretch;
+  align-items: start;
 }
 
-.product-line {
+/* La segunda tarjeta baja un escalón, como en la referencia. */
+.product-lines__grid > .product-card:nth-child(even) {
+  margin-top: var(--lines-stagger);
+}
+
+.product-card {
   display: flex;
   flex-direction: column;
   gap: var(--space-lg);
   padding: var(--space-xl);
-  background-color: var(--color-white);
-  border: var(--border-hairline);
-  border-top: 2px solid var(--color-champagne);
-  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-line);
+  /* Esquinas suavemente redondeadas, como la referencia. */
+  border-radius: 1.25rem;
+  /* Arriba translúcida sobre la foto y sólida hacia abajo: la tarjeta se apoya
+     en la imagen en vez de taparla de golpe. */
+  background-image: linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.82) 0%,
+    var(--color-white) 38%
+  );
+  backdrop-filter: blur(14px) saturate(1.1);
+  box-shadow: 0 24px 60px rgba(9, 41, 31, 0.1);
 }
 
 /* Tarjeta destacada: la línea Logistic en verde profundo. */
-.product-line--flagship {
-  background: var(--gradient-green);
+.product-card--flagship {
   border-color: transparent;
-  border-top-color: var(--color-champagne);
   color: var(--color-white);
+  background-image: linear-gradient(
+    to bottom,
+    rgba(16, 61, 47, 0.84) 0%,
+    var(--color-green-deep) 38%
+  );
+  box-shadow: 0 24px 60px rgba(9, 41, 31, 0.26);
 }
 
-.product-line__head {
+/* Cabecera: etiqueta a la izquierda, aro decorativo a la derecha. */
+.product-card__head {
   display: flex;
-  flex-direction: column;
-  gap: var(--space-xs);
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-md);
 }
 
-.product-line__phase {
+.product-card__eyebrow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  margin: 0;
+  color: var(--color-champagne);
   font-size: var(--text-xs);
   font-weight: var(--weight-label);
-  text-transform: uppercase;
   letter-spacing: var(--tracking-label);
-  color: var(--color-champagne);
+  text-transform: uppercase;
 }
 
-.product-line__name {
-  font-size: var(--text-2xl);
+.product-card__cross {
+  font-size: 0.85em;
+  opacity: 0.7;
+}
+
+/* Aro fino de la esquina: el adorno geométrico de la referencia. */
+.product-card__ring {
+  flex: none;
+  width: 5.5rem;
+  height: 5.5rem;
+  margin: calc(var(--space-xs) * -1) calc(var(--space-xs) * -1) 0 0;
+  border: 1px solid var(--color-champagne);
+  border-radius: 50%;
+  opacity: 0.3;
+}
+
+.product-card__identity {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-sm);
+}
+
+.product-card__name {
+  margin: 0;
   color: var(--color-green);
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-label);
+  letter-spacing: -0.01em;
 }
 
-.product-line--flagship .product-line__name {
+.product-card--flagship .product-card__name {
   color: var(--color-white);
 }
 
-.product-line__status {
-  align-self: flex-start;
-  padding: 0.2rem var(--space-sm);
+.product-card__status {
+  padding: 0.25rem var(--space-sm);
+  border-radius: 999px;
+  background-color: var(--color-surface);
+  color: var(--color-green);
   font-family: var(--font-data-condensed);
   font-size: var(--text-sm);
-  text-transform: uppercase;
   letter-spacing: var(--tracking-wide);
-  color: var(--color-green);
-  background-color: var(--color-surface);
-  border-radius: var(--radius-sm);
+  text-transform: uppercase;
 }
 
-.product-line--flagship .product-line__status {
-  color: var(--color-champagne);
+.product-card--flagship .product-card__status {
   background-color: var(--overlay-champagne);
+  color: var(--color-champagne);
 }
 
 /* Cifra protagonista. */
-.product-line__metric {
+.product-card__metric {
   display: flex;
   flex-direction: column;
   gap: var(--space-2xs);
@@ -79,68 +249,176 @@
   border-block: 1px solid var(--color-line);
 }
 
-.product-line--flagship .product-line__metric {
+.product-card--flagship .product-card__metric {
   border-block-color: var(--line-champagne-soft);
 }
 
-.product-line__area {
+.product-card__area {
+  color: var(--color-green);
   font-size: var(--text-4xl);
   line-height: 1;
-  color: var(--color-green);
 }
 
-.product-line--flagship .product-line__area {
+.product-card--flagship .product-card__area {
   color: var(--color-champagne);
 }
 
-.product-line__area-note {
-  font-size: var(--text-sm);
+.product-card__area-note {
   color: var(--color-ink-soft);
+  font-size: var(--text-sm);
 }
 
-.product-line--flagship .product-line__area-note {
+.product-card--flagship .product-card__area-note {
   color: var(--color-silver);
 }
 
-.product-line__points {
+.product-card__points {
   display: flex;
   flex-direction: column;
   gap: var(--space-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.product-line__point {
+.product-card__point {
   position: relative;
   padding-left: var(--space-lg);
   color: var(--color-ink-soft);
 }
 
-.product-line--flagship .product-line__point {
+.product-card--flagship .product-card__point {
   color: var(--color-silver);
 }
 
-.product-line__point::before {
+.product-card__point::before {
   content: '';
   position: absolute;
-  left: 0;
   top: 0.7em;
+  left: 0;
   width: 10px;
   height: 1px;
   background-color: var(--color-champagne);
 }
 
-.product-line__ideal {
-  margin-top: auto;
-  padding-top: var(--space-xs);
+.product-card__ideal {
+  margin: 0;
   color: var(--color-ink-soft);
   font-size: var(--text-sm);
 }
 
-.product-line--flagship .product-line__ideal {
+.product-card--flagship .product-card__ideal {
   color: var(--color-silver);
 }
 
+/* --- Acción en píldora con la flecha en su círculo --- */
+
+.product-card__action {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  /* Se ancla al pie aunque las dos tarjetas tengan distinto número de puntos. */
+  margin-top: auto;
+  padding: var(--space-xs) var(--space-xs) var(--space-xs) var(--space-lg);
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+  color: var(--color-green);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  text-decoration: none;
+  transition:
+    background-color var(--duration-base) var(--ease-standard),
+    border-color var(--duration-base) var(--ease-standard);
+}
+
+.product-card__arrow {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  background-color: var(--color-surface);
+  font-size: var(--text-base);
+  transition: transform var(--duration-base) var(--ease-standard);
+}
+
+.product-card__action:hover {
+  background-color: var(--color-surface);
+  border-color: var(--color-champagne);
+}
+
+.product-card__action:hover .product-card__arrow {
+  transform: translateX(3px);
+}
+
+.product-card--flagship .product-card__action {
+  border-color: var(--line-champagne-soft);
+  color: var(--color-champagne);
+}
+
+.product-card--flagship .product-card__arrow {
+  background-color: var(--overlay-champagne);
+}
+
+.product-card--flagship .product-card__action:hover {
+  background-color: var(--overlay-champagne);
+  border-color: var(--color-champagne);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .product-card__action,
+  .product-card__arrow {
+    transition: none;
+  }
+
+  .product-card__action:hover .product-card__arrow {
+    transform: none;
+  }
+}
+
+/* --- Pantallas angostas: una sola columna y sin escalón --- */
+
 @media (max-width: 52rem) {
+  .product-lines {
+    --lines-photo-height: 34vh;
+  }
+
+  .product-lines__stage {
+    padding-top: 7rem;
+  }
+
+  .product-lines__header-row {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: var(--space-md);
+    margin-bottom: var(--space-2xl);
+  }
+
   .product-lines__grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .product-lines__grid > .product-card:nth-child(even) {
+    margin-top: 0;
+  }
+
+  .product-card__ring {
+    width: 4rem;
+    height: 4rem;
+  }
+}
+
+/* Sin `backdrop-filter`, la tarjeta se vuelve sólida desde arriba. */
+@supports not (backdrop-filter: blur(1px)) {
+  .product-card {
+    background-image: linear-gradient(var(--color-white), var(--color-white));
+  }
+
+  .product-card--flagship {
+    background-image: linear-gradient(var(--color-green-deep), var(--color-green-deep));
   }
 }

@@ -19,6 +19,7 @@
  * @property {boolean} heroIntro - Entrada cinematográfica de la portada al cargar.
  * @property {boolean} splitHeadings - Titulares que suben desde una máscara (SplitText).
  * @property {boolean} missionReveal - Entrada escalonada de la sección de misión.
+ * @property {boolean} productLinesReveal - Entrada escalonada de las líneas de producto.
  * @property {boolean} animatedCounters - Cifras que cuentan hacia su valor.
  * @property {boolean} magneticButtons - Botones de acción con atracción sutil al cursor.
  * @property {boolean} chapterProgress - Indicador de progreso por capítulos.
@@ -49,6 +50,7 @@ export const features = {
   heroIntro: true,
   splitHeadings: true,
   missionReveal: true,
+  productLinesReveal: true,
   animatedCounters: true,
   magneticButtons: true,
   // Desactivado: la referencia no lleva navegación numerada lateral en la portada.

@@ -43,6 +43,7 @@ import { setupMediaReveal } from './animations/media-reveal.js';
 import { setupParallax } from './animations/parallax.js';
 import { setupSplitHeadings } from './animations/split-headings.js';
 import { setupMissionReveal } from './animations/mission-reveal.js';
+import { setupProductLinesReveal } from './animations/product-lines-reveal.js';
 import { setupCounters } from './animations/counters.js';
 import { setupMagneticButtons } from './animations/magnetic-buttons.js';
 import { setupCardTilt } from './animations/card-tilt.js';
@@ -126,6 +127,11 @@ function setupInteractions(header) {
   // Tras SplitText (que anima el titular): la portada entra como una secuencia.
   safeRun('entrada de portada', features.heroIntro, setupHeroIntro);
   safeRun('entrada de misión', features.missionReveal, setupMissionReveal);
+  safeRun(
+    'entrada de líneas de producto',
+    features.productLinesReveal,
+    setupProductLinesReveal
+  );
   safeRun('cifras animadas', features.animatedCounters, setupCounters);
   safeRun('botones magnéticos', features.magneticButtons, setupMagneticButtons);
   safeRun('tilt de tarjetas', features.warehouseTilt, setupCardTilt);
