@@ -129,13 +129,20 @@ export const journeyStages = [
 ];
 
 /**
- * Frase de marca grande entre la banda de cifras y el primer capítulo.
- * @type {{ eyebrow: string, text: string, textAccent: string }}
+ * Sección de misión: foto del parque, cita de marca a dos tonos y cifras clave
+ * (al estilo de la referencia). Todo el texto es confirmado.
+ * @type {{ eyebrow: string, label: string, text: string, textAccent: string, supporting: string, image: string, imageAlt: string }}
  */
 export const brandStatement = {
   eyebrow: 'Parque Industrial Portofino',
+  label: 'Misión',
   text: 'Un parque pensado para operaciones que no pueden detenerse: conectado a la autopista, cerrado y vigilado,',
   textAccent: 'listo para crecer.',
+  supporting:
+    'Conexión directa a la CA-1, patio de maniobras amplio, control de acceso perimetral y 5.00 m de altura libre. Cada detalle está pensado para que la operación fluya desde el primer metro.',
+  image: '/images/mision-parque.webp',
+  imageAlt:
+    'Patio de maniobras del Parque Industrial Portofino con tráileres en los andenes de carga y las bodegas numeradas al fondo.',
 };
 
 /**
@@ -155,7 +162,7 @@ export const hero = {
   secondaryCta: 'Agendar visita',
   image: '/images/hero-parque.webp',
   imageAlt:
-    'Calle de servicio del Parque Industrial Portofino: bodegas con portones numerados y un camión cargando contenedor, bajo cielo despejado.',
+    'Bodega del Parque Industrial Portofino con portón numerado y un tráiler cargando contenedor en el patio de maniobras, bajo cielo despejado.',
 };
 
 /**
