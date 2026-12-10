@@ -38,9 +38,12 @@ function animateCounter(element) {
   const decimals = originalText.includes('.')
     ? (originalText.split('.')[1] ?? '').length
     : 0;
+  // El separador de miles solo se usa si la cifra original ya lo traía: así un
+  // año como 2027 no se convierte en "2,027" y un metraje como 4,960 lo conserva.
   const formatter = new Intl.NumberFormat('en-US', {
     minimumFractionDigits: decimals,
     maximumFractionDigits: decimals,
+    useGrouping: originalText.includes(','),
   });
 
   const state = { value: 0 };
