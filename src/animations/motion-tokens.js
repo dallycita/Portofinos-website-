@@ -42,14 +42,16 @@ export const DURATIONS = {
 
 CustomEase.create('portofino-standard', EASE_CONTROL_POINTS.standard);
 CustomEase.create('portofino-emphasized', EASE_CONTROL_POINTS.emphasized);
+CustomEase.create('portofino-reveal', EASE_CONTROL_POINTS.reveal);
 
 /**
  * Nombres de las curvas registradas en GSAP.
- * @type {{ standard: string, emphasized: string }}
+ * @type {{ standard: string, emphasized: string, reveal: string }}
  */
 export const EASES = {
   standard: 'portofino-standard',
   emphasized: 'portofino-emphasized',
+  reveal: 'portofino-reveal',
 };
 
 export { prefersReducedMotion } from '../utils/environment.js';

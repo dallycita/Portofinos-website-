@@ -23,11 +23,15 @@ export const DURATIONS_FALLBACK = {
 
 /**
  * Puntos de control (cubic-bezier) de las curvas, iguales a los de `tokens.css`.
- * @type {{ standard: string, emphasized: string }}
+ *
+ * `reveal` es la curva editorial de las entradas tipográficas: arranca rápido y
+ * desacelera largo, para que el texto "aterrice" en su posición sin rebote.
+ * @type {{ standard: string, emphasized: string, reveal: string }}
  */
 export const EASE_CONTROL_POINTS = {
   standard: '0.4,0,0.2,1',
   emphasized: '0.2,0,0,1',
+  reveal: '0.22,1,0.36,1',
 };
 
 /** Duración máxima permitida para cualquier animación, en segundos (BRIEF §4.3). */
