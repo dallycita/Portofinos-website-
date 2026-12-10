@@ -18,7 +18,7 @@
  * Se mantiene corta para que la activación encadene con el aterrizaje de la
  * cámara (ver `map/entorno-map.js`) y no se sienta como un efecto aparte.
  */
-const SEQUENCE_MS = 1800;
+const SEQUENCE_MS = 2600;
 
 /**
  * Distancia plana entre dos coordenadas en grados (euclídea).

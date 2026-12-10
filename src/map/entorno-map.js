@@ -44,7 +44,7 @@ const FINAL_BEARING = -12;
  */
 const START_ZOOM = 6.4;
 /** Duración del vuelo de cámara, en ms: pausado y cinematográfico. */
-const FLY_DURATION_MS = 5200;
+const FLY_DURATION_MS = 8600;
 /** Curva del vuelo: valores bajos hacen el acercamiento más directo y suave. */
 const FLY_CURVE = 1.2;
 /**
