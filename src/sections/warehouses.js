@@ -61,10 +61,10 @@ export function createWarehousesSection() {
 
   const grid = createElement('ul', {
     className: 'warehouses__grid',
-    children: warehouses.map((warehouse) =>
+    children: warehouses.map((warehouse, index) =>
       createElement('li', {
         className: 'warehouses__item',
-        children: [createWarehouseCard(warehouse)],
+        children: [createWarehouseCard(warehouse, index)],
       })
     ),
   });

@@ -44,6 +44,7 @@ import { setupParallax } from './animations/parallax.js';
 import { setupSplitHeadings } from './animations/split-headings.js';
 import { setupMissionReveal } from './animations/mission-reveal.js';
 import { setupProductLinesReveal } from './animations/product-lines-reveal.js';
+import { setupWarehousesReveal } from './animations/warehouses-reveal.js';
 import { setupCounters } from './animations/counters.js';
 import { setupMagneticButtons } from './animations/magnetic-buttons.js';
 import { setupCardTilt } from './animations/card-tilt.js';
@@ -132,6 +133,7 @@ function setupInteractions(header) {
     features.productLinesReveal,
     setupProductLinesReveal
   );
+  safeRun('entrada de bodegas', features.warehousesReveal, setupWarehousesReveal);
   safeRun('cifras animadas', features.animatedCounters, setupCounters);
   safeRun('botones magnéticos', features.magneticButtons, setupMagneticButtons);
   safeRun('tilt de tarjetas', features.warehouseTilt, setupCardTilt);

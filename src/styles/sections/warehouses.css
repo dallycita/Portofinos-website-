@@ -21,11 +21,8 @@
 }
 
 .warehouses__item {
-  display: flex;
-}
-
-.warehouses__item .warehouse-card {
-  flex: 1;
+  display: block;
+  margin: 0;
 }
 
 .warehouses__legal {
