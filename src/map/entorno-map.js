@@ -26,6 +26,13 @@ import { isPending } from '../data/warehouses.js';
 import { createGreenStyle } from './green-style.js';
 import { computeWaveDelays, CENTER_REVEAL_MS } from './pin-reveal.js';
 
+/** Nivel de acercamiento inicial del mapa. */
+const MAP_ZOOM = 11;
+/** Fracción del ancho que se corre el centro al oeste (racimo de pines a la derecha). */
+const RIGHT_BIAS = 0.1;
+/** Radio (en grados) alrededor del parque para considerar un destino «cercano». */
+const NEAR_RADIUS_DEG = 0.3;
+
 /**
  * Crea un marcador con su punto interior animable.
  *
@@ -104,22 +111,33 @@ export async function createEntornoMap({ host }) {
   /** @type {[number, number]} */
   const park = [parkLocation.longitude, parkLocation.latitude];
 
-  // En pantallas anchas, el panel de texto cubre la izquierda: se desplaza el
-  // centro del mapa hacia la derecha con `padding` para que el parque no quede
-  // tapado. En móvil el panel va arriba, así que no se aplica desplazamiento.
+  // Solo los destinos cercanos al parque: los muy lejanos (frontera) caerían sobre
+  // el panel de la izquierda, así que no se dibujan aquí (siguen en el texto).
+  const nearPlaces = nearbyPlaces.filter(
+    (place) =>
+      Math.hypot(
+        place.coordinates.longitude - parkLocation.longitude,
+        place.coordinates.latitude - parkLocation.latitude
+      ) < NEAR_RADIUS_DEG
+  );
+
+  // En pantallas anchas el panel cubre la izquierda: se corre el centro del mapa
+  // hacia el oeste para que el racimo de marcadores quede a la derecha (dejando la
+  // izquierda como puro trazado bajo el texto). En móvil el panel va arriba.
   const isWide = window.matchMedia('(min-width: 48rem)').matches;
-  // Desplazamiento generoso: deja limpia la mitad izquierda (solo trazado del mapa)
-  // para el texto y lleva los marcadores con nombre a la derecha, como la referencia.
-  const mapPadding = isWide ? { left: Math.min(window.innerWidth * 0.52, 820) } : {};
+  const pxPerDegLng =
+    ((256 * 2 ** MAP_ZOOM) / 360) * Math.cos((parkLocation.latitude * Math.PI) / 180);
+  const lngOffset = isWide ? (RIGHT_BIAS * window.innerWidth) / pxPerDegLng : 0;
+  /** @type {[number, number]} */
+  const center = [parkLocation.longitude - lngOffset, parkLocation.latitude];
 
   const map = new maplibregl.Map({
     container: host,
     style: createGreenStyle(),
-    center: park,
-    zoom: 11,
+    center,
+    zoom: MAP_ZOOM,
     pitch: 38,
     bearing: -12,
-    padding: mapPadding,
     // No secuestra el scroll de la página: pide Ctrl/⌘ o dos dedos para navegar.
     cooperativeGestures: true,
     attributionControl: { compact: true },
@@ -140,12 +158,12 @@ export async function createEntornoMap({ host }) {
     .setPopup(parkPopup)
     .addTo(map);
 
-  // Marcadores de los destinos, revelados por oleadas desde el parque.
+  // Marcadores de los destinos cercanos, revelados por oleadas desde el parque.
   const delays = computeWaveDelays(
     parkLocation,
-    nearbyPlaces.map((place) => place.coordinates)
+    nearPlaces.map((place) => place.coordinates)
   );
-  nearbyPlaces.forEach((place, index) => {
+  nearPlaces.forEach((place, index) => {
     const timeLine = isPending(place.carTime)
       ? ''
       : `<span>${place.carTime} en auto</span>`;
@@ -158,10 +176,10 @@ export async function createEntornoMap({ host }) {
       .addTo(map);
   });
 
-  // Etiquetas de lo importante (parque + destinos), con colisiones gestionadas.
+  // Etiquetas de lo importante (parque + destinos cercanos), con colisiones gestionadas.
   addPlaceLabels(map, [
     { name: 'Portofino', kind: 'park', lngLat: park },
-    ...nearbyPlaces.map((place) => ({
+    ...nearPlaces.map((place) => ({
       name: place.name,
       kind: 'dest',
       lngLat: /** @type {[number, number]} */ ([
