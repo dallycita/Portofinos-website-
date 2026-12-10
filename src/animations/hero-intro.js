@@ -32,7 +32,7 @@ export function setupHeroIntro() {
     return;
   }
 
-  const timeline = gsap.timeline({ defaults: { ease: EASES.emphasized } });
+  const timeline = gsap.timeline({ defaults: { ease: EASES.reveal } });
 
   if (title) {
     timeline.from(title, { y: 34, autoAlpha: 0, duration: DURATIONS.slow }, 0);
