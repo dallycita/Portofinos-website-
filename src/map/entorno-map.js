@@ -34,6 +34,13 @@ const RIGHT_BIAS = 0.1;
 const NEAR_RADIUS_DEG = 0.3;
 
 /**
+ * Silueta del marcador en forma de gota (pin), como en la referencia.
+ * El cuerpo toma el color del CSS con `currentColor`; el hueco central va en el
+ * verde profundo del mapa para que el pin se lea sobre cualquier fondo.
+ */
+const PIN_SVG = `<svg viewBox="0 0 24 32" focusable="false" aria-hidden="true"><path fill="currentColor" d="M12 0C5.37 0 0 5.37 0 12c0 8.5 12 20 12 20s12-11.5 12-20C24 5.37 18.63 0 12 0Z"/><circle cx="12" cy="12" r="4.4" fill="#09291f"/></svg>`;
+
+/**
  * Crea un marcador con su punto interior animable.
  *
  * MapLibre controla la posición del elemento raíz con `transform: translate`, así
@@ -46,10 +53,11 @@ const NEAR_RADIUS_DEG = 0.3;
 function createPin(variant, delayMs = 0) {
   const pin = document.createElement('div');
   pin.className = `entorno-pin entorno-pin--${variant}`;
-  const dot = document.createElement('span');
-  dot.className = 'entorno-pin__dot';
-  dot.style.setProperty('--reveal-delay', `${delayMs}ms`);
-  pin.append(dot);
+  const shape = document.createElement('span');
+  shape.className = 'entorno-pin__dot';
+  shape.style.setProperty('--reveal-delay', `${delayMs}ms`);
+  shape.innerHTML = PIN_SVG;
+  pin.append(shape);
   return pin;
 }
 
@@ -86,8 +94,9 @@ function addPlaceLabels(map, places) {
       'text-size': 12,
       'text-transform': 'uppercase',
       'text-letter-spacing': 0.06,
-      'text-variable-anchor': ['left', 'right', 'top', 'bottom'],
-      'text-radial-offset': 1.1,
+      // Sin 'bottom': ahí queda el cuerpo del pin, que sube desde la coordenada.
+      'text-variable-anchor': ['left', 'right', 'top'],
+      'text-radial-offset': 1.5,
       'text-justify': 'auto',
       'text-allow-overlap': false,
     },
@@ -148,12 +157,18 @@ export async function createEntornoMap({ host }) {
   await new Promise((resolve) => map.on('load', () => resolve(undefined)));
 
   // Marcador del parque (origen), con su etiqueta.
-  const parkPopup = new maplibregl.Popup({ offset: 20, closeButton: false }).setHTML(
+  const parkPopup = new maplibregl.Popup({
+    offset: [0, -44],
+    closeButton: false,
+  }).setHTML(
     `<strong>Parque Industrial Portofino</strong><span>Km 192.5 · Autopista Los Altos${
       parkLocationIsApproximate ? ' · ubicación aproximada' : ''
     }</span>`
   );
-  new maplibregl.Marker({ element: createPin('park', CENTER_REVEAL_MS) })
+  new maplibregl.Marker({
+    element: createPin('park', CENTER_REVEAL_MS),
+    anchor: 'bottom',
+  })
     .setLngLat(park)
     .setPopup(parkPopup)
     .addTo(map);
@@ -167,10 +182,10 @@ export async function createEntornoMap({ host }) {
     const timeLine = isPending(place.carTime)
       ? ''
       : `<span>${place.carTime} en auto</span>`;
-    const popup = new maplibregl.Popup({ offset: 14, closeButton: false }).setHTML(
+    const popup = new maplibregl.Popup({ offset: [0, -34], closeButton: false }).setHTML(
       `<strong>${place.name}</strong>${timeLine}`
     );
-    new maplibregl.Marker({ element: createPin('dest', delays[index]) })
+    new maplibregl.Marker({ element: createPin('dest', delays[index]), anchor: 'bottom' })
       .setLngLat([place.coordinates.longitude, place.coordinates.latitude])
       .setPopup(popup)
       .addTo(map);
