@@ -1,60 +1,57 @@
 // @ts-check
 
 /**
- * nearby.js — Sección "El entorno del parque": mapa interactivo + destinos.
+ * nearby.js — Sección "El entorno del parque": mapa a sangre completa.
  *
- * Muestra un mapa real e interactivo (MapLibre) con el parque y los destinos del
- * occidente, y debajo una fila de destinos con su tiempo en vehículo que sirve de
- * referencia rápida y de respaldo accesible (visible siempre, también si el mapa
- * no carga). El mapa se activa de forma diferida solo con WebGL y sin movimiento
- * reducido. Los datos salen de `data/`.
+ * Al estilo de la referencia (Agrobex): el mapa interactivo (MapLibre) ocupa toda
+ * la franja al fondo y, encima a la izquierda, un panel con el titular, el texto y
+ * una leyenda de marcadores. El mapa se activa de forma diferida solo con WebGL y
+ * sin movimiento reducido; si no carga, queda el fondo verde y el panel legible.
+ * Los textos salen de `data/`. Los tiempos por destino se omiten por ahora.
  *
  * @module sections/nearby
  */
 
 import { createElement, query } from '../utils/dom.js';
-import { createSectionHeading } from '../components/section-heading.js';
 import { connectivity } from '../data/site-content.js';
 import { isWebglAvailable } from '../utils/webgl.js';
 import { prefersReducedMotion } from '../utils/environment.js';
 import { features } from '../config/features.js';
 
+/** Entradas de la leyenda de marcadores (color del punto + nombre). */
+const LEGEND_ITEMS = [
+  { variant: 'park', label: 'Portofino' },
+  { variant: 'dest', label: 'Destinos del occidente' },
+];
+
 /**
- * Crea un destino de la fila de referencia (nombre + tiempo).
- * @param {{ destination: string, time: string }} route - Destino y tiempo.
- * @returns {HTMLLIElement} Chip del destino.
+ * Crea una entrada de la leyenda (punto de color + nombre).
+ * @param {{ variant: string, label: string }} item - Variante de punto y texto.
+ * @returns {HTMLLIElement} Ítem de la leyenda.
  */
-function createChip(route) {
+function createLegendItem(item) {
   return createElement('li', {
-    className: 'entorno__chip',
+    className: `entorno__legend-item entorno__legend-item--${item.variant}`,
     children: [
-      createElement('span', { className: 'entorno__chip-dest', text: route.destination }),
       createElement('span', {
-        className: 'entorno__chip-time data-figure',
-        text: route.time,
+        className: 'entorno__legend-dot',
+        attrs: { 'aria-hidden': 'true' },
       }),
+      createElement('span', { className: 'entorno__legend-label', text: item.label }),
     ],
   });
 }
 
 /**
- * Crea la sección del entorno con el mapa interactivo.
+ * Crea la sección del entorno con el mapa a sangre completa.
  * @returns {HTMLElement} Elemento `<section>`.
  * @example
  * document.querySelector('#contenido')?.append(createNearbySection());
  */
 export function createNearbySection() {
-  const heading = createSectionHeading({
-    eyebrow: 'El entorno del parque',
-    title: 'Sobre el eje que conecta',
-    titleAccent: 'el occidente',
-    id: 'que-hay-cerca-title',
-    intro: connectivity.description,
-  });
-
   const fallbackNote = createElement('p', {
     className: 'entorno__map-note',
-    text: 'El mapa interactivo no está disponible en este dispositivo. Abajo tienes los destinos y sus tiempos.',
+    text: 'El mapa interactivo no está disponible en este dispositivo.',
   });
   const mapHost = createElement('div', {
     className: 'entorno__map',
@@ -66,32 +63,46 @@ export function createNearbySection() {
     children: [fallbackNote],
   });
 
-  const chips = createElement('ul', {
-    className: 'entorno__chips',
-    attrs: { 'aria-label': 'Destinos y tiempo aproximado en vehículo' },
-    children: connectivity.routes.map(createChip),
+  const eyebrow = createElement('p', {
+    className: 'entorno__eyebrow',
+    text: 'El entorno del parque',
   });
 
-  const layout = createElement('div', {
-    className: 'nearby__layout entorno__layout',
-    children: [mapHost, chips],
+  const title = createElement('h2', {
+    className: 'entorno__title',
+    attrs: { id: 'que-hay-cerca-title' },
+    text: 'Sobre el eje que conecta ',
+  });
+  title.append(
+    createElement('span', { className: 'entorno__title-accent', text: 'el occidente' })
+  );
+
+  const lead = createElement('p', {
+    className: 'entorno__lead',
+    text: connectivity.description,
   });
 
-  const inner = createElement('div', {
-    className: 'container',
-    children: [heading, layout],
+  const legend = createElement('ul', {
+    className: 'entorno__legend',
+    attrs: { 'aria-label': 'Leyenda del mapa' },
+    children: LEGEND_ITEMS.map(createLegendItem),
+  });
+
+  const overlay = createElement('div', {
+    className: 'entorno__overlay',
+    children: [eyebrow, title, lead, legend],
   });
 
   return createElement('section', {
-    className: 'section section--surface nearby',
+    className: 'section section--green nearby entorno',
     attrs: { id: 'que-hay-cerca', 'aria-labelledby': 'que-hay-cerca-title' },
-    children: [inner],
+    children: [mapHost, overlay],
   });
 }
 
 /**
  * Activa el mapa interactivo (carga diferida) cuando la sección se acerca, solo
- * con WebGL y sin movimiento reducido. Si no, se conserva la fila de destinos.
+ * con WebGL y sin movimiento reducido. Si no, se conserva el fondo y el panel.
  * @returns {void}
  * @example
  * setupNearby();
