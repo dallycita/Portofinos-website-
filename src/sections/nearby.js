@@ -18,28 +18,36 @@ import { isWebglAvailable } from '../utils/webgl.js';
 import { prefersReducedMotion } from '../utils/environment.js';
 import { features } from '../config/features.js';
 
-/** Entradas de la leyenda de marcadores (color del punto + nombre). */
+/**
+ * Entradas de la leyenda de marcadores (color del punto + nombre). La de Portofino
+ * es además un enlace al recorrido 3D a pantalla completa, donde se explora el mapa
+ * con detalle; por eso aquí basta con la conectividad.
+ * @type {Array<{ variant: string, label: string, href?: string }>}
+ */
 const LEGEND_ITEMS = [
-  { variant: 'park', label: 'Portofino' },
+  { variant: 'park', label: 'Portofino', href: 'experiencia-3d/' },
   { variant: 'dest', label: 'Destinos del occidente' },
 ];
 
 /**
- * Crea una entrada de la leyenda (punto de color + nombre).
- * @param {{ variant: string, label: string }} item - Variante de punto y texto.
- * @returns {HTMLLIElement} Ítem de la leyenda.
+ * Crea una entrada de la leyenda (punto de color + nombre). Si lleva `href`, la
+ * entrada es un enlace clicable; si no, es una ficha informativa.
+ * @param {{ variant: string, label: string, href?: string }} item - Dato de la entrada.
+ * @returns {HTMLLIElement} Ítem de la leyenda (envuelve el enlace o la ficha).
  */
 function createLegendItem(item) {
-  return createElement('li', {
-    className: `entorno__legend-item entorno__legend-item--${item.variant}`,
-    children: [
-      createElement('span', {
-        className: 'entorno__legend-dot',
-        attrs: { 'aria-hidden': 'true' },
-      }),
-      createElement('span', { className: 'entorno__legend-label', text: item.label }),
-    ],
-  });
+  const content = [
+    createElement('span', {
+      className: 'entorno__legend-dot',
+      attrs: { 'aria-hidden': 'true' },
+    }),
+    createElement('span', { className: 'entorno__legend-label', text: item.label }),
+  ];
+  const className = `entorno__legend-item entorno__legend-item--${item.variant}`;
+  const pill = item.href
+    ? createElement('a', { className, attrs: { href: item.href }, children: content })
+    : createElement('span', { className, children: content });
+  return createElement('li', { className: 'entorno__legend-row', children: [pill] });
 }
 
 /**

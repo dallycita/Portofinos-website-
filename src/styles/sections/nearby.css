@@ -136,6 +136,11 @@
   list-style: none;
 }
 
+/* El <li> no participa en el layout: el flex-item es la ficha (enlace o span). */
+.entorno__legend-row {
+  display: contents;
+}
+
 .entorno__legend-item {
   display: inline-flex;
   align-items: center;
@@ -147,6 +152,25 @@
   font-weight: var(--weight-regular);
   letter-spacing: 0.08em;
   text-transform: uppercase;
+  text-decoration: none;
+}
+
+/* La ficha de Portofino es un enlace al recorrido 3D. */
+a.entorno__legend-item {
+  cursor: pointer;
+  transition:
+    transform var(--duration-fast) var(--ease-standard),
+    box-shadow var(--duration-fast) var(--ease-standard);
+}
+
+a.entorno__legend-item:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(6, 28, 22, 0.45);
+}
+
+a.entorno__legend-item:focus-visible {
+  outline: 2px solid var(--color-white);
+  outline-offset: 2px;
 }
 
 .entorno__legend-dot {

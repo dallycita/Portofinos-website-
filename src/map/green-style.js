@@ -26,11 +26,10 @@ const PALETTE = {
   base: '#09291f', // --color-green-deep: fondo del mapa
   water: '#061c16', // agua, un paso más oscura que la tierra
   wood: '#0d3528', // masas verdes (bosque) apenas marcadas
-  roadGlow: '#2c7a63', // halo difuso bajo las vías (sensación de luz)
-  roadMajor: '#6fc6a7', // autopistas y primarias: verde luminoso
-  roadMinor: '#2d6252', // vías menores, más apagadas
-  rail: '#234a3e', // ferrocarril, muy tenue
-  boundary: '#356b58', // límites administrativos
+  roadMajor: '#49987f', // vías principales: trazo fino verde-menta tenue
+  roadMinor: '#285646', // vías menores, aún más apagadas
+  rail: '#22463a', // ferrocarril, muy tenue
+  boundary: '#2f6052', // límites administrativos
 };
 
 /**
@@ -72,9 +71,9 @@ export function createGreenStyle() {
         filter: ['<=', ['get', 'admin_level'], 6],
         paint: {
           'line-color': PALETTE.boundary,
-          'line-opacity': 0.5,
+          'line-opacity': 0.45,
           'line-dasharray': [2, 2],
-          'line-width': 0.8,
+          'line-width': 0.6,
         },
       },
       {
@@ -86,7 +85,7 @@ export function createGreenStyle() {
         minzoom: 9,
         paint: {
           'line-color': PALETTE.rail,
-          'line-width': ['interpolate', ['linear'], ['zoom'], 9, 0.4, 15, 1.4],
+          'line-width': ['interpolate', ['linear'], ['zoom'], 9, 0.25, 15, 0.8],
         },
       },
       {
@@ -99,32 +98,12 @@ export function createGreenStyle() {
         layout: { 'line-cap': 'round' },
         paint: {
           'line-color': PALETTE.roadMinor,
-          'line-opacity': 0.75,
-          'line-width': ['interpolate', ['linear'], ['zoom'], 10, 0.3, 16, 2.2],
+          'line-opacity': 0.7,
+          'line-width': ['interpolate', ['linear'], ['zoom'], 10, 0.2, 16, 0.9],
         },
       },
       {
-        // Halo difuso bajo las vías mayores: les da la sensación de estar iluminadas.
-        id: 'vias-glow',
-        type: 'line',
-        source: 'openmaptiles',
-        'source-layer': 'transportation',
-        filter: [
-          'match',
-          ['get', 'class'],
-          ['motorway', 'trunk', 'primary', 'secondary', 'tertiary'],
-          true,
-          false,
-        ],
-        layout: { 'line-cap': 'round', 'line-join': 'round' },
-        paint: {
-          'line-color': PALETTE.roadGlow,
-          'line-blur': ['interpolate', ['linear'], ['zoom'], 6, 2, 12, 8],
-          'line-opacity': 0.5,
-          'line-width': ['interpolate', ['linear'], ['zoom'], 6, 2, 10, 6, 14, 14],
-        },
-      },
-      {
+        // Vías principales: trazo fino, sin halo, para un mapa delicado como la referencia.
         id: 'vias-mayores',
         type: 'line',
         source: 'openmaptiles',
@@ -140,8 +119,8 @@ export function createGreenStyle() {
         paint: {
           'line-color': PALETTE.roadMajor,
           // Las primarias/terciarias algo más tenues que autopistas y troncales.
-          'line-opacity': ['match', ['get', 'class'], ['motorway', 'trunk'], 1, 0.8],
-          'line-width': ['interpolate', ['linear'], ['zoom'], 6, 0.6, 10, 1.8, 14, 4.5],
+          'line-opacity': ['match', ['get', 'class'], ['motorway', 'trunk'], 0.9, 0.65],
+          'line-width': ['interpolate', ['linear'], ['zoom'], 6, 0.3, 10, 0.8, 14, 1.8],
         },
       },
     ],
