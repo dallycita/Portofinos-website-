@@ -21,6 +21,7 @@
  * @property {boolean} missionReveal - Entrada escalonada de la sección de misión.
  * @property {boolean} productLinesReveal - Entrada escalonada de las líneas de producto.
  * @property {boolean} warehousesReveal - Entrada en cascada del catálogo de bodegas.
+ * @property {boolean} warehousesCarousel - Arrastre horizontal del catálogo de bodegas.
  * @property {boolean} animatedCounters - Cifras que cuentan hacia su valor.
  * @property {boolean} magneticButtons - Botones de acción con atracción sutil al cursor.
  * @property {boolean} chapterProgress - Indicador de progreso por capítulos.
@@ -53,6 +54,7 @@ export const features = {
   missionReveal: true,
   productLinesReveal: true,
   warehousesReveal: true,
+  warehousesCarousel: true,
   animatedCounters: true,
   magneticButtons: true,
   // Desactivado: la referencia no lleva navegación numerada lateral en la portada.
@@ -71,7 +73,9 @@ export const features = {
   scrollJourney3d: true,
   customCursor: true,
   preloader: true,
-  horizontalGallery: true,
+  // Desactivada: el catálogo de bodegas se mueve en horizontal por sí mismo
+  // (ver warehousesCarousel), no fijando la sección al scroll vertical.
+  horizontalGallery: false,
   idealFloatingImage: true,
   flipFichas: true,
   nearbyMap3d: true,

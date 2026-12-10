@@ -14,14 +14,40 @@
   font-weight: 500;
 }
 
+/* Catálogo en fila: se desplaza en horizontal por sí mismo. El scroll vertical
+   de la página NO lo mueve; se arrastra, se desliza en táctil o se empuja con
+   el trackpad (ver animations/warehouses-carousel). */
 .warehouses__grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: var(--space-lg);
+  display: flex;
+  gap: var(--space-md);
+  margin: 0;
+  padding: 0 0 var(--space-md);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  list-style: none;
+  cursor: grab;
+}
+
+.warehouses__grid--dragging {
+  cursor: grabbing;
+  /* Al arrastrar no debe quedar texto seleccionado por el camino. */
+  user-select: none;
+}
+
+/* Barra fina: deja ver que la fila continúa, sin robar protagonismo. */
+.warehouses__grid::-webkit-scrollbar {
+  height: 4px;
+}
+
+.warehouses__grid::-webkit-scrollbar-thumb {
+  background-color: var(--color-line);
+  border-radius: 999px;
 }
 
 .warehouses__item {
-  display: block;
+  flex: 0 0 clamp(16rem, 23vw, 23rem);
+  scroll-snap-align: start;
   margin: 0;
 }
 

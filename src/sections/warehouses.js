@@ -59,8 +59,15 @@ export function createWarehousesSection() {
       'Metrajes confirmados de la Fase 2. Las especificaciones técnicas de cada bodega se entregan con la ficha a solicitud.',
   });
 
+  // Región desplazable: `tabindex` la hace alcanzable para recorrerla con las
+  // flechas del teclado, no solo con el ratón o el dedo.
   const grid = createElement('ul', {
     className: 'warehouses__grid',
+    attrs: {
+      tabindex: '0',
+      role: 'group',
+      'aria-label': 'Catálogo de bodegas, se desplaza en horizontal',
+    },
     children: warehouses.map((warehouse, index) =>
       createElement('li', {
         className: 'warehouses__item',
