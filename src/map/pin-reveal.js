@@ -13,8 +13,12 @@
  * @module map/pin-reveal
  */
 
-/** Duración total aproximada de la secuencia de oleadas, en milisegundos. */
-const SEQUENCE_MS = 3600;
+/**
+ * Duración total aproximada de la secuencia de oleadas, en milisegundos.
+ * Se mantiene corta para que la activación encadene con el aterrizaje de la
+ * cámara (ver `map/entorno-map.js`) y no se sienta como un efecto aparte.
+ */
+const SEQUENCE_MS = 1800;
 
 /**
  * Distancia plana entre dos coordenadas en grados (euclídea).

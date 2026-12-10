@@ -221,8 +221,15 @@ a.entorno__legend-item:focus-visible {
   height: var(--pin-h);
   /* Crece desde la punta (abajo), que es donde se ancla la coordenada. */
   transform-origin: 50% 100%;
+  /* Nacen invisibles: esperan a que la cámara termine su vuelo. La opacidad 0
+   * oculta también el SVG y los halos, que son hijos del mismo elemento. */
   transform: scale(0.2);
   opacity: 0;
+}
+
+/* `entorno-map.js` añade esta clase cuando la cámara está aterrizando: ahí
+ * arrancan las oleadas, sincronizadas con el final del vuelo. */
+.entorno__map--revealed .entorno-pin__dot {
   animation: entorno-pin-in var(--duration-slow) var(--ease-emphasized) forwards;
   animation-delay: var(--reveal-delay, 0ms);
 }
@@ -282,13 +289,13 @@ a.entorno__legend-item:focus-visible {
   pointer-events: none;
 }
 
-.entorno-pin--dest .entorno-pin__dot::after {
-  /* Un solo destello, justo después de que el punto termina de aparecer. */
+.entorno__map--revealed .entorno-pin--dest .entorno-pin__dot::after {
+  /* Un solo destello, justo después de que el pin termina de aparecer. */
   animation: entorno-flash 1.1s var(--ease-standard) forwards;
   animation-delay: calc(var(--reveal-delay, 0ms) + 500ms);
 }
 
-.entorno-pin--park .entorno-pin__dot::after {
+.entorno__map--revealed .entorno-pin--park .entorno-pin__dot::after {
   animation: entorno-pulse 2.4s var(--ease-standard) infinite 0.8s;
 }
 

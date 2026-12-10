@@ -7,8 +7,13 @@
  * profundidad, con marcadores clicables: el parque y los destinos del occidente.
  * Usa un estilo propio en el verde de la marca (`map/green-style.js`) sobre
  * teselas gratuitas, como la referencia de Agrobex. Se carga de forma diferida
- * desde `sections/nearby.js` solo cuando hace falta. Los marcadores entran por
- * oleadas desde el centro (`map/pin-reveal.js`). Las coordenadas salen de
+ * desde `sections/nearby.js` solo cuando hace falta.
+ *
+ * Al entrar, la cámara hace un vuelo cinematográfico (`flyTo`, nativo de MapLibre)
+ * desde una vista regional del occidente hasta Quetzaltenango y Salcajá, y al
+ * llegar se revelan los pines por oleadas desde Portofino (`map/pin-reveal.js`),
+ * de modo que movimiento y aparición se sienten como una sola secuencia. Terminado
+ * el vuelo el mapa queda libre para explorar. Las coordenadas salen de
  * `data/nearby-places.js`; la del parque es aproximada hasta que el cliente
  * confirme el pin oficial.
  *
@@ -23,11 +28,34 @@ import {
   parkLocationIsApproximate,
 } from '../data/nearby-places.js';
 import { isPending } from '../data/warehouses.js';
+import { prefersReducedMotion } from '../utils/environment.js';
 import { createGreenStyle } from './green-style.js';
 import { computeWaveDelays, CENTER_REVEAL_MS } from './pin-reveal.js';
 
-/** Nivel de acercamiento inicial del mapa. */
+/** Nivel de acercamiento final del mapa (Quetzaltenango y Salcajá). */
 const MAP_ZOOM = 11;
+/** Inclinación final de la cámara, para dar profundidad. */
+const FINAL_PITCH = 38;
+/** Giro final de la cámara. */
+const FINAL_BEARING = -12;
+/**
+ * Acercamiento de partida del vuelo: una vista regional del occidente del país,
+ * no el planeta entero (la idea es «llegar» a Portofino, no sobrevolar el globo).
+ */
+const START_ZOOM = 6.4;
+/** Duración del vuelo de cámara, en ms: pausado y cinematográfico. */
+const FLY_DURATION_MS = 5200;
+/** Curva del vuelo: valores bajos hacen el acercamiento más directo y suave. */
+const FLY_CURVE = 1.2;
+/**
+ * Momento (fracción del vuelo) en que empiezan a aparecer los pines. Arrancan un
+ * poco antes de que la cámara se detenga para que no se sientan dos efectos sueltos.
+ */
+const PIN_REVEAL_AT = 0.82;
+/** Clase que dispara el revelado de los pines (ver `nearby.css`). */
+const REVEALED_CLASS = 'entorno__map--revealed';
+/** Identificador de la capa de etiquetas de los lugares. */
+const LABELS_LAYER_ID = 'entorno-etiquetas';
 /** Fracción del ancho que se corre el centro al oeste (racimo de pines a la derecha). */
 const RIGHT_BIAS = 0.1;
 /** Radio (en grados) alrededor del parque para considerar un destino «cercano». */
@@ -59,6 +87,37 @@ function createPin(variant, delayMs = 0) {
   shape.innerHTML = PIN_SVG;
   pin.append(shape);
   return pin;
+}
+
+/**
+ * Lleva la cámara desde la vista regional hasta la vista final con un vuelo
+ * continuo y revela los pines al llegar.
+ *
+ * Usa `flyTo` (nativo de MapLibre), que combina desplazamiento y acercamiento en
+ * un solo movimiento. El revelado se dispara con una clase en el contenedor: así
+ * las oleadas de `pin-reveal.js` arrancan cuando la cámara está aterrizando, no
+ * de forma independiente. Si la persona interactúa antes, el vuelo se corta y los
+ * pines aparecen igualmente (`moveend`), nunca se quedan invisibles.
+ * @param {import('maplibre-gl').Map} map - Mapa ya cargado.
+ * @param {HTMLElement} host - Contenedor del mapa (recibe la clase de revelado).
+ * @param {{ center: [number, number], zoom: number, pitch: number, bearing: number }} target - Vista final.
+ * @returns {void}
+ */
+function flyToTarget(map, host, target) {
+  const reveal = () => revealPlaces(map, host);
+
+  map.flyTo({
+    ...target,
+    duration: FLY_DURATION_MS,
+    curve: FLY_CURVE,
+    // Se considera esencial: no se cancela por `prefers-reduced-motion` del
+    // navegador porque aquí ya se decidió antes si hay vuelo o no.
+    essential: true,
+  });
+
+  window.setTimeout(reveal, FLY_DURATION_MS * PIN_REVEAL_AT);
+  // Red de seguridad: si el vuelo se interrumpe, los pines se revelan igual.
+  map.once('moveend', reveal);
 }
 
 /**
@@ -104,8 +163,24 @@ function addPlaceLabels(map, places) {
       'text-color': ['match', ['get', 'kind'], 'park', '#c8b08a', '#ffffff'],
       'text-halo-color': '#061c16',
       'text-halo-width': 1.4,
+      // Ocultas durante el vuelo: entran con los pines, no antes.
+      'text-opacity': 0,
+      'text-opacity-transition': { duration: 700, delay: 400 },
     },
   });
+}
+
+/**
+ * Revela los lugares: dispara las oleadas de pines y funde sus nombres.
+ * @param {import('maplibre-gl').Map} map - Mapa con la capa de etiquetas ya añadida.
+ * @param {HTMLElement} host - Contenedor del mapa.
+ * @returns {void}
+ */
+function revealPlaces(map, host) {
+  host.classList.add(REVEALED_CLASS);
+  if (map.getLayer(LABELS_LAYER_ID)) {
+    map.setPaintProperty(LABELS_LAYER_ID, 'text-opacity', 1);
+  }
 }
 
 /**
@@ -140,13 +215,25 @@ export async function createEntornoMap({ host }) {
   /** @type {[number, number]} */
   const center = [parkLocation.longitude - lngOffset, parkLocation.latitude];
 
+  /** Vista final a la que aterriza la cámara. */
+  const target = {
+    center,
+    zoom: MAP_ZOOM,
+    pitch: FINAL_PITCH,
+    bearing: FINAL_BEARING,
+  };
+
+  // Sin movimiento no hay vuelo: la cámara parte ya en la vista final.
+  const withFlight = !prefersReducedMotion();
+
   const map = new maplibregl.Map({
     container: host,
     style: createGreenStyle(),
-    center,
-    zoom: MAP_ZOOM,
-    pitch: 38,
-    bearing: -12,
+    // Parte de una vista regional sobre el parque y luego vuela a la vista final.
+    center: withFlight ? park : target.center,
+    zoom: withFlight ? START_ZOOM : target.zoom,
+    pitch: withFlight ? 0 : target.pitch,
+    bearing: withFlight ? 0 : target.bearing,
     // No secuestra el scroll de la página: pide Ctrl/⌘ o dos dedos para navegar.
     cooperativeGestures: true,
     attributionControl: { compact: true },
@@ -203,6 +290,12 @@ export async function createEntornoMap({ host }) {
       ]),
     })),
   ]);
+
+  if (withFlight) {
+    flyToTarget(map, host, target);
+  } else {
+    revealPlaces(map, host);
+  }
 
   return map;
 }
