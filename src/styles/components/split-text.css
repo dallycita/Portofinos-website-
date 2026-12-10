@@ -8,6 +8,16 @@
   overflow: hidden;
 }
 
+/* El titular de portada lleva interlineado muy cerrado (0.88) y un halo difuso:
+   la máscara necesita aire para no recortar los trazos ni la sombra. El margen
+   negativo lo devuelve, así la composición no se mueve ni un píxel. */
+.split-mask--hero {
+  padding-top: 0.14em;
+  padding-bottom: 0.08em;
+  margin-top: -0.14em;
+  margin-bottom: -0.08em;
+}
+
 .split-line {
   display: block;
   will-change: transform;

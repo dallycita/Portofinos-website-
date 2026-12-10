@@ -8,6 +8,9 @@
  * sesión (`sessionStorage`), dura como máximo 1.5 s y nunca bloquea: el sitio se
  * construye debajo. Con `prefers-reduced-motion` no se muestra.
  *
+ * Al retirarse avisa con el evento `PRELOADER_DONE_EVENT`, para que la entrada
+ * de la portada no se reproduzca tapada por el telón (ver `hero-intro`).
+ *
  * @module components/preloader
  */
 
@@ -17,6 +20,16 @@ import { buildFloorPlanMarkup } from './floor-plan-svg.js';
 import { prefersReducedMotion } from '../utils/environment.js';
 
 gsap.registerPlugin(DrawSVGPlugin);
+
+/**
+ * Evento que anuncia que el telón ya se retiró y la portada está a la vista.
+ * Solo se emite si el preloader llegó a mostrarse.
+ * @type {string}
+ */
+export const PRELOADER_DONE_EVENT = 'portofino:preloader-done';
+
+/** Clase que marca que el telón está puesto (la pone y quita este módulo). */
+export const PRELOADING_CLASS = 'is-preloading';
 
 /** Clave de sesión para no repetir el preloader en la misma visita. */
 const SESSION_KEY = 'portofino:preloaded';
@@ -57,7 +70,7 @@ export function setupPreloader() {
   overlay.className = 'preloader';
   overlay.append(plan, counter);
   document.body.append(overlay);
-  document.body.classList.add('is-preloading');
+  document.body.classList.add(PRELOADING_CLASS);
 
   let removed = false;
   /**
@@ -69,8 +82,9 @@ export function setupPreloader() {
       return;
     }
     removed = true;
-    document.body.classList.remove('is-preloading');
+    document.body.classList.remove(PRELOADING_CLASS);
     overlay.remove();
+    document.dispatchEvent(new CustomEvent(PRELOADER_DONE_EVENT));
     try {
       sessionStorage.setItem(SESSION_KEY, '1');
     } catch {
