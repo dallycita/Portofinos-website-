@@ -60,6 +60,8 @@
   --font-accent: 'Playfair Display', Georgia, serif; /* Acento itálico editorial */
 
   --weight-regular: 400;
+  /* Peso intermedio: titulares pequeños que no deben pesar como un encabezado. */
+  --weight-medium: 500;
   --weight-label: 600;
   --weight-button: 700;
   --weight-heading: 800;

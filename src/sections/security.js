@@ -13,6 +13,11 @@
  * sin animación automática que pueda desfasarse. El fundido de entrada de cada
  * tarjeta lo pone `animations/scroll-reveals`.
  *
+ * El encabezado NO usa `components/section-heading`: aquí el titular convive
+ * con la foto durante todo el recorrido, así que se compone aparte (filete
+ * largo con la etiqueta al extremo, titular contenido) para no repetir el
+ * mismo bloque de encabezado que abre todas las demás secciones.
+ *
  * Es uno de los dos argumentos principales del sitio (seguridad), por lo que
  * abre el cuerpo de la página. Lee los datos de `data/site-content.js`.
  *
@@ -20,17 +25,21 @@
  */
 
 import { createElement } from '../utils/dom.js';
-import { createSectionHeading } from '../components/section-heading.js';
+import { createSecurityIcon } from '../components/security-icons.js';
 import { securityFeatures } from '../data/site-content.js';
 
 /** Fotografía de fondo: la calle de servicio muestra el perímetro del parque. */
 const BACKDROP_IMAGE = '/images/galeria-calle-servicio.webp';
 
+/** Identificador del titular, al que apunta `aria-labelledby` de la sección. */
+const TITLE_ID = 'seguridad-title';
+
 /**
  * Crea una tarjeta de característica de seguridad.
  *
  * Al desfilar una tras otra las características sí se leen como recorrido, así
- * que cada una lleva su número de orden (decorativo: el orden ya lo da el `ol`).
+ * que cada una lleva su número de orden (decorativo: el orden ya lo da el `ol`)
+ * y el icono que dibuja lo que nombra el título.
  * @param {import('../data/site-content.js').SecurityFeature} feature - Característica.
  * @param {number} index - Posición en la lista, desde cero.
  * @returns {HTMLLIElement} Tarjeta de la característica.
@@ -41,6 +50,18 @@ function createFeatureCard(feature, index) {
     attrs: { 'aria-hidden': 'true' },
     text: String(index + 1).padStart(2, '0'),
   });
+
+  const icon = createSecurityIcon(feature.icon);
+  const iconSlot = createElement('span', {
+    className: 'security-card__icon',
+    children: icon ? [icon] : [],
+  });
+
+  const header = createElement('div', {
+    className: 'security-card__header',
+    children: [iconSlot, number],
+  });
+
   const title = createElement('h3', {
     className: 'security-card__title',
     text: feature.title,
@@ -53,9 +74,49 @@ function createFeatureCard(feature, index) {
   return /** @type {HTMLLIElement} */ (
     createElement('li', {
       className: 'security-card',
-      children: [number, title, description],
+      children: [header, title, description],
     })
   );
+}
+
+/**
+ * Crea el encabezado propio de la sección: filete con la etiqueta al extremo,
+ * titular y entradilla, alineados al margen derecho.
+ * @returns {HTMLElement} Bloque de encabezado.
+ */
+function createSecurityHeader() {
+  const eyebrow = createElement('p', {
+    className: 'eyebrow security__eyebrow',
+    children: [
+      createElement('span', {
+        className: 'security__eyebrow-rule',
+        attrs: { 'aria-hidden': 'true' },
+      }),
+      createElement('span', { text: 'Seguridad' }),
+    ],
+  });
+
+  const title = createElement('h2', {
+    className: 'security__title',
+    attrs: { id: TITLE_ID },
+    text: 'Un perímetro pensado para operar ',
+  });
+  title.append(
+    createElement('em', {
+      className: 'security__title-accent',
+      text: 'sin sobresaltos',
+    })
+  );
+
+  const lead = createElement('p', {
+    className: 'security__lead',
+    text: 'El parque opera como un recinto cerrado y controlado: un solo ingreso sobre la autopista, garita de control y perímetro definido.',
+  });
+
+  return createElement('header', {
+    className: 'security__header',
+    children: [eyebrow, title, lead],
+  });
 }
 
 /**
@@ -65,16 +126,6 @@ function createFeatureCard(feature, index) {
  * document.querySelector('#contenido')?.append(createSecuritySection());
  */
 export function createSecuritySection() {
-  const heading = createSectionHeading({
-    eyebrow: 'Seguridad',
-    title: 'Un perímetro pensado para operar',
-    titleAccent: 'sin sobresaltos',
-    id: 'seguridad-title',
-    intro:
-      'El parque opera como un recinto cerrado y controlado: un solo ingreso sobre la autopista, garita de control y perímetro definido.',
-    onDark: true,
-  });
-
   // La foto es decorativa: el texto de la sección ya cuenta lo que muestra.
   const photo = createElement('img', {
     className: 'security__photo',
@@ -95,7 +146,7 @@ export function createSecuritySection() {
   // cuadrícula lo coloca a la derecha sin alterar ese orden de lectura.
   const aside = createElement('div', {
     className: 'security__aside',
-    children: [heading],
+    children: [createSecurityHeader()],
   });
   const list = createElement('ol', {
     className: 'security__cards',
@@ -108,7 +159,7 @@ export function createSecuritySection() {
 
   return createElement('section', {
     className: 'security',
-    attrs: { id: 'seguridad', 'aria-labelledby': 'seguridad-title' },
+    attrs: { id: 'seguridad', 'aria-labelledby': TITLE_ID },
     children: [backdrop, stage],
   });
 }

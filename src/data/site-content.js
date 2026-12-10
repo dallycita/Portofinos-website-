@@ -258,6 +258,8 @@ export const productLines = [
  * @typedef {object} SecurityFeature
  * @property {string} title - Nombre de la característica.
  * @property {string} description - Explicación breve orientada al cliente.
+ * @property {import('../components/security-icons.js').SecurityIconName} icon -
+ *   Icono de línea que la acompaña.
  */
 
 /**
@@ -267,16 +269,19 @@ export const productLines = [
 export const securityFeatures = [
   {
     title: 'Parque cerrado',
+    icon: 'enclosure',
     description:
       'El complejo opera como un recinto cerrado, separado de las zonas residenciales del entorno.',
   },
   {
     title: 'Control de acceso en garita',
+    icon: 'gate',
     description:
       'Un solo ingreso sobre la autopista: cada vehículo y visitante pasa por un punto de control antes de entrar.',
   },
   {
     title: 'Perímetro y parqueo controlados',
+    icon: 'perimeter',
     description:
       'El estacionamiento de visitantes y personal queda dentro del área controlada del parque.',
   },

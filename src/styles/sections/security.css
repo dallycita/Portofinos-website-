@@ -11,10 +11,12 @@
   /* Alto del telón y del titular fijo: una pantalla completa. */
   --security-stage-height: 100vh;
   /* Aire antes de la primera tarjeta y después de la última. */
-  --security-lead-in: 30vh;
-  --security-lead-out: 34vh;
-  /* Separación entre tarjetas: cada una cruza la pantalla antes de la siguiente. */
-  --security-card-gap: 44vh;
+  --security-lead-in: 24vh;
+  --security-lead-out: 26vh;
+  /* Separación entre tarjetas: la siguiente asoma mientras sale la anterior. */
+  --security-card-gap: 26vh;
+  /* Ancho de la tarjeta: apaisada, no una columna estrecha y alta. */
+  --security-card-width: 32rem;
 
   position: relative;
   /* Las capas no deben escaparse del apilamiento de la sección. */
@@ -93,26 +95,56 @@
   justify-content: flex-end;
 }
 
-/* El bloque de encabezado se alinea a la derecha, como en la referencia. */
-.security__aside .section-heading {
-  /* Lo bastante ancho para que el titular caiga en tres líneas, como la
-     referencia, en vez de romperse en cuatro. */
-  max-width: 34rem;
-  margin-bottom: 0;
+/* --- Encabezado propio: filete largo con la etiqueta al extremo --- */
+
+.security__header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  max-width: 30rem;
   text-align: right;
 }
 
-.security__aside .section-heading__rule {
-  margin-left: auto;
+.security__eyebrow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  margin: 0;
+  color: var(--color-champagne);
+}
+
+/* El filete se estira hasta ocupar lo que sobra: la etiqueta queda al extremo. */
+.security__eyebrow-rule {
+  flex: 1;
+  height: 1px;
+  background-color: currentcolor;
+  opacity: 0.45;
+}
+
+/* Titular contenido: la foto y el recorrido llevan el protagonismo, no él. */
+.security__title {
+  margin: 0;
+  color: var(--color-white);
+  font-size: clamp(1.5rem, 1.15rem + 1.3vw, 2.25rem);
+  font-weight: var(--weight-label);
+  letter-spacing: -0.01em;
 }
 
 /* Acento en la MISMA familia del titular, en itálica ligera (no serif), igual
-   que el cierre del titular de portada. */
-.security .section-heading__title-accent {
-  /* En su propia línea, como el cierre del titular de la referencia. */
+   que el cierre del titular de portada, y en su propia línea. */
+.security__title-accent {
   display: block;
+  color: var(--color-champagne);
   font-family: var(--font-display);
+  font-style: italic;
   font-weight: var(--weight-regular);
+}
+
+.security__lead {
+  margin: 0;
+  margin-left: auto;
+  color: var(--color-silver);
+  font-size: var(--text-base);
 }
 
 .security__cards {
@@ -131,8 +163,8 @@
 .security-card {
   display: grid;
   gap: var(--space-sm);
-  width: min(26rem, 100%);
-  padding: var(--space-xl);
+  width: min(var(--security-card-width), 100%);
+  padding: var(--space-lg) var(--space-xl) var(--space-xl);
   border: 1px solid rgba(255, 255, 255, 0.18);
   border-radius: var(--radius-lg);
   background-color: rgba(255, 255, 255, 0.08);
@@ -140,39 +172,63 @@
   color: var(--color-white);
 }
 
-/* Zigzag: las pares se corren hacia la derecha de su columna. */
+/* Zigzag: las pares se corren a la derecha y asoman sobre la canaleta, para
+   que el quiebre se note de verdad y no solo unos pocos píxeles. */
 .security-card:nth-child(even) {
   margin-left: auto;
+  margin-right: calc(var(--gutter) * -1);
+}
+
+/* Icono a la izquierda y número al extremo opuesto, como la referencia. */
+.security-card__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  margin-bottom: var(--space-md);
+}
+
+.security-card__icon {
+  display: block;
+  width: 3rem;
+  color: var(--color-champagne);
+}
+
+.security-card__icon svg {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 
 .security-card__index {
-  justify-self: end;
-  /* Separa el número del título, como el hueco del icono en la referencia. */
-  margin-bottom: var(--space-xl);
-  color: rgba(255, 255, 255, 0.55);
+  color: rgba(255, 255, 255, 0.5);
   font-family: var(--font-display);
-  font-size: var(--text-2xl);
+  font-size: var(--text-xl);
   font-weight: var(--weight-regular);
   letter-spacing: 0.04em;
 }
 
+/* Peso medio: los `h3` del sitio pesan 800 y aquí eso se ve macizo. */
 .security-card__title {
   color: var(--color-white);
   font-size: var(--text-xl);
+  font-weight: var(--weight-medium);
+  letter-spacing: -0.005em;
 }
 
 .security-card__description {
-  color: rgba(255, 255, 255, 0.78);
+  color: rgba(255, 255, 255, 0.76);
   font-size: var(--text-base);
+  line-height: var(--leading-normal);
 }
 
 /* --- Pantallas angostas: una sola columna, sin recorrido fijado --- */
 
 @media (max-width: 60rem) {
   .security {
-    --security-lead-in: 16vh;
-    --security-lead-out: 18vh;
-    --security-card-gap: 24vh;
+    --security-lead-in: 12vh;
+    --security-lead-out: 16vh;
+    --security-card-gap: 16vh;
   }
 
   .security__stage {
@@ -190,12 +246,16 @@
     justify-content: flex-start;
   }
 
-  .security__aside .section-heading {
+  .security__header {
     max-width: none;
     text-align: left;
   }
 
-  .security__aside .section-heading__rule {
+  .security__eyebrow {
+    flex-direction: row-reverse;
+  }
+
+  .security__lead {
     margin-left: 0;
   }
 
@@ -211,6 +271,7 @@
 
   .security-card:nth-child(even) {
     margin-left: 0;
+    margin-right: 0;
   }
 }
 
