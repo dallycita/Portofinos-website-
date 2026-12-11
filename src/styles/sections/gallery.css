@@ -14,13 +14,11 @@
 .gallery__scenes {
   /* Alto de cada escena: una pantalla de recorrido más el reposo final. */
   --scene-height: 168vh;
-  /* Margen vertical de la fotografía ya recogida, en % del escenario. */
-  --scene-inset-y: 11%;
-  /* Separación de la fotografía respecto al borde de la pantalla. */
-  --scene-inset-x: 3%;
-  /* Dónde termina la fotografía: deja algo más de la mitad para el texto. */
-  --scene-split: 54%;
-  /* Redondeo de la fotografía ya recogida. */
+  /* Caja de la fotografía ya recogida, en % del escenario. */
+  --scene-top: 11%;
+  --scene-height-final: 78%;
+  --scene-width: 43%;
+  --scene-edge: 3%;
   --scene-radius: 0.875rem;
 
   margin-top: var(--space-3xl);
@@ -47,26 +45,25 @@
 
 /* --- Fotografía --- */
 
-/* Ocupa siempre el escenario completo: lo que cambia es la ventana que la
-   recorta. Animar el recorte (y no el tamaño) evita deformar la imagen. */
+/* Lo que se anima es la CAJA, no un recorte: al estrecharse, `object-fit: cover`
+   vuelve a encuadrar la foto en cada fotograma, así que el encuadre final está
+   bien compuesto y centrado en vez de ser una rebanada del borde izquierdo. */
 .gallery-scene__media {
   position: absolute;
-  inset: 0;
-  will-change: clip-path;
+  top: var(--scene-top);
+  height: var(--scene-height-final);
+  width: var(--scene-width);
+  overflow: hidden;
+  border-radius: var(--scene-radius);
+  background-color: var(--color-green-deep);
 }
 
 .gallery-scene--left .gallery-scene__media {
-  clip-path: inset(
-    var(--scene-inset-y) var(--scene-split) var(--scene-inset-y) var(--scene-inset-x)
-      round var(--scene-radius)
-  );
+  left: var(--scene-edge);
 }
 
 .gallery-scene--right .gallery-scene__media {
-  clip-path: inset(
-    var(--scene-inset-y) var(--scene-inset-x) var(--scene-inset-y) var(--scene-split)
-      round var(--scene-radius)
-  );
+  left: calc(100% - var(--scene-edge) - var(--scene-width));
 }
 
 .gallery-scene__image {
@@ -82,26 +79,26 @@
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
-  width: min(38%, 30rem);
+  width: min(36%, 28rem);
 }
 
 .gallery-scene--left .gallery-scene__panel {
-  right: 6vw;
+  right: 7vw;
 }
 
 .gallery-scene--right .gallery-scene__panel {
-  left: 6vw;
+  left: 7vw;
 }
 
 .gallery-scene__code {
   display: flex;
   align-items: center;
-  gap: var(--space-xs);
+  gap: var(--space-sm);
   font-family: var(--font-data-condensed);
   font-size: var(--text-xs);
   letter-spacing: var(--tracking-label);
   text-transform: uppercase;
-  color: var(--color-champagne);
+  color: var(--line-champagne-strong);
 }
 
 /* Filete que acompaña al código de vista. */
@@ -112,18 +109,33 @@
   background-color: var(--line-champagne-faint);
 }
 
+/* Titular editorial: serif de la marca, peso normal y holgado. Deliberadamente
+   distinto de los titulares de sección, que ya se repiten por toda la página. */
 .gallery-scene__title {
-  margin-top: var(--space-sm);
+  margin-top: var(--space-md);
+  font-family: var(--font-accent);
+  font-weight: 400;
   font-size: var(--text-3xl);
-  line-height: var(--leading-snug);
-  font-weight: var(--weight-medium);
+  line-height: var(--leading-tight);
+  letter-spacing: -0.01em;
+  /* La itálica de Playfair trae cifras de caja baja: "Fase 2" quedaba hundido. */
+  font-variant-numeric: lining-nums;
   color: var(--color-white);
 }
 
+/* Segunda idea del título: baja a su propia línea, en itálica champán. */
+.gallery-scene__title-accent {
+  display: block;
+  margin-top: 0.12em;
+  font-style: italic;
+  color: var(--color-champagne);
+}
+
 .gallery-scene__caption {
-  margin-top: var(--space-sm);
-  max-width: 42ch;
-  font-size: var(--text-base);
+  margin-top: var(--space-md);
+  max-width: 36ch;
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
   color: var(--color-silver);
 }
 
@@ -187,14 +199,6 @@
   color: var(--line-champagne-strong);
 }
 
-/* --- Sin movimiento: el estado final ya es el de arriba, nada que ajustar --- */
-
-@media (prefers-reduced-motion: reduce) {
-  .gallery-scene__media {
-    will-change: auto;
-  }
-}
-
 /* --- Táctil y pantallas angostas: foto arriba, texto debajo, sin fijado --- */
 
 @media (max-width: 60rem) {
@@ -213,11 +217,11 @@
   .gallery-scene--left .gallery-scene__media,
   .gallery-scene--right .gallery-scene__media {
     position: relative;
-    inset: auto;
+    top: auto;
+    left: auto;
+    width: 100%;
+    height: auto;
     aspect-ratio: 4 / 3;
-    clip-path: none;
-    overflow: hidden;
-    border-radius: var(--scene-radius);
   }
 
   .gallery-scene__panel,

@@ -7,19 +7,23 @@
  * hacia un costado mientras su texto aparece en el otro. Los costados se
  * alternan escena a escena.
  *
- * Dos decisiones importantes:
+ * Tres decisiones importantes:
  *
- * 1. Se anima el **recorte** (`clip-path`), no el tamaño. La fotografía ocupa
- *    siempre el escenario completo y lo que se cierra es la ventana por la que
- *    se ve, así que la imagen nunca se deforma mientras se acorta.
+ * 1. Se anima la **caja** de la fotografía (posición y tamaño), no un recorte.
+ *    Al estrecharse la caja, `object-fit: cover` vuelve a encuadrar la foto en
+ *    cada fotograma: el encuadre final queda centrado y bien compuesto, y la
+ *    imagen nunca se deforma. Recortar con `clip-path` dejaba a la vista la
+ *    rebanada del borde, que casi nunca es la parte interesante de la foto.
  * 2. La animación corre **una sola vez y solo al bajar**: se dispara con un
  *    `IntersectionObserver` que deja de observar la escena en cuanto arranca.
  *    Al terminar se limpian las propiedades que puso GSAP y manda otra vez el
  *    CSS: la escena queda quieta y responsiva, aunque se vuelva a subir.
  *
- * El disparo no usa ScrollTrigger a propósito: antes de la galería hay secciones
- * fijadas (pin) y su posición cacheada se desincroniza, con lo que la escena
- * arrancaba antes de llegar arriba. El observador mide en vivo y no se desfasa.
+ *    El disparo no usa ScrollTrigger a propósito: antes de la galería hay
+ *    secciones fijadas (pin) y su posición cacheada se desincroniza, con lo que
+ *    la escena arrancaba antes de llegar arriba. El observador mide en vivo.
+ * 3. El texto entra **cuando la fotografía ya casi llegó a su sitio**, no a la
+ *    vez: dos movimientos simultáneos ensucian la transición.
  *
  * El estado final vive en `styles/sections/gallery.css`. Aquí solo se fabrica el
  * estado inicial y el camino de vuelta a ese final, de modo que si este módulo
@@ -36,38 +40,31 @@ import { prepareMaskedLines, revealMaskedLines } from './line-reveal.js';
 const SCENE_SELECTOR = '[data-gallery-scene]';
 
 /**
- * Recorte de partida: la fotografía ocupa toda la pantalla, sin redondeo.
- *
- * Se escribe con los cuatro lados y el redondeo explícitos para que tenga la
- * misma forma que el valor final (`inset(11% 54% 11% 3% round 14px)`): GSAP
- * interpola cadenas número a número y, si las dos no tienen la misma
- * estructura, no anima — salta directo al final.
- */
-const FULL_SCREEN_CLIP = 'inset(0% 0% 0% 0% round 0px)';
-
-/**
  * Ancho mínimo, en píxeles, para montar la secuencia. Por debajo, el CSS apila
  * foto y texto y no hay nada que fijar ni que recoger.
  */
 const MIN_VIEWPORT_WIDTH = 960;
 
 /** Tiempo que la fotografía se sostiene a pantalla completa, en segundos. */
-const HOLD = 0.35;
+const HOLD = 0.45;
 
 /** Duración del recogido de la fotografía, en segundos. */
-const CLIP_DURATION = 1.05;
+const FRAME_DURATION = 1.15;
 
-/** Acercamiento inicial de la fotografía: le da movimiento al recogerse. */
-const IMAGE_SCALE_FROM = 1.12;
+/** Acercamiento inicial de la fotografía: le da deriva propia al recogerse. */
+const IMAGE_SCALE_FROM = 1.06;
 
-/** Duración del alejamiento de la fotografía, en segundos. */
-const IMAGE_DURATION = 1.35;
+/** Duración del asentamiento de la fotografía, en segundos. */
+const IMAGE_DURATION = 1.45;
 
 /** Desplazamiento vertical inicial de los textos, en píxeles. */
-const TEXT_OFFSET_Y = 18;
+const TEXT_OFFSET_Y = 16;
 
-/** Momento en que empieza a entrar el texto, en segundos. */
-const TEXT_START = HOLD + 0.42;
+/**
+ * Momento en que empieza a entrar el texto: con la fotografía ya casi colocada,
+ * para que los dos movimientos no se pisen.
+ */
+const TEXT_START = HOLD + FRAME_DURATION * 0.72;
 
 /** Duración de cada texto secundario, en segundos. */
 const TEXT_DURATION = 0.7;
@@ -81,10 +78,7 @@ const FONT_WAIT_MS = 1200;
  */
 const TRIGGER_MARGIN = '0px 0px -98% 0px';
 
-/**
- * Selector de la palabra protagonista del titular. Estos títulos no llevan
- * acento en itálica, así que no encuentra nada y todas las líneas suben igual.
- */
+/** Selector de la segunda idea del titular, que entra después y más lenta. */
 const ACCENT_SELECTOR = '.gallery-scene__title-accent';
 
 /**
@@ -104,26 +98,47 @@ function whenFontsReady() {
 }
 
 /**
- * Lee el recorte final que el CSS dejó puesto en la fotografía.
- * @param {HTMLElement} media - Contenedor de la fotografía.
- * @returns {string} Valor de `clip-path` del estado final.
+ * Caja de la fotografía, en píxeles.
+ * @typedef {object} MediaBox
+ * @property {number} top - Distancia al borde superior del escenario.
+ * @property {number} left - Distancia al borde izquierdo del escenario.
+ * @property {number} width - Ancho.
+ * @property {number} height - Alto.
+ * @property {number} borderRadius - Redondeo de las esquinas.
  */
-function readFinalClip(media) {
-  return window.getComputedStyle(media).clipPath;
+
+/**
+ * Lee la caja final que el CSS dejó puesta en la fotografía.
+ *
+ * Se lee en píxeles para que el punto de partida (la pantalla completa) use las
+ * mismas unidades: así GSAP interpola sin convertir nada por el camino.
+ * @param {HTMLElement} media - Caja de la fotografía.
+ * @returns {MediaBox} Caja del estado final.
+ */
+function readFinalBox(media) {
+  const styles = window.getComputedStyle(media);
+  return {
+    top: parseFloat(styles.top),
+    left: parseFloat(styles.left),
+    width: parseFloat(styles.width),
+    height: parseFloat(styles.height),
+    borderRadius: parseFloat(styles.borderTopLeftRadius),
+  };
 }
 
 /**
  * Arma la línea de tiempo de una escena, ya en su estado inicial.
  * @param {object} parts - Piezas de la escena.
- * @param {HTMLElement} parts.media - Contenedor de la fotografía.
+ * @param {HTMLElement} parts.stage - Escenario (define la pantalla completa).
+ * @param {HTMLElement} parts.media - Caja de la fotografía.
  * @param {HTMLElement} parts.image - La fotografía.
  * @param {HTMLElement} parts.code - Código de vista.
  * @param {HTMLElement} parts.title - Titular de la vista.
  * @param {HTMLElement} parts.caption - Descripción de la vista.
- * @param {string} parts.finalClip - Recorte del estado final.
  * @returns {gsap.core.Timeline} Línea de tiempo en pausa.
  */
-function buildSceneTimeline({ media, image, code, title, caption, finalClip }) {
+function buildSceneTimeline({ stage, media, image, code, title, caption }) {
+  const finalBox = readFinalBox(media);
   const lines = prepareMaskedLines(title, ACCENT_SELECTOR, 'split-mask');
 
   gsap.set(image, { scale: IMAGE_SCALE_FROM });
@@ -134,36 +149,35 @@ function buildSceneTimeline({ media, image, code, title, caption, finalClip }) {
     onComplete() {
       // Devuelve el mando al CSS: la escena queda quieta y sigue siendo
       // responsiva si cambia el tamaño de la ventana.
-      gsap.set(media, { clearProps: 'clipPath,willChange' });
+      gsap.set(media, { clearProps: 'top,left,width,height,borderRadius' });
       gsap.set(image, { clearProps: 'transform' });
       gsap.set([code, caption], { clearProps: 'opacity,transform' });
     },
   });
 
-  // `fromTo` fija el punto de partida en la línea de tiempo en vez de leerlo del
-  // DOM: el navegador resume `inset(0% 0% 0% 0% round 0px)` como `inset(0%)` y
-  // GSAP ya no reconocería las dos cadenas como la misma forma.
   timeline.fromTo(
     media,
-    { clipPath: FULL_SCREEN_CLIP },
-    { clipPath: finalClip, duration: CLIP_DURATION, ease: EASES.emphasized },
+    {
+      top: 0,
+      left: 0,
+      width: stage.clientWidth,
+      height: stage.clientHeight,
+      borderRadius: 0,
+    },
+    { ...finalBox, duration: FRAME_DURATION, ease: EASES.reveal },
     HOLD
   );
-  timeline.to(
-    image,
-    { scale: 1, duration: IMAGE_DURATION, ease: EASES.emphasized },
-    HOLD
-  );
+  timeline.to(image, { scale: 1, duration: IMAGE_DURATION, ease: EASES.reveal }, HOLD);
   timeline.to(
     code,
     { opacity: 1, y: 0, duration: TEXT_DURATION, ease: EASES.standard },
     TEXT_START
   );
-  revealMaskedLines(timeline, lines, TEXT_START + 0.1);
+  revealMaskedLines(timeline, lines, TEXT_START + 0.08);
   timeline.to(
     caption,
     { opacity: 1, y: 0, duration: TEXT_DURATION, ease: EASES.standard },
-    TEXT_START + 0.26
+    TEXT_START + 0.3
   );
 
   return timeline;
@@ -175,6 +189,9 @@ function buildSceneTimeline({ media, image, code, title, caption, finalClip }) {
  * @returns {void}
  */
 function setupScene(scene) {
+  const stage = /** @type {HTMLElement | null} */ (
+    scene.querySelector('.gallery-scene__stage')
+  );
   const media = /** @type {HTMLElement | null} */ (
     scene.querySelector('.gallery-scene__media')
   );
@@ -190,7 +207,7 @@ function setupScene(scene) {
   const caption = /** @type {HTMLElement | null} */ (
     scene.querySelector('.gallery-scene__caption')
   );
-  if (!media || !image || !code || !title || !caption) {
+  if (!stage || !media || !image || !code || !title || !caption) {
     return;
   }
 
@@ -200,14 +217,7 @@ function setupScene(scene) {
     return;
   }
 
-  const timeline = buildSceneTimeline({
-    media,
-    image,
-    code,
-    title,
-    caption,
-    finalClip: readFinalClip(media),
-  });
+  const timeline = buildSceneTimeline({ stage, media, image, code, title, caption });
 
   const observer = new IntersectionObserver(
     (entries) => {

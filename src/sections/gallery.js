@@ -32,6 +32,37 @@ function sideForIndex(index) {
   return index % 2 === 0 ? 'left' : 'right';
 }
 
+/** Separador con el que los títulos de `data/renders.js` parten en dos ideas. */
+const TITLE_SEPARATOR = ' · ';
+
+/**
+ * Crea el titular de una escena.
+ *
+ * Los títulos del catálogo vienen en dos partes separadas por un punto medio
+ * ("Calle de servicio · bodegas en operación"). Puestos en una sola línea el
+ * separador queda colgando al cortar el renglón; aquí la segunda parte baja a su
+ * propia línea, en la itálica editorial de la marca. El dato no cambia: solo
+ * cambia cómo se compone.
+ * @param {string} title - Título completo de la vista.
+ * @returns {HTMLElement} Titular en una o dos líneas.
+ */
+function createSceneTitle(title) {
+  const separatorIndex = title.indexOf(TITLE_SEPARATOR);
+  if (separatorIndex === -1) {
+    return createElement('h3', { className: 'gallery-scene__title', text: title });
+  }
+
+  const lead = title.slice(0, separatorIndex);
+  const accent = title.slice(separatorIndex + TITLE_SEPARATOR.length);
+  return createElement('h3', {
+    className: 'gallery-scene__title',
+    children: [
+      document.createTextNode(lead),
+      createElement('span', { className: 'gallery-scene__title-accent', text: accent }),
+    ],
+  });
+}
+
 /**
  * Crea el panel de texto de una escena.
  * @param {import('../data/renders.js').RenderView} view - Vista.
@@ -42,7 +73,7 @@ function createScenePanel(view) {
     className: 'gallery-scene__panel',
     children: [
       createElement('p', { className: 'gallery-scene__code', text: view.code }),
-      createElement('h3', { className: 'gallery-scene__title', text: view.title }),
+      createSceneTitle(view.title),
       createElement('p', { className: 'gallery-scene__caption', text: view.caption }),
     ],
   });
