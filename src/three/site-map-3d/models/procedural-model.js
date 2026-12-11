@@ -36,6 +36,23 @@ import {
 } from './site-props.js';
 
 /** Fondo de cada franja pavimentada frente a las bodegas, en metros. */
+/**
+ * Separación vertical entre capas de pavimento, en metros. Todas las losas
+ * estaban a la misma altura y se peleaban por el mismo plano de profundidad:
+ * al moverse la cámara aparecían y desaparecían líneas de la nada. Cada losa
+ * va ahora en su propia cota, imperceptible a la vista.
+ */
+const PAVEMENT_LAYER = 0.015;
+
+/** Cota de cada losa de pavimento, en metros. Ninguna comparte plano. */
+const PAVEMENT_Y = {
+  apron: 0.02,
+  access: 0.02 + PAVEMENT_LAYER,
+  patio: 0.02 + PAVEMENT_LAYER * 2,
+  road: 0.02 + PAVEMENT_LAYER * 3,
+  parking: 0.02 + PAVEMENT_LAYER * 4,
+};
+
 const BANDS = { walkway: 3, parking: 8, road: 9 };
 
 /** Fondo total del pavimento frente a la nave, en metros. */
@@ -228,7 +245,11 @@ function addApron(root, registry, layout) {
   });
   const material = new THREE.MeshStandardMaterial({ map: texture, roughness: 1 });
   root.add(
-    createPavement(layout.length, APRON_DEPTH, material, [0, 0.02, APRON_DEPTH / 2])
+    createPavement(layout.length, APRON_DEPTH, material, [
+      0,
+      PAVEMENT_Y.apron,
+      APRON_DEPTH / 2,
+    ])
   );
 }
 
@@ -246,7 +267,7 @@ function addPatioAndRoad(root, bounds) {
   root.add(
     createPavement(patioWidth, APRON_DEPTH + 8, concrete, [
       (bounds.patioStartX + bounds.patioEndX) / 2,
-      0.02,
+      PAVEMENT_Y.patio,
       APRON_DEPTH / 2 - 4,
     ])
   );
@@ -255,7 +276,7 @@ function addPatioAndRoad(root, bounds) {
   root.add(
     createPavement(roadRun, BANDS.road, asphalt, [
       (bounds.patioEndX + bounds.accessEndX) / 2,
-      0.02,
+      PAVEMENT_Y.road,
       ROAD_CENTER_Z,
     ])
   );
@@ -265,7 +286,7 @@ function addPatioAndRoad(root, bounds) {
   root.add(
     createPavement(parkingRun, 7, concrete, [
       bounds.patioEndX + 10 + parkingRun / 2,
-      0.02,
+      PAVEMENT_Y.parking,
       ROAD_CENTER_Z + BANDS.road / 2 + 3.5,
     ])
   );
@@ -318,7 +339,7 @@ function addGateAndHighway(root, registry, palette, bounds) {
       accessRun,
       BANDS.road,
       new THREE.MeshStandardMaterial({ color: '#4b4f52', roughness: 1 }),
-      [bounds.accessEndX + accessRun / 2, 0.02, ROAD_CENTER_Z]
+      [bounds.accessEndX + accessRun / 2, PAVEMENT_Y.access, ROAD_CENTER_Z]
     )
   );
 }
