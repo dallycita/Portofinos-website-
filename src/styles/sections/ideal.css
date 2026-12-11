@@ -1,55 +1,226 @@
 /*
- * ideal.css — "Ideal para" como lista tipográfica grande.
+ * ideal.css — Sección "Ideal para": diagrama isométrico a la izquierda y
+ * acordeón de perfiles numerados a la derecha. Un solo perfil abierto a la vez;
+ * su marcador en el diagrama se resalta en el mismo movimiento.
  */
 
-.ideal-list {
-  display: flex;
-  flex-direction: column;
+.ideal {
   border-top: 1px solid var(--color-line);
 }
 
-.ideal-list__item {
-  padding-block: var(--space-lg);
+.ideal__grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(2rem, 1rem + 4vw, 5rem);
+  align-items: center;
+  margin-top: var(--space-2xl);
+}
+
+/* --- Diagrama --- */
+
+/* El marco de esquinas encuadra el dibujo sin cerrarlo con una caja. */
+.ideal__diagram {
+  position: relative;
+  padding: clamp(1.5rem, 1rem + 2vw, 3rem);
+}
+
+.ideal__diagram::before,
+.ideal__diagram::after {
+  content: '';
+  position: absolute;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1px solid var(--color-line);
+}
+
+.ideal__diagram::before {
+  top: 0;
+  left: 0;
+  border-right: none;
+  border-bottom: none;
+}
+
+.ideal__diagram::after {
+  right: 0;
+  bottom: 0;
+  border-top: none;
+  border-left: none;
+}
+
+.iso-diagram {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.iso-diagram__plot {
+  fill: none;
+  stroke: var(--color-line);
+  stroke-width: 1;
+  stroke-dasharray: 7 6;
+}
+
+.iso-diagram__apron {
+  fill: rgba(16, 61, 47, 0.04);
+  stroke: var(--color-line);
+  stroke-width: 1;
+}
+
+.iso-diagram__face {
+  fill: rgba(16, 61, 47, 0.05);
+  stroke: var(--color-green);
+  stroke-width: 1;
+  stroke-linejoin: round;
+}
+
+.iso-diagram__roof {
+  fill: rgba(16, 61, 47, 0.1);
+  stroke: var(--color-green);
+  stroke-width: 1;
+  stroke-linejoin: round;
+}
+
+.iso-diagram__edge {
+  fill: none;
+  stroke: var(--color-green);
+  stroke-width: 1;
+}
+
+.iso-diagram__roof--back {
+  fill: rgba(16, 61, 47, 0.03);
+}
+
+.iso-diagram__edge--soft {
+  stroke: var(--color-line);
+}
+
+/* --- Marcadores --- */
+
+.iso-diagram__marker {
+  cursor: pointer;
+}
+
+.iso-diagram__marker-ring {
+  fill: var(--color-white);
+  stroke: var(--color-silver);
+  stroke-width: 1;
+  transition:
+    r var(--duration-base) var(--ease-emphasized),
+    stroke var(--duration-base) var(--ease-emphasized);
+}
+
+.iso-diagram__marker-dot {
+  fill: var(--color-silver);
+  transition:
+    r var(--duration-base) var(--ease-emphasized),
+    fill var(--duration-base) var(--ease-emphasized);
+}
+
+.iso-diagram__marker.is-active .iso-diagram__marker-ring {
+  r: 19;
+  stroke: var(--color-amber);
+  stroke-width: 1.5;
+}
+
+.iso-diagram__marker.is-active .iso-diagram__marker-dot {
+  r: 6.5;
+  fill: var(--color-amber);
+}
+
+/* --- Pasos --- */
+
+.ideal-steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--color-line);
+}
+
+.ideal-step {
   border-bottom: 1px solid var(--color-line);
 }
 
-/* Rejilla fija: columna angosta para el índice y columna para el texto, de modo
-   que número, título y descripción queden alineados al mismo eje. */
-.ideal-list__head {
-  display: grid;
-  grid-template-columns: 2.5rem 1fr;
-  column-gap: var(--space-lg);
+.ideal-step__head {
+  display: flex;
   align-items: baseline;
-}
-
-.ideal-list__number {
-  font-size: var(--text-base);
-  line-height: 1;
-  color: var(--color-champagne);
-}
-
-.ideal-list__title {
-  font-size: var(--text-2xl);
-  line-height: var(--leading-snug);
-  color: var(--color-green);
-  transition: color var(--duration-fast) var(--ease-standard);
-}
-
-.ideal-list__desc {
-  margin-top: var(--space-sm);
-  /* Alinea con la columna del título (ancho del índice + separación). */
-  padding-left: calc(2.5rem + var(--space-lg));
+  gap: clamp(1rem, 0.5rem + 2vw, 2.5rem);
+  width: 100%;
+  padding: clamp(1.1rem, 0.8rem + 0.9vw, 1.75rem) 0;
+  border: none;
+  background: none;
+  text-align: left;
+  cursor: pointer;
   color: var(--color-ink-soft);
-  max-width: 56ch;
+  transition: color var(--duration-base) var(--ease-emphasized);
 }
 
-/* En escritorio con el medio flotante activo, el perfil activo se realza. */
-.ideal-list__item:hover .ideal-list__title {
-  color: var(--color-ink);
+.ideal-step__head:hover,
+.ideal-step.is-active .ideal-step__head {
+  color: var(--color-green);
 }
 
-@media (max-width: 40rem) {
-  .ideal-list__desc {
-    padding-left: 0;
+.ideal-step__number {
+  flex: none;
+  font-size: var(--text-xs);
+  letter-spacing: 0.24em;
+  color: var(--color-silver);
+  transition: color var(--duration-base) var(--ease-emphasized);
+}
+
+.ideal-step.is-active .ideal-step__number {
+  color: var(--color-amber);
+}
+
+.ideal-step__title {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-label);
+  line-height: var(--leading-snug);
+  text-wrap: balance;
+}
+
+/* La descripción abre y cierra con la retícula: anima el alto sin fijarlo. */
+.ideal-step__panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows var(--duration-base) var(--ease-emphasized),
+    opacity var(--duration-base) var(--ease-emphasized);
+}
+
+.ideal-step.is-active .ideal-step__panel {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.ideal-step__desc {
+  overflow: hidden;
+  margin: 0;
+  max-width: 34rem;
+  color: var(--color-ink-soft);
+  line-height: var(--leading-normal);
+}
+
+.ideal-step.is-active .ideal-step__desc {
+  padding-bottom: clamp(1rem, 0.7rem + 0.9vw, 1.6rem);
+}
+
+@media (max-width: 60rem) {
+  .ideal__grid {
+    grid-template-columns: 1fr;
+  }
+  .ideal__diagram {
+    max-width: 32rem;
+    margin-inline: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ideal-step__panel,
+  .iso-diagram__marker-ring,
+  .iso-diagram__marker-dot {
+    transition: none;
   }
 }
