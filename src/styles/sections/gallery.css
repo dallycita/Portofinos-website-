@@ -75,11 +75,14 @@
 
 /* --- Texto --- */
 
+/* Composición centrada, como una cita: el texto se lee como un bloque, no
+   como una ficha alineada al margen. */
 .gallery-scene__panel {
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
-  width: min(36%, 28rem);
+  width: min(38%, 30rem);
+  text-align: center;
 }
 
 .gallery-scene--left .gallery-scene__panel {
@@ -101,7 +104,8 @@
   color: var(--line-champagne-strong);
 }
 
-/* Filete que acompaña al código de vista. */
+/* Filetes a ambos lados del código: el rótulo queda centrado sobre la frase. */
+.gallery-scene__code::before,
 .gallery-scene__code::after {
   content: '';
   flex: 1;
@@ -120,22 +124,24 @@
   letter-spacing: -0.01em;
   /* La itálica de Playfair trae cifras de caja baja: "Fase 2" quedaba hundido. */
   font-variant-numeric: lining-nums;
+  /* Reparte las palabras entre los renglones en vez de dejar uno casi vacío. */
+  text-wrap: balance;
   color: var(--color-white);
 }
 
-/* Segunda idea del título: baja a su propia línea, en itálica champán. */
+/* Segunda idea del título: va dentro de la misma frase, y la itálica sola marca
+   el énfasis. Sin cambio de color: el contraste lo pone la letra, no el tono. */
 .gallery-scene__title-accent {
-  display: block;
-  margin-top: 0.12em;
   font-style: italic;
-  color: var(--color-champagne);
 }
 
 .gallery-scene__caption {
   margin-top: var(--space-md);
-  max-width: 36ch;
+  margin-inline: auto;
+  max-width: 34ch;
   font-size: var(--text-sm);
   line-height: var(--leading-normal);
+  text-wrap: pretty;
   color: var(--color-silver);
 }
 
@@ -232,6 +238,16 @@
     transform: none;
     width: 100%;
     margin-top: var(--space-md);
+  }
+
+  .gallery-scene__panel,
+  .gallery-scene__caption {
+    text-align: left;
+    margin-inline: 0;
+  }
+
+  .gallery-scene__code::before {
+    display: none;
   }
 
   .gallery-scene__title {

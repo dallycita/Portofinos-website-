@@ -39,12 +39,13 @@ const TITLE_SEPARATOR = ' · ';
  * Crea el titular de una escena.
  *
  * Los títulos del catálogo vienen en dos partes separadas por un punto medio
- * ("Calle de servicio · bodegas en operación"). Puestos en una sola línea el
- * separador queda colgando al cortar el renglón; aquí la segunda parte baja a su
- * propia línea, en la itálica editorial de la marca. El dato no cambia: solo
- * cambia cómo se compone.
+ * ("Calle de servicio · bodegas en operación"). La segunda parte se compone en
+ * itálica **dentro de la misma frase**, sin salto de línea: la itálica sola
+ * marca el énfasis, como en una cita editorial, así que el punto medio sobra y
+ * se omite — colgaba al final del renglón. El dato no cambia: solo cambia cómo
+ * se compone.
  * @param {string} title - Título completo de la vista.
- * @returns {HTMLElement} Titular en una o dos líneas.
+ * @returns {HTMLElement} Titular con su énfasis en itálica.
  */
 function createSceneTitle(title) {
   const separatorIndex = title.indexOf(TITLE_SEPARATOR);
@@ -57,7 +58,7 @@ function createSceneTitle(title) {
   return createElement('h3', {
     className: 'gallery-scene__title',
     children: [
-      document.createTextNode(lead),
+      document.createTextNode(`${lead} `),
       createElement('span', { className: 'gallery-scene__title-accent', text: accent }),
     ],
   });
