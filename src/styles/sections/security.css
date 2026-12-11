@@ -11,10 +11,11 @@
   /* Alto del telón y del titular fijo: una pantalla completa. */
   --security-stage-height: 100vh;
   /* Aire antes de la primera tarjeta y después de la última. */
-  --security-lead-in: 24vh;
-  --security-lead-out: 26vh;
-  /* Separación entre tarjetas: la siguiente asoma mientras sale la anterior. */
-  --security-card-gap: 26vh;
+  --security-lead-in: 18vh;
+  --security-lead-out: 20vh;
+  /* Separación entre tarjetas: lo justo para que se lean como una serie, no
+     como tres bloques sueltos. La siguiente ya asoma cuando sale la anterior. */
+  --security-card-gap: 15vh;
   /* Ancho de la tarjeta: apaisada, no una columna estrecha y alta. */
   --security-card-width: 32rem;
 
@@ -235,9 +236,9 @@
 
 @media (max-width: 60rem) {
   .security {
-    --security-lead-in: 12vh;
-    --security-lead-out: 16vh;
-    --security-card-gap: 16vh;
+    --security-lead-in: 10vh;
+    --security-lead-out: 12vh;
+    --security-card-gap: 9vh;
   }
 
   .security__stage {
