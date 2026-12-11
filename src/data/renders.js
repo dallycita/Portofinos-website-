@@ -72,14 +72,4 @@ export const galleryViews = [
     image: '/images/galeria-isometrico-fase2.webp',
     alt: 'Vista isométrica de las cuatro bodegas de la Fase 2 y su calle de servicio.',
   },
-  {
-    id: 'planta',
-    code: 'V-07',
-    title: 'Planta de conjunto',
-    caption:
-      'La distribución del parque: bodegas, vía interna, patio de maniobras, garita y acceso a la autopista.',
-    image: '/images/galeria-planta-conjunto.webp',
-    alt: 'Plano de conjunto del Parque Industrial Portofino con las cuatro bodegas, la vía interna y el acceso a la Autopista Los Altos.',
-    wide: true,
-  },
 ];

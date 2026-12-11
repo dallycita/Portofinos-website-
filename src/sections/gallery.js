@@ -118,42 +118,6 @@ function createScene(view, index) {
 }
 
 /**
- * Crea la figura de cierre con el plano de conjunto, completo y sin recorte.
- * @param {import('../data/renders.js').RenderView} view - Vista del plano.
- * @returns {HTMLElement} Figura del plano.
- */
-function createPlanFigure(view) {
-  const image = createElement('img', {
-    className: 'gallery__image',
-    attrs: {
-      src: /** @type {string} */ (view.image),
-      alt: view.alt,
-      loading: 'lazy',
-      decoding: 'async',
-    },
-  });
-
-  const caption = createElement('figcaption', {
-    className: 'gallery__overlay',
-    children: [
-      createElement('h3', { className: 'gallery__title', text: view.title }),
-      createElement('p', { className: 'gallery__text', text: view.caption }),
-    ],
-  });
-
-  return createElement('figure', {
-    className: 'gallery__figure gallery__figure--plan',
-    children: [
-      createElement('div', {
-        className: 'gallery__media gallery__media--wide',
-        children: [image],
-      }),
-      caption,
-    ],
-  });
-}
-
-/**
  * Crea la sección de galería.
  * @returns {HTMLElement} Elemento `<section>`.
  * @example
@@ -166,25 +130,20 @@ export function createGallerySection() {
     titleAccent: 'imágenes',
     id: 'galeria-title',
     intro:
-      'Bodegas, calle de servicio, patio de maniobras y la planta de conjunto: así se ve y así opera el parque.',
+      'Bodegas, calle de servicio y patio de maniobras: así se ve y así opera el parque.',
     onDark: true,
   });
 
-  // Las fotografías van a la secuencia; el plano (wide) se reserva al cierre.
-  const photoViews = galleryViews.filter((view) => view.image && !view.wide);
-  const planView = galleryViews.find((view) => view.image && view.wide);
+  const photoViews = galleryViews.filter((view) => view.image);
 
   const scenes = createElement('div', {
     className: 'gallery__scenes',
     children: photoViews.map(createScene),
   });
 
-  /** @type {HTMLElement[]} */
-  const closing = [];
-  if (planView) {
-    closing.push(createPlanFigure(planView));
-  }
-  closing.push(createElement('p', { className: 'gallery__legal', text: legalNotice }));
+  const closing = [
+    createElement('p', { className: 'gallery__legal', text: legalNotice }),
+  ];
 
   return createElement('section', {
     className: 'section section--green gallery',
