@@ -32,6 +32,9 @@ import {
   createLightPole,
   createPavement,
   createPerimeterWall,
+  createDistantHills,
+  createTreeBelt,
+  createCurb,
   createTruck,
 } from './site-props.js';
 
@@ -42,6 +45,15 @@ import {
  * al moverse la cámara aparecían y desaparecían líneas de la nada. Cada losa
  * va ahora en su propia cota, imperceptible a la vista.
  */
+/** Separación del cinturón de árboles respecto al muro, en metros. */
+const TREE_BELT_MARGIN = 10;
+
+/** Cuánto se levanta el bordillo sobre su losa, en metros. */
+const CURB_LIFT = 0.01;
+
+/** Distancia a la que se levanta el telón de cerros, en metros. */
+const HORIZON_RADIUS = 560;
+
 const PAVEMENT_LAYER = 0.015;
 
 /** Cota de cada losa de pavimento, en metros. Ninguna comparte plano. */
@@ -149,18 +161,35 @@ export function buildProceduralPark() {
   addTrucks(root, palette, nave.layout);
   addLightPoles(root, palette, { halfLength, roadEndX });
 
+  const siteBounds = {
+    minX: -halfLength - SITE.perimeterMargin,
+    maxX: accessEndX,
+    minZ: -NAVE_DEPTH - SITE.perimeterMargin,
+    maxZ: SITE.existingGapZ + APRON_DEPTH + SITE.existingDepth + SITE.perimeterMargin,
+  };
+
   root.add(
     createPerimeterWall(palette, {
-      minX: -halfLength - SITE.perimeterMargin,
-      maxX: accessEndX,
-      minZ: -NAVE_DEPTH - SITE.perimeterMargin,
-      maxZ: SITE.existingGapZ + APRON_DEPTH + SITE.existingDepth + SITE.perimeterMargin,
+      ...siteBounds,
       openingZ: ROAD_CENTER_Z,
       openingWidth: BANDS.road + 6,
     })
   );
+  root.add(createTreeBelt(siteBounds, TREE_BELT_MARGIN));
+
+  // Bordillo amarillo al filo del andén, como en los renders.
+  root.add(
+    createCurb(nave.layout.length, palette.amber, [
+      0,
+      PAVEMENT_Y.parking + CURB_LIFT,
+      BANDS.walkway + BANDS.parking,
+    ])
+  );
 
   const siteWidth = highwayX + SITE.highwayWidth + halfLength + SITE.perimeterMargin;
+
+  // Cerros al fondo: cierran el valle antes de que la neblina se acabe.
+  root.add(createDistantHills(registry, HORIZON_RADIUS));
 
   return {
     object: root,
@@ -214,10 +243,7 @@ function addGround(root, palette, bounds) {
   const size = (bounds.highwayX + bounds.halfLength) * 6;
   // Tierra: plata de la paleta virada hacia el verde, para que el parque no se
   // confunda con el fondo claro de la escena.
-  const terrain = new THREE.Color(palette.silver).lerp(
-    new THREE.Color(palette.green),
-    0.55
-  );
+  const terrain = new THREE.Color(0xa9bb95).lerp(new THREE.Color(palette.green), 0.18);
   const ground = new THREE.Mesh(
     new THREE.PlaneGeometry(size, size),
     new THREE.MeshStandardMaterial({ color: terrain, roughness: 1 })
@@ -260,8 +286,9 @@ function addApron(root, registry, layout) {
  * @returns {void}
  */
 function addPatioAndRoad(root, bounds) {
-  const concrete = new THREE.MeshStandardMaterial({ color: '#b4b8b7', roughness: 1 });
-  const asphalt = new THREE.MeshStandardMaterial({ color: '#4b4f52', roughness: 1 });
+  const concrete = new THREE.MeshStandardMaterial({ color: '#b9bcba', roughness: 1 });
+  // Asfalto oscuro, como en los renders: hacía falta contraste con las losas.
+  const asphalt = new THREE.MeshStandardMaterial({ color: '#33373a', roughness: 1 });
 
   const patioWidth = bounds.patioEndX - bounds.patioStartX;
   root.add(

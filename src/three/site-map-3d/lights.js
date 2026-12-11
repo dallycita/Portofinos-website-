@@ -26,7 +26,7 @@ import * as THREE from 'three';
 export function addLights(scene, lighting) {
   const { radius, focus } = lighting;
 
-  const sun = new THREE.DirectionalLight(0xfff6e8, 2.4);
+  const sun = new THREE.DirectionalLight(0xfff4e2, 1.85);
   // Sol de media tarde: rasante desde el suroeste, que marca el relieve del techo.
   sun.position.set(focus.x - radius * 0.9, radius * 1.1, focus.z + radius * 0.75);
   sun.target.position.copy(focus);
@@ -45,6 +45,6 @@ export function addLights(scene, lighting) {
   scene.add(sun.target);
 
   // Relleno frío del cielo, para que las sombras no se cierren en negro.
-  const hemisphere = new THREE.HemisphereLight(0xdceaf5, 0x8d9a94, 0.75);
+  const hemisphere = new THREE.HemisphereLight(0xbcd8f0, 0x7f8c6e, 0.55);
   scene.add(hemisphere);
 }

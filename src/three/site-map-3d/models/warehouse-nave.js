@@ -327,7 +327,8 @@ function createModule({ warehouse, width, palette, registry, doorTexture, roofTe
   const group = new THREE.Group();
   const isAvailable = warehouse.status === 'available';
 
-  const roofMaterial = standard('#ffffff', { roughness: 0.42, metalness: 0.45 });
+  // Lámina de acero azulada, como la de los renders, no blanca.
+  const roofMaterial = standard('#b7c6d4', { roughness: 0.4, metalness: 0.5 });
   roofMaterial.map = roofTexture.clone();
   roofMaterial.map.repeat.set(width / 2, NAVE_DEPTH / 2);
   registry.track(roofMaterial.map);

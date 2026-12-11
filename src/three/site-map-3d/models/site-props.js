@@ -287,3 +287,204 @@ export function createPerimeterWall(palette, bounds) {
 
   return group;
 }
+
+/** Ancho del lienzo del horizonte: suficiente para que no se vean costuras. */
+const HORIZON_CANVAS_WIDTH = 2048;
+
+/** Alto del lienzo del horizonte. */
+const HORIZON_CANVAS_HEIGHT = 256;
+
+/** Cuántas crestas se superponen, de la más lejana a la más cercana. */
+/**
+ * Una cresta del horizonte.
+ * @typedef {object} HorizonRidge
+ * @property {string} color - Color de la ladera.
+ * @property {number} top - Altura de la cresta en el lienzo (0 a 1).
+ * @property {number} amplitude - Relieve de la cresta (0 a 1).
+ * @property {number} bumps - Cuántas ondulaciones da a lo largo del horizonte.
+ * @property {number} seed - Desfase, para que las crestas no se repitan.
+ * @property {boolean} [trees] - Si lleva arboleda en la cresta.
+ * @property {string} [treeColor] - Color de la arboleda.
+ */
+
+/** @type {HorizonRidge[]} */
+const HORIZON_RIDGES = [
+  { color: '#9aafb8', top: 0.55, amplitude: 0.17, bumps: 4, seed: 0.3 },
+  { color: '#8aa189', top: 0.66, amplitude: 0.2, bumps: 6, seed: 1.7 },
+  {
+    color: '#6f8a66',
+    top: 0.78,
+    amplitude: 0.16,
+    bumps: 9,
+    seed: 3.1,
+    trees: true,
+    treeColor: '#55714f',
+  },
+];
+
+/** Alto del telón del horizonte, en metros. */
+const HORIZON_HEIGHT = 150;
+
+/**
+ * Dibuja una cresta de cerros sobre el lienzo del horizonte.
+ * @param {CanvasRenderingContext2D} context - Contexto del lienzo.
+ * @param {HorizonRidge} ridge - Perfil de la cresta.
+ * @returns {void}
+ */
+function drawRidge(context, ridge) {
+  const baseY = HORIZON_CANVAS_HEIGHT * ridge.top;
+  const amplitude = HORIZON_CANVAS_HEIGHT * ridge.amplitude;
+  context.beginPath();
+  context.moveTo(0, HORIZON_CANVAS_HEIGHT);
+  for (let x = 0; x <= HORIZON_CANVAS_WIDTH; x += 8) {
+    const angle = (x / HORIZON_CANVAS_WIDTH) * Math.PI * 2 * ridge.bumps;
+    const relief =
+      Math.sin(angle + ridge.seed) * 0.6 + Math.sin(angle * 2.3 + ridge.seed) * 0.4;
+    context.lineTo(x, baseY - relief * amplitude);
+  }
+  context.lineTo(HORIZON_CANVAS_WIDTH, HORIZON_CANVAS_HEIGHT);
+  context.closePath();
+  context.fillStyle = ridge.color;
+  context.fill();
+
+  if (!ridge.trees) {
+    return;
+  }
+  // Arboleda sobre la cresta: copas pequeñas y apretadas, del tono de la
+  // ladera oscurecido, que es lo que rompe la silueta de cartón.
+  context.fillStyle = ridge.treeColor ?? ridge.color;
+  for (let x = 0; x <= HORIZON_CANVAS_WIDTH; x += 5) {
+    const angle = (x / HORIZON_CANVAS_WIDTH) * Math.PI * 2 * ridge.bumps;
+    const relief =
+      Math.sin(angle + ridge.seed) * 0.6 + Math.sin(angle * 2.3 + ridge.seed) * 0.4;
+    const crest = baseY - relief * amplitude;
+    const crown = 3 + Math.abs(Math.sin(x * 0.37 + ridge.seed)) * 5;
+    context.beginPath();
+    context.arc(x, crest, crown, 0, Math.PI * 2);
+    context.fill();
+  }
+}
+
+/**
+ * Crea el telón de cerros que cierra el horizonte.
+ *
+ * El valle de Salcajá está rodeado de laderas verdes, como se ve en los
+ * renders: sin ellas la escena termina en una línea recta y el parque parece
+ * flotar en el vacío. Son un cilindro abierto con el dibujo por dentro, lejos
+ * de todo y sin sombras: cuestan un dibujo de lienzo y nada más.
+ * @param {import('./site-textures.js').TextureRegistry} registry - Registro de texturas.
+ * @param {number} radius - Distancia a la que se levanta el telón, en metros.
+ * @returns {THREE.Mesh} Telón del horizonte.
+ * @example
+ * root.add(createDistantHills(registry, 520));
+ */
+export function createDistantHills(registry, radius) {
+  const canvas = document.createElement('canvas');
+  canvas.width = HORIZON_CANVAS_WIDTH;
+  canvas.height = HORIZON_CANVAS_HEIGHT;
+  const context = /** @type {CanvasRenderingContext2D} */ (canvas.getContext('2d'));
+  HORIZON_RIDGES.forEach((ridge) => drawRidge(context, ridge));
+
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  registry.track(texture);
+
+  const mesh = new THREE.Mesh(
+    new THREE.CylinderGeometry(radius, radius, HORIZON_HEIGHT, 64, 1, true),
+    new THREE.MeshBasicMaterial({
+      map: texture,
+      side: THREE.BackSide,
+      transparent: true,
+      depthWrite: false,
+      fog: false,
+    })
+  );
+  // Apoyado en el suelo: la base del dibujo coincide con el nivel del terreno.
+  mesh.position.y = HORIZON_HEIGHT / 2 - HORIZON_HEIGHT * 0.12;
+  return mesh;
+}
+
+/** Cuántos árboles se plantan en el cinturón perimetral. */
+const TREE_COUNT = 54;
+
+/** Alto del tronco, en metros. */
+const TRUNK_HEIGHT = 2.2;
+
+/** Radio base de la copa, en metros. */
+const CROWN_RADIUS = 2.6;
+
+/**
+ * Planta un cinturón de árboles por fuera del muro perimetral.
+ *
+ * Son dos `InstancedMesh` (tronco y copa): decenas de árboles con dos llamadas
+ * de dibujo. Rompen la línea del muro y dan escala a la nave, que es lo que en
+ * los renders separa un parque de una maqueta.
+ * @param {{ minX: number, maxX: number, minZ: number, maxZ: number }} bounds -
+ *   Caja del parque; los árboles se plantan por fuera.
+ * @param {number} margin - Separación desde el muro, en metros.
+ * @returns {THREE.Group} Grupo con tronco y copa.
+ * @example
+ * root.add(createTreeBelt(bounds, 9));
+ */
+export function createTreeBelt(bounds, margin) {
+  const trunkMaterial = standard(0x6b5a46, { roughness: 1 });
+  const crownMaterial = standard(0x55714f, { roughness: 1 });
+  const trunks = new THREE.InstancedMesh(
+    new THREE.CylinderGeometry(0.22, 0.3, TRUNK_HEIGHT, 5),
+    trunkMaterial,
+    TREE_COUNT
+  );
+  const crowns = new THREE.InstancedMesh(
+    new THREE.IcosahedronGeometry(CROWN_RADIUS, 1),
+    crownMaterial,
+    TREE_COUNT
+  );
+  crowns.castShadow = true;
+
+  const centerX = (bounds.minX + bounds.maxX) / 2;
+  const centerZ = (bounds.minZ + bounds.maxZ) / 2;
+  const halfWidth = (bounds.maxX - bounds.minX) / 2 + margin;
+  const halfDepth = (bounds.maxZ - bounds.minZ) / 2 + margin;
+  const matrix = new THREE.Matrix4();
+
+  for (let index = 0; index < TREE_COUNT; index += 1) {
+    // Reparto fijo alrededor del perímetro, con una deriva que evita la fila.
+    const turn = (index / TREE_COUNT) * Math.PI * 2;
+    const drift = 1 + Math.sin(index * 2.7) * 0.14;
+    const x = centerX + Math.cos(turn) * halfWidth * drift;
+    const z = centerZ + Math.sin(turn) * halfDepth * drift;
+    const scale = 0.75 + Math.abs(Math.sin(index * 1.9)) * 0.6;
+
+    matrix.makeScale(scale, scale, scale);
+    matrix.setPosition(x, (TRUNK_HEIGHT / 2) * scale, z);
+    trunks.setMatrixAt(index, matrix);
+
+    matrix.makeScale(scale, scale * 1.15, scale);
+    matrix.setPosition(x, (TRUNK_HEIGHT + CROWN_RADIUS * 0.75) * scale, z);
+    crowns.setMatrixAt(index, matrix);
+  }
+
+  const group = new THREE.Group();
+  group.add(trunks, crowns);
+  return group;
+}
+
+/** Alto del bordillo de las bahías, en metros. */
+const CURB_HEIGHT = 0.18;
+
+/**
+ * Crea el bordillo amarillo que remata la plataforma frente a los portones.
+ * @param {number} length - Largo del bordillo, en metros.
+ * @param {number} amberColor - Ámbar de la paleta.
+ * @param {[number, number, number]} position - Centro del bordillo.
+ * @returns {THREE.Mesh} Bordillo.
+ * @example
+ * root.add(createCurb(160, palette.amber, [0, 0, 11]));
+ */
+export function createCurb(length, amberColor, position) {
+  return box(
+    [length, CURB_HEIGHT, 0.45],
+    standard(amberColor, { roughness: 0.9 }),
+    position
+  );
+}
