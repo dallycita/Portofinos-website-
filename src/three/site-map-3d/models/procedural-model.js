@@ -50,6 +50,9 @@ import {
  * al moverse la cámara aparecían y desaparecían líneas de la nada. Cada losa
  * va ahora en su propia cota, imperceptible a la vista.
  */
+/** Largo de referencia del pavimento, para repetir su grano, en metros. */
+const PAVEMENT_SPAN = 180;
+
 /** Media anchura libre a cada lado de la vía de acceso, en metros. */
 const ACCESS_CLEARANCE = 22;
 
@@ -69,7 +72,46 @@ const GRASS = {
   // Baldosa grande: con baldosas chicas la repetición se ve como una cuadrícula
   // en la lejanía, que es peor que un color plano.
   tile: 34,
+  relief: 0.9,
 };
+
+/** Hormigón: color, manchas, baldosa en metros y relieve del grano. */
+const CONCRETE = {
+  base: '#b4b8b6',
+  tones: ['#a7aba9', '#c0c3c1', '#9ea3a1'],
+  tile: 7,
+  relief: 0.25,
+};
+
+/** Asfalto: color, manchas, baldosa en metros y relieve del grano. */
+const ASPHALT = {
+  base: '#33373a',
+  tones: ['#2b2f32', '#3d4245', '#262a2c'],
+  tile: 5,
+  relief: 0.35,
+};
+
+/**
+ * Crea el material de una superficie de pavimento con su grano.
+ * @param {import('./site-textures.js').TextureRegistry} registry - Registro de texturas.
+ * @param {typeof CONCRETE} surface - Definición de la superficie.
+ * @param {number} span - Largo que cubre, en metros, para repetir la baldosa.
+ * @returns {THREE.MeshStandardMaterial} Material listo.
+ */
+function createSurfaceMaterial(registry, surface, span) {
+  const texture = createGroundTexture(
+    registry,
+    surface.base,
+    surface.tones,
+    span / surface.tile
+  );
+  return new THREE.MeshStandardMaterial({
+    map: texture,
+    bumpMap: texture,
+    bumpScale: surface.relief,
+    roughness: 1,
+  });
+}
 
 const PAVEMENT_LAYER = 0.015;
 
@@ -172,7 +214,7 @@ export function buildProceduralPark() {
 
   addGround(root, registry, { halfLength, highwayX });
   addApron(root, registry, nave.layout);
-  addPatioAndRoad(root, { patioStartX, patioEndX, roadEndX, accessEndX });
+  addPatioAndRoad(root, registry, { patioStartX, patioEndX, roadEndX, accessEndX });
   addExistingPhase(root, palette, { patioEndX });
   addGateAndHighway(root, registry, palette, { roadEndX, accessEndX, highwayX });
   addTrucks(root, palette, nave.layout);
@@ -278,10 +320,15 @@ function addGround(root, registry, bounds) {
   // la neblina ya cerró, para que nunca se vea dónde termina el suelo.
   const size = (bounds.highwayX + bounds.halfLength) * 6;
   // Césped moteado: un verde plano delata el polígono a la primera mirada.
+  const grass = createGroundTexture(registry, GRASS.base, GRASS.tones, size / GRASS.tile);
   const ground = new THREE.Mesh(
     new THREE.PlaneGeometry(size, size),
     new THREE.MeshStandardMaterial({
-      map: createGroundTexture(registry, GRASS.base, GRASS.tones, size / GRASS.tile),
+      map: grass,
+      // El mismo moteado como relieve: la luz rasante marca las matas y el
+      // suelo deja de ser una lámina lisa.
+      bumpMap: grass,
+      bumpScale: GRASS.relief,
       roughness: 1,
     })
   );
@@ -319,13 +366,14 @@ function addApron(root, registry, layout) {
 /**
  * Agrega el patio de maniobras y la continuación de la vía interna hacia el este.
  * @param {THREE.Group} root - Raíz del modelo.
+ * @param {import('./site-textures.js').TextureRegistry} registry - Registro de texturas.
  * @param {{ patioStartX: number, patioEndX: number, roadEndX: number, accessEndX: number }} bounds - Tramos.
  * @returns {void}
  */
-function addPatioAndRoad(root, bounds) {
-  const concrete = new THREE.MeshStandardMaterial({ color: '#b9bcba', roughness: 1 });
+function addPatioAndRoad(root, registry, bounds) {
+  const concrete = createSurfaceMaterial(registry, CONCRETE, PAVEMENT_SPAN);
   // Asfalto oscuro, como en los renders: hacía falta contraste con las losas.
-  const asphalt = new THREE.MeshStandardMaterial({ color: '#33373a', roughness: 1 });
+  const asphalt = createSurfaceMaterial(registry, ASPHALT, PAVEMENT_SPAN);
 
   const patioWidth = bounds.patioEndX - bounds.patioStartX;
   root.add(

@@ -18,13 +18,14 @@ import { createHighwayTexture } from './site-textures.js';
 /**
  * Crea un material estándar opaco.
  * @param {number | string} color - Color base.
- * @param {{ roughness?: number, metalness?: number }} [options] - Ajustes.
+ * @param {{ roughness?: number, metalness?: number, flatShading?: boolean }} [options] - Ajustes.
  * @returns {THREE.MeshStandardMaterial} Material listo.
  */
 function standard(color, options = {}) {
   return new THREE.MeshStandardMaterial({
     color: new THREE.Color(color),
     roughness: options.roughness ?? 0.85,
+    flatShading: options.flatShading ?? false,
     metalness: options.metalness ?? 0,
   });
 }
@@ -430,7 +431,7 @@ export function createDistantHills(registry, radius) {
 }
 
 /** Cuántos árboles se plantan en el cinturón perimetral. */
-const TREE_COUNT = 54;
+const TREE_COUNT = 72;
 
 /** Alto del tronco, en metros. */
 const TRUNK_HEIGHT = 2.2;
@@ -458,7 +459,8 @@ const CROWN_LOBES = 3;
  */
 export function createTreeBelt(bounds, margin, keepClear = []) {
   const trunkMaterial = standard(0x6b5a46, { roughness: 1 });
-  const crownMaterial = standard(0x55714f, { roughness: 1 });
+  // Verde de follaje real: apagado y oscuro, no el verde saturado de juguete.
+  const crownMaterial = standard(0x3f5c3a, { roughness: 1, flatShading: true });
   const trunks = new THREE.InstancedMesh(
     new THREE.CylinderGeometry(0.22, 0.3, TRUNK_HEIGHT, 5),
     trunkMaterial,
@@ -521,7 +523,7 @@ export function createTreeBelt(bounds, margin, keepClear = []) {
       crowns.setMatrixAt(slot, matrix);
       // Cada lóbulo con su verde: una copa de un solo tono se ve de plástico.
       lobeColor
-        .setHex(0x55714f)
+        .setHex(0x3f5c3a)
         .offsetHSL(0, 0, Math.sin(slot * 3.7) * 0.07 + (lobe === 0 ? 0 : 0.04));
       crowns.setColorAt(slot, lobeColor);
     }

@@ -22,6 +22,7 @@
 
 import * as THREE from 'three';
 import {
+  createGroundTexture,
   createNumberPlateTexture,
   createRollUpDoorTexture,
   createRoofRibTexture,
@@ -35,6 +36,13 @@ import {
  * una nave de unos 30 m de fondo. Es una aproximación ilustrativa, coherente con
  * el aviso "Áreas sujetas a planos finales".
  */
+/** Grano del repello de los muros: tonos casi iguales, solo para el relieve. */
+const WALL_GRAIN = {
+  base: '#eef0ef',
+  tones: ['#e7e9e8', '#f3f5f4'],
+  repeat: 10,
+};
+
 export const NAVE_DEPTH = 30;
 
 /** Altura libre al hombro, en metros (dato confirmado). */
@@ -58,7 +66,8 @@ const FACADE_OFFSET = 0.06;
 /**
  * Crea un material estándar opaco.
  * @param {number | string} color - Color base.
- * @param {{ roughness?: number, metalness?: number, map?: THREE.Texture }} [options] - Ajustes.
+ * @param {{ roughness?: number, metalness?: number, map?: THREE.Texture,
+ *   bumpMap?: THREE.Texture, bumpScale?: number }} [options] - Ajustes.
  * @returns {THREE.MeshStandardMaterial} Material listo.
  */
 function standard(color, options = {}) {
@@ -66,6 +75,8 @@ function standard(color, options = {}) {
     color: new THREE.Color(color),
     roughness: options.roughness ?? 0.85,
     metalness: options.metalness ?? 0,
+    bumpMap: options.bumpMap ?? null,
+    bumpScale: options.bumpScale ?? 1,
     map: options.map ?? null,
   });
 }
@@ -264,6 +275,12 @@ export function buildWarehouseNave({ warehouses, palette, registry }) {
 
   const roofTexture = createRoofRibTexture(registry);
   const doorTexture = createRollUpDoorTexture(registry);
+  const wallTexture = createGroundTexture(
+    registry,
+    WALL_GRAIN.base,
+    WALL_GRAIN.tones,
+    WALL_GRAIN.repeat
+  );
 
   /** @type {number[]} */
   const moduleCenters = [];
@@ -290,6 +307,7 @@ export function buildWarehouseNave({ warehouses, palette, registry }) {
       registry,
       doorTexture,
       roofTexture,
+      wallTexture,
     });
     module.position.x = centerX;
     group.add(module);
@@ -321,14 +339,23 @@ export function buildWarehouseNave({ warehouses, palette, registry }) {
  * @param {import('./site-textures.js').TextureRegistry} params.registry - Registro de texturas.
  * @param {THREE.Texture} params.doorTexture - Textura del portón.
  * @param {THREE.Texture} params.roofTexture - Textura nervada del techo.
+ * @param {THREE.Texture} params.wallTexture - Grano del repello de los muros.
  * @returns {THREE.Group} Módulo con `userData.warehouseId` y `userData.setState`.
  */
-function createModule({ warehouse, width, palette, registry, doorTexture, roofTexture }) {
+function createModule({
+  warehouse,
+  width,
+  palette,
+  registry,
+  doorTexture,
+  roofTexture,
+  wallTexture,
+}) {
   const group = new THREE.Group();
   const isAvailable = warehouse.status === 'available';
 
   // Lámina de acero azulada, como la de los renders, no blanca.
-  const roofMaterial = standard('#b7c6d4', { roughness: 0.4, metalness: 0.5 });
+  const roofMaterial = standard('#c3cad1', { roughness: 0.46, metalness: 0.45 });
   roofMaterial.map = roofTexture.clone();
   roofMaterial.map.repeat.set(width / 2, NAVE_DEPTH / 2);
   registry.track(roofMaterial.map);
@@ -338,7 +365,12 @@ function createModule({ warehouse, width, palette, registry, doorTexture, roofTe
     metalness: 0.2,
   });
 
-  const wallMaterial = standard('#eef0ef', { roughness: 0.92 });
+  // Repello con grano: una pared de color liso es lo primero que se ve falso.
+  const wallMaterial = standard('#eef0ef', {
+    roughness: 0.92,
+    bumpMap: wallTexture,
+    bumpScale: 0.12,
+  });
   const walls = box([width, WALL_HEIGHT, NAVE_DEPTH], wallMaterial, [
     0,
     WALL_HEIGHT / 2,

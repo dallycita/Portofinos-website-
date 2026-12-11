@@ -4,14 +4,17 @@
  * scene.js — Renderer, escena y entorno del mapa 3D.
  *
  * Crea un renderer WebGL con sombras suaves y gestión de color correcta, y una
- * escena con un mapa de entorno `RoomEnvironment` para reflejos sutiles en los
- * techos metálicos (sin postproceso pesado).
+ * escena cuyo mapa de entorno es **el propio cielo** de la escena, no un
+ * estudio: el techo refleja azul arriba y tierra abajo, que es lo que hace que
+ * una superficie metálica se vea al aire libre y no en un plató.
  *
  * @module three/site-map-3d/scene
  */
 
 import * as THREE from 'three';
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+
+/** Cuánta luz aporta el cielo como entorno. */
+const ENVIRONMENT_INTENSITY = 0.85;
 
 /** Proporción de píxeles máxima, para no sobrecargar pantallas de alta densidad. */
 const MAX_PIXEL_RATIO = 2;
@@ -106,6 +109,23 @@ function drawCloud(context, centerX, baseY, scale, alpha) {
  * @returns {THREE.Mesh} Cúpula lista para añadir a la escena.
  */
 export function createSkyDome(radius) {
+  const texture = buildSkyDomeTexture();
+  return new THREE.Mesh(
+    new THREE.SphereGeometry(radius, 48, 24),
+    new THREE.MeshBasicMaterial({
+      map: texture,
+      side: THREE.BackSide,
+      depthWrite: false,
+      fog: false,
+    })
+  );
+}
+
+/**
+ * Dibuja la textura del cielo: degradado del cenit al horizonte con cúmulos.
+ * @returns {THREE.CanvasTexture} Textura del cielo, envolvente.
+ */
+function buildSkyDomeTexture() {
   const canvas = document.createElement('canvas');
   canvas.width = SKY_WIDTH;
   canvas.height = SKY_GRADIENT_HEIGHT;
@@ -131,15 +151,7 @@ export function createSkyDome(radius) {
 
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
-  return new THREE.Mesh(
-    new THREE.SphereGeometry(radius, 48, 24),
-    new THREE.MeshBasicMaterial({
-      map: texture,
-      side: THREE.BackSide,
-      depthWrite: false,
-      fog: false,
-    })
-  );
+  return texture;
 }
 
 /**
@@ -204,11 +216,16 @@ export function createScene(renderer, backgroundColor) {
   // Neblina del color del horizonte: disuelve el borde del terreno en el cielo.
   scene.fog = new THREE.Fog(background, FOG_NEAR_METERS, FOG_FAR_METERS);
 
-  // RoomEnvironment da reflejos realistas sin cargar un archivo HDR.
+  // El entorno sale del mismo cielo que se ve: la luz indirecta y los reflejos
+  // vienen de arriba en azul y del horizonte en claro, como a la intemperie.
   const pmrem = new THREE.PMREMGenerator(renderer);
-  const environment = pmrem.fromScene(new RoomEnvironment(), 0.04);
+  const skyTexture = buildSkyDomeTexture();
+  skyTexture.mapping = THREE.EquirectangularReflectionMapping;
+  const environment = pmrem.fromEquirectangular(skyTexture);
   scene.environment = environment.texture;
+  scene.environmentIntensity = ENVIRONMENT_INTENSITY;
   pmrem.dispose();
+  skyTexture.dispose();
 
   return scene;
 }
