@@ -1,67 +1,157 @@
 /*
- * gallery.css — "El parque en imágenes" como galería editorial sobre verde.
- * Imagen destacada a lo ancho + retícula + plano de cierre. Cada figura lleva su
- * rótulo superpuesto sobre un degradado; la descripción se revela al pasar el
- * cursor (siempre visible con teclado y en táctil).
+ * gallery.css — "El parque en imágenes" como secuencia a pantalla completa.
+ *
+ * Cada escena mide más de una pantalla: su escenario queda fijo (sticky) el
+ * tiempo que dura el recorrido, la fotografía se recoge a un costado y el texto
+ * ocupa el otro. Los costados se alternan escena a escena.
+ *
+ * Lo que está escrito aquí es el ESTADO FINAL. El movimiento lo añade
+ * `animations/gallery-scenes.js`, que parte de pantalla completa y anima hasta
+ * este estado. Así, sin JavaScript o con movimiento reducido, la sección ya se
+ * ve terminada.
  */
 
-.gallery__grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: var(--space-md);
+.gallery__scenes {
+  /* Alto de cada escena: una pantalla de recorrido más el reposo final. */
+  --scene-height: 168vh;
+  /* Margen vertical de la fotografía ya recogida, en % del escenario. */
+  --scene-inset-y: 11%;
+  /* Separación de la fotografía respecto al borde de la pantalla. */
+  --scene-inset-x: 3%;
+  /* Dónde termina la fotografía: deja algo más de la mitad para el texto. */
+  --scene-split: 54%;
+  /* Redondeo de la fotografía ya recogida. */
+  --scene-radius: 0.875rem;
+
+  margin-top: var(--space-3xl);
 }
+
+.gallery-scene {
+  position: relative;
+  height: var(--scene-height);
+}
+
+/* El escenario ocupa la pantalla y se queda fijo mientras dura la escena. */
+.gallery-scene__stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow: hidden;
+}
+
+@supports (height: 100svh) {
+  .gallery-scene__stage {
+    height: 100svh;
+  }
+}
+
+/* --- Fotografía --- */
+
+/* Ocupa siempre el escenario completo: lo que cambia es la ventana que la
+   recorta. Animar el recorte (y no el tamaño) evita deformar la imagen. */
+.gallery-scene__media {
+  position: absolute;
+  inset: 0;
+  will-change: clip-path;
+}
+
+.gallery-scene--left .gallery-scene__media {
+  clip-path: inset(
+    var(--scene-inset-y) var(--scene-split) var(--scene-inset-y) var(--scene-inset-x)
+      round var(--scene-radius)
+  );
+}
+
+.gallery-scene--right .gallery-scene__media {
+  clip-path: inset(
+    var(--scene-inset-y) var(--scene-inset-x) var(--scene-inset-y) var(--scene-split)
+      round var(--scene-radius)
+  );
+}
+
+.gallery-scene__image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* --- Texto --- */
+
+.gallery-scene__panel {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: min(38%, 30rem);
+}
+
+.gallery-scene--left .gallery-scene__panel {
+  right: 6vw;
+}
+
+.gallery-scene--right .gallery-scene__panel {
+  left: 6vw;
+}
+
+.gallery-scene__code {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  font-family: var(--font-data-condensed);
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--color-champagne);
+}
+
+/* Filete que acompaña al código de vista. */
+.gallery-scene__code::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background-color: var(--line-champagne-faint);
+}
+
+.gallery-scene__title {
+  margin-top: var(--space-sm);
+  font-size: var(--text-3xl);
+  line-height: var(--leading-snug);
+  font-weight: var(--weight-medium);
+  color: var(--color-white);
+}
+
+.gallery-scene__caption {
+  margin-top: var(--space-sm);
+  max-width: 42ch;
+  font-size: var(--text-base);
+  color: var(--color-silver);
+}
+
+/* --- Cierre: el plano de conjunto, completo y sin recorte --- */
 
 .gallery__figure {
   position: relative;
-  margin: 0;
+  margin: var(--space-3xl) 0 0;
   overflow: hidden;
   border-radius: var(--radius-sm);
   background-color: var(--color-green-deep);
 }
 
-/* La imagen destacada y el plano ocupan todo el ancho. */
-.gallery__figure--feature,
-.gallery__figure--plan {
-  grid-column: 1 / -1;
-}
-
 .gallery__media {
   position: relative;
-  aspect-ratio: 4 / 3;
-  overflow: hidden;
-}
-
-.gallery__figure--feature .gallery__media {
-  aspect-ratio: 21 / 9;
-}
-
-.gallery__figure--plan .gallery__media {
   aspect-ratio: 2 / 1;
+  overflow: hidden;
   background: var(--gradient-green);
 }
 
 .gallery__image {
+  display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  display: block;
-  transition: transform var(--duration-slow) var(--ease-standard);
-}
-
-.gallery__figure:hover .gallery__image {
-  transform: scale(1.05);
-}
-
-.gallery__figure--plan .gallery__image {
   object-fit: contain;
   padding: var(--space-lg);
 }
 
-.gallery__figure--plan:hover .gallery__image {
-  transform: none;
-}
-
-/* Rótulo superpuesto sobre un degradado desde el verde profundo. */
 .gallery__overlay {
   position: absolute;
   inset-inline: 0;
@@ -69,20 +159,11 @@
   padding: var(--space-xl) var(--space-lg) var(--space-lg);
   background: linear-gradient(
     to top,
-    rgba(9, 41, 31, 0.92) 0%,
-    rgba(9, 41, 31, 0.55) 45%,
-    transparent 100%
-  );
-  pointer-events: none;
-}
-
-.gallery__figure--plan .gallery__overlay {
-  background: linear-gradient(
-    to top,
     rgba(9, 41, 31, 0.9) 0%,
     rgba(9, 41, 31, 0.4) 55%,
     transparent 100%
   );
+  pointer-events: none;
 }
 
 .gallery__title {
@@ -91,59 +172,11 @@
   color: var(--color-white);
 }
 
-.gallery__figure--feature .gallery__title {
-  font-size: var(--text-2xl);
-}
-
 .gallery__text {
   margin-top: var(--space-2xs);
   max-width: 48ch;
   color: var(--color-silver);
   font-size: var(--text-sm);
-  /* Se revela al pasar el cursor o enfocar. */
-  opacity: 0;
-  transform: translateY(0.5rem);
-  transition:
-    opacity var(--duration-base) var(--ease-standard),
-    transform var(--duration-base) var(--ease-standard);
-}
-
-.gallery__figure:hover .gallery__text,
-.gallery__figure:focus-within .gallery__text {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-/* Marcador (sin imagen aún): placa técnica verde. */
-.gallery__media--placeholder {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-xs);
-  background: var(--gradient-green);
-  background-image:
-    linear-gradient(var(--line-champagne-faint) 1px, transparent 1px),
-    linear-gradient(90deg, var(--line-champagne-faint) 1px, transparent 1px),
-    var(--gradient-green);
-  background-size:
-    2.25rem 2.25rem,
-    2.25rem 2.25rem,
-    cover;
-}
-
-.gallery__code {
-  font-family: var(--font-data-condensed);
-  font-weight: var(--weight-heading);
-  font-size: var(--text-3xl);
-  color: var(--color-champagne);
-}
-
-.gallery__pending {
-  font-size: var(--text-xs);
-  text-transform: uppercase;
-  letter-spacing: var(--tracking-label);
-  color: var(--color-silver);
 }
 
 .gallery__legal {
@@ -154,29 +187,50 @@
   color: var(--line-champagne-strong);
 }
 
+/* --- Sin movimiento: el estado final ya es el de arriba, nada que ajustar --- */
+
 @media (prefers-reduced-motion: reduce) {
-  .gallery__image {
-    transition: none;
-  }
-  .gallery__text {
-    opacity: 1;
-    transform: none;
+  .gallery-scene__media {
+    will-change: auto;
   }
 }
 
-@media (max-width: 48rem) {
-  .gallery__grid {
-    grid-template-columns: 1fr;
+/* --- Táctil y pantallas angostas: foto arriba, texto debajo, sin fijado --- */
+
+@media (max-width: 60rem) {
+  .gallery-scene {
+    height: auto;
   }
-  .gallery__figure--feature .gallery__media {
-    aspect-ratio: 16 / 10;
+
+  .gallery-scene__stage {
+    position: static;
+    height: auto;
+    padding: 0 var(--gutter);
+    margin-top: var(--space-2xl);
   }
-  .gallery__figure--plan .gallery__media {
-    aspect-ratio: 3 / 2;
+
+  .gallery-scene__media,
+  .gallery-scene--left .gallery-scene__media,
+  .gallery-scene--right .gallery-scene__media {
+    position: relative;
+    inset: auto;
+    aspect-ratio: 4 / 3;
+    clip-path: none;
+    overflow: hidden;
+    border-radius: var(--scene-radius);
   }
-  /* En táctil la descripción va siempre visible. */
-  .gallery__text {
-    opacity: 1;
+
+  .gallery-scene__panel,
+  .gallery-scene--left .gallery-scene__panel,
+  .gallery-scene--right .gallery-scene__panel {
+    position: static;
+    inset: auto;
     transform: none;
+    width: 100%;
+    margin-top: var(--space-md);
+  }
+
+  .gallery-scene__title {
+    font-size: var(--text-2xl);
   }
 }

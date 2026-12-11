@@ -22,6 +22,7 @@
  * @property {boolean} productLinesReveal - Entrada escalonada de las líneas de producto.
  * @property {boolean} warehousesReveal - Entrada en cascada del catálogo de bodegas.
  * @property {boolean} warehousesCarousel - Arrastre horizontal del catálogo de bodegas.
+ * @property {boolean} galleryScenes - Secuencia a pantalla completa de la galería.
  * @property {boolean} animatedCounters - Cifras que cuentan hacia su valor.
  * @property {boolean} magneticButtons - Botones de acción con atracción sutil al cursor.
  * @property {boolean} chapterProgress - Indicador de progreso por capítulos.
@@ -55,6 +56,7 @@ export const features = {
   productLinesReveal: true,
   warehousesReveal: true,
   warehousesCarousel: true,
+  galleryScenes: true,
   animatedCounters: true,
   magneticButtons: true,
   // Desactivado: la referencia no lleva navegación numerada lateral en la portada.

@@ -3,10 +3,17 @@
 /**
  * gallery.js — Sección "El parque en imágenes".
  *
- * Presenta los renders oficiales como una galería editorial sobre verde profundo:
- * una imagen destacada a lo ancho, una retícula de vistas y el plano de conjunto
- * como cierre. Cada imagen lleva su título superpuesto y revela la descripción al
- * pasar el cursor. Los datos salen de `data/renders.js`.
+ * Los renders se presentan como una secuencia: cada fotografía entra a pantalla
+ * completa y, al quedar fija, se recoge hacia un costado mientras su texto
+ * aparece en el otro. Los lados se alternan foto a foto. El plano de conjunto no
+ * entra en la secuencia: es un dibujo técnico y se muestra completo al cierre,
+ * sin recorte.
+ *
+ * Aquí solo se construye el marcado y el estado final (foto al costado, texto
+ * legible). El movimiento lo añade `animations/gallery-scenes.js`, de modo que
+ * sin JavaScript o con `prefers-reduced-motion` la sección ya se lee bien.
+ *
+ * Los datos salen de `data/renders.js`.
  *
  * @module sections/gallery
  */
@@ -17,49 +24,84 @@ import { galleryViews } from '../data/renders.js';
 import { legalNotice } from '../data/site-content.js';
 
 /**
- * Crea el medio de una vista: la imagen real o un marcador con su código.
- * @param {import('../data/renders.js').RenderView} view - Vista.
- * @param {boolean} eager - Si debe cargarse de inmediato (imagen destacada).
- * @returns {HTMLElement} Contenedor del medio.
+ * Decide a qué costado se recoge la fotografía de una escena.
+ * @param {number} index - Posición de la escena en la secuencia.
+ * @returns {'left' | 'right'} Costado donde queda la fotografía.
  */
-function createMedia(view, eager) {
-  if (view.image) {
-    const image = createElement('img', {
-      className: 'gallery__image',
-      attrs: {
-        src: view.image,
-        alt: view.alt,
-        loading: eager ? 'eager' : 'lazy',
-        decoding: 'async',
-      },
-    });
-    const mediaClass = view.wide
-      ? 'gallery__media gallery__media--wide'
-      : 'gallery__media';
-    return createElement('div', { className: mediaClass, children: [image] });
-  }
+function sideForIndex(index) {
+  return index % 2 === 0 ? 'left' : 'right';
+}
 
-  // Marcador hasta que se entregue la imagen (no se inventa ninguna foto).
-  const code = createElement('span', { className: 'gallery__code', text: view.code });
-  const note = createElement('span', {
-    className: 'gallery__pending',
-    text: 'Imagen por confirmar',
-  });
+/**
+ * Crea el panel de texto de una escena.
+ * @param {import('../data/renders.js').RenderView} view - Vista.
+ * @returns {HTMLElement} Panel con código, título y descripción.
+ */
+function createScenePanel(view) {
   return createElement('div', {
-    className: 'gallery__media gallery__media--placeholder',
-    children: [code, note],
+    className: 'gallery-scene__panel',
+    children: [
+      createElement('p', { className: 'gallery-scene__code', text: view.code }),
+      createElement('h3', { className: 'gallery-scene__title', text: view.title }),
+      createElement('p', { className: 'gallery-scene__caption', text: view.caption }),
+    ],
   });
 }
 
 /**
- * Crea una figura de vista con su rótulo superpuesto.
- * @param {import('../data/renders.js').RenderView} view - Vista.
- * @param {number} index - Posición (0 = destacada).
- * @returns {HTMLElement} Figura.
+ * Crea una escena a pantalla completa con su fotografía y su texto.
+ * @param {import('../data/renders.js').RenderView} view - Vista con imagen.
+ * @param {number} index - Posición en la secuencia (decide el costado).
+ * @returns {HTMLElement} Escena.
  */
-function createFigure(view, index) {
-  const isFeature = index === 0;
-  const overlay = createElement('figcaption', {
+function createScene(view, index) {
+  const side = sideForIndex(index);
+
+  const image = createElement('img', {
+    className: 'gallery-scene__image',
+    attrs: {
+      src: /** @type {string} */ (view.image),
+      alt: view.alt,
+      // La primera escena puede entrar en pantalla pronto: se carga antes.
+      loading: index === 0 ? 'eager' : 'lazy',
+      decoding: 'async',
+    },
+  });
+
+  const media = createElement('div', {
+    className: 'gallery-scene__media',
+    children: [image],
+  });
+
+  const stage = createElement('div', {
+    className: 'gallery-scene__stage',
+    children: [media, createScenePanel(view)],
+  });
+
+  return createElement('article', {
+    className: `gallery-scene gallery-scene--${side}`,
+    attrs: { 'data-gallery-scene': side },
+    children: [stage],
+  });
+}
+
+/**
+ * Crea la figura de cierre con el plano de conjunto, completo y sin recorte.
+ * @param {import('../data/renders.js').RenderView} view - Vista del plano.
+ * @returns {HTMLElement} Figura del plano.
+ */
+function createPlanFigure(view) {
+  const image = createElement('img', {
+    className: 'gallery__image',
+    attrs: {
+      src: /** @type {string} */ (view.image),
+      alt: view.alt,
+      loading: 'lazy',
+      decoding: 'async',
+    },
+  });
+
+  const caption = createElement('figcaption', {
     className: 'gallery__overlay',
     children: [
       createElement('h3', { className: 'gallery__title', text: view.title }),
@@ -67,17 +109,15 @@ function createFigure(view, index) {
     ],
   });
 
-  const modifiers = ['gallery__figure'];
-  if (isFeature) {
-    modifiers.push('gallery__figure--feature');
-  }
-  if (view.wide) {
-    modifiers.push('gallery__figure--plan');
-  }
-
   return createElement('figure', {
-    className: modifiers.join(' '),
-    children: [createMedia(view, isFeature), overlay],
+    className: 'gallery__figure gallery__figure--plan',
+    children: [
+      createElement('div', {
+        className: 'gallery__media gallery__media--wide',
+        children: [image],
+      }),
+      caption,
+    ],
   });
 }
 
@@ -98,21 +138,29 @@ export function createGallerySection() {
     onDark: true,
   });
 
-  const grid = createElement('div', {
-    className: 'gallery__grid',
-    children: galleryViews.map(createFigure),
+  // Las fotografías van a la secuencia; el plano (wide) se reserva al cierre.
+  const photoViews = galleryViews.filter((view) => view.image && !view.wide);
+  const planView = galleryViews.find((view) => view.image && view.wide);
+
+  const scenes = createElement('div', {
+    className: 'gallery__scenes',
+    children: photoViews.map(createScene),
   });
 
-  const legal = createElement('p', { className: 'gallery__legal', text: legalNotice });
-
-  const inner = createElement('div', {
-    className: 'container',
-    children: [heading, grid, legal],
-  });
+  /** @type {HTMLElement[]} */
+  const closing = [];
+  if (planView) {
+    closing.push(createPlanFigure(planView));
+  }
+  closing.push(createElement('p', { className: 'gallery__legal', text: legalNotice }));
 
   return createElement('section', {
     className: 'section section--green gallery',
     attrs: { id: 'galeria', 'aria-labelledby': 'galeria-title' },
-    children: [inner],
+    children: [
+      createElement('div', { className: 'container', children: [heading] }),
+      scenes,
+      createElement('div', { className: 'container', children: closing }),
+    ],
   });
 }
