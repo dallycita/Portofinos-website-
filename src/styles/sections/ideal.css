@@ -138,7 +138,26 @@
 }
 
 .ideal-step {
+  position: relative;
   border-bottom: 1px solid var(--color-line);
+}
+
+/* Línea de acento que se traza bajo el paso abierto, sobre el separador. */
+.ideal-step::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  height: 1px;
+  background-color: var(--color-amber);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--duration-slow) var(--ease-emphasized);
+}
+
+.ideal-step.is-active::after {
+  transform: scaleX(1);
 }
 
 .ideal-step__head {
@@ -152,7 +171,14 @@
   text-align: left;
   cursor: pointer;
   color: var(--color-ink-soft);
-  transition: color var(--duration-base) var(--ease-emphasized);
+  transition:
+    color var(--duration-base) var(--ease-emphasized),
+    padding-left var(--duration-slow) var(--ease-emphasized);
+}
+
+/* El paso abierto se adelanta: el movimiento se nota aunque el texto sea corto. */
+.ideal-step.is-active .ideal-step__head {
+  padding-left: clamp(0.75rem, 0.4rem + 1vw, 1.5rem);
 }
 
 .ideal-step__head:hover,
@@ -185,8 +211,9 @@
   display: grid;
   grid-template-rows: 0fr;
   opacity: 0;
+  padding-left: clamp(0.75rem, 0.4rem + 1vw, 1.5rem);
   transition:
-    grid-template-rows var(--duration-base) var(--ease-emphasized),
+    grid-template-rows var(--duration-slow) var(--ease-emphasized),
     opacity var(--duration-base) var(--ease-emphasized);
 }
 
@@ -197,6 +224,8 @@
 
 .ideal-step__desc {
   overflow: hidden;
+  transform: translateY(-0.5rem);
+  transition: transform var(--duration-slow) var(--ease-emphasized);
   margin: 0;
   max-width: 34rem;
   color: var(--color-ink-soft);
@@ -204,6 +233,7 @@
 }
 
 .ideal-step.is-active .ideal-step__desc {
+  transform: translateY(0);
   padding-bottom: clamp(1rem, 0.7rem + 0.9vw, 1.6rem);
 }
 
@@ -219,6 +249,9 @@
 
 @media (prefers-reduced-motion: reduce) {
   .ideal-step__panel,
+  .ideal-step::after,
+  .ideal-step__head,
+  .ideal-step__desc,
   .iso-diagram__marker-ring,
   .iso-diagram__marker-dot {
     transition: none;
