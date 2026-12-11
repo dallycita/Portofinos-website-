@@ -14,14 +14,15 @@
  *    cada fotograma: el encuadre final queda centrado y bien compuesto, y la
  *    imagen nunca se deforma. Recortar con `clip-path` dejaba a la vista la
  *    rebanada del borde, que casi nunca es la parte interesante de la foto.
- * 2. La animación corre **una sola vez y solo al bajar**: se dispara con un
- *    `IntersectionObserver` que deja de observar la escena en cuanto arranca.
- *    Al terminar se limpian las propiedades que puso GSAP y manda otra vez el
- *    CSS: la escena queda quieta y responsiva, aunque se vuelva a subir.
+ * 2. La transición **la conduce el scroll**, no un reloj. Antes corría sola
+ *    durante un tiempo fijo: si uno bajaba despacio, la foto se recogía a medio
+ *    camino y se quedaba parada hasta que la línea de tiempo la alcanzaba, y
+ *    luego daba un salto. Ahora el avance se calcula en cada fotograma a partir
+ *    de dónde está la escena en pantalla, así que la foto sigue el dedo.
  *
- *    El disparo no usa ScrollTrigger a propósito: antes de la galería hay
- *    secciones fijadas (pin) y su posición cacheada se desincroniza, con lo que
- *    la escena arrancaba antes de llegar arriba. El observador mide en vivo.
+ *    El avance **solo sube**: si se vuelve a subir, la escena se queda como
+ *    quedó. Y la posición se mide en vivo, no con ScrollTrigger: antes de la
+ *    galería hay secciones fijadas (pin) cuya posición cacheada se desincroniza.
  * 3. El texto entra **cuando la fotografía ya casi llegó a su sitio**, no a la
  *    vez: dos movimientos simultáneos ensucian la transición.
  *
@@ -45,7 +46,7 @@ const SCENE_SELECTOR = '[data-gallery-scene]';
  */
 const MIN_VIEWPORT_WIDTH = 960;
 
-/** Tiempo que la fotografía se sostiene a pantalla completa, en segundos. */
+/** Parte del recorrido en que la fotografía se sostiene a pantalla completa. */
 const HOLD = 0.45;
 
 /** Duración del recogido de la fotografía, en segundos. */
@@ -73,10 +74,16 @@ const TEXT_DURATION = 0.7;
 const FONT_WAIT_MS = 1200;
 
 /**
- * Franja de disparo: la escena arranca cuando su borde superior entra en el 2%
- * más alto de la pantalla, es decir, cuando la fotografía ya la ocupa entera.
+ * Franja de disparo: la escena entra en juego cuando su borde superior llega al
+ * 2% más alto de la pantalla, es decir, cuando la fotografía ya la ocupa entera.
  */
 const TRIGGER_MARGIN = '0px 0px -98% 0px';
+
+/**
+ * Parte del tramo fijado que consume la transición. El resto deja la escena ya
+ * compuesta un momento antes de que entre la siguiente.
+ */
+const DRIVE_FRACTION = 0.74;
 
 /** Selector de la segunda idea del titular, que entra después y más lenta. */
 const ACCENT_SELECTOR = '.gallery-scene__title-accent';
@@ -217,14 +224,39 @@ function setupScene(scene) {
     return;
   }
 
+  const sceneStage = stage;
+  /**
+   * Alto del escenario fijado, medido en vivo por si cambia la ventana.
+   * @returns {number} Alto en píxeles.
+   */
+  const stageHeight = () => sceneStage.offsetHeight;
+
   const timeline = buildSceneTimeline({ stage, media, image, code, title, caption });
+
+  /**
+   * Lleva la línea de tiempo al punto que marca el scroll. Nunca retrocede.
+   * @returns {void}
+   */
+  function followScroll() {
+    const travel = (scene.offsetHeight - stageHeight()) * DRIVE_FRACTION;
+    const scrolled = -scene.getBoundingClientRect().top;
+    const progress = Math.min(1, Math.max(0, scrolled / travel));
+    if (progress > timeline.progress()) {
+      timeline.progress(progress);
+    }
+    if (progress >= 1) {
+      gsap.ticker.remove(followScroll);
+      // `progress(1)` no dispara onComplete: se devuelve el mando al CSS aquí.
+      timeline.eventCallback('onComplete')?.();
+    }
+  }
 
   const observer = new IntersectionObserver(
     (entries) => {
       for (const entry of entries) {
         if (entry.isIntersecting) {
           observer.disconnect();
-          timeline.play();
+          gsap.ticker.add(followScroll);
         }
       }
     },
