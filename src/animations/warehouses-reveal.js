@@ -20,14 +20,20 @@
 import { gsap } from 'gsap';
 import { DURATIONS, EASES, prefersReducedMotion } from './motion-tokens.js';
 
-/** Desplazamiento vertical inicial de cada tarjeta, en píxeles. */
-const CARD_OFFSET_Y = 40;
+/**
+ * Desplazamiento vertical inicial de cada tarjeta, en píxeles. Es negativo: la
+ * tarjeta cae desde arriba hasta su sitio, en vez de subir desde abajo.
+ */
+const CARD_OFFSET_Y = -56;
 
 /** Desenfoque inicial de la tarjeta, en píxeles. */
 const CARD_BLUR = 6;
 
-/** Retraso entre tarjetas consecutivas, en segundos. */
-const CARD_STAGGER = 0.12;
+/**
+ * Retraso entre tarjetas consecutivas, en segundos. Holgado a propósito: se
+ * trata de ver caer las cuatro una tras otra, no de que entren casi a la vez.
+ */
+const CARD_STAGGER = 0.26;
 
 /** Acercamiento inicial del render, que se deshace al entrar. */
 const PHOTO_SCALE_FROM = 1.08;
@@ -41,8 +47,16 @@ const STATUS_OFFSET_X = -10;
 /** Retraso del texto de apoyo respecto al titular, en segundos. */
 const SUPPORT_DELAY = 0.18;
 
-/** Parte de la sección que debe verse para lanzar la secuencia (0 a 1). */
+/** Parte del bloque que debe verse para lanzar su entrada (0 a 1). */
 const VISIBILITY_THRESHOLD = 0.12;
+
+/**
+ * Recorte inferior del área de disparo de las tarjetas. Las fichas empiezan a
+ * caer cuando la rejilla ya entró en el tercio superior de la pantalla, no
+ * cuando asoma por el borde de abajo: así la cascada se ve, no se la pierde
+ * quien va bajando.
+ */
+const CARDS_TRIGGER_MARGIN = '0px 0px -30% 0px';
 
 /**
  * Deja la sección en su estado inicial, antes de que entre en pantalla.
@@ -98,22 +112,31 @@ function revealCardContent(timeline, card, start) {
 }
 
 /**
- * Reproduce la secuencia completa de la sección.
+ * Reproduce la entrada del texto que acompaña al titular.
  * @param {Element[]} support - Bloques de texto que acompañan al titular.
+ * @returns {void}
+ */
+function playSupport(support) {
+  gsap.to(support, {
+    opacity: 1,
+    y: 0,
+    duration: DURATIONS.slow,
+    stagger: 0.08,
+    delay: SUPPORT_DELAY,
+    ease: EASES.reveal,
+  });
+}
+
+/**
+ * Reproduce la cascada de las tarjetas: caen una tras otra, de arriba a abajo.
  * @param {Element[]} cards - Tarjetas de bodega.
  * @returns {void}
  */
-function playReveal(support, cards) {
+function playCards(cards) {
   const timeline = gsap.timeline({ defaults: { ease: EASES.reveal } });
 
-  timeline.to(
-    support,
-    { opacity: 1, y: 0, duration: DURATIONS.slow, stagger: 0.08 },
-    SUPPORT_DELAY
-  );
-
   cards.forEach((card, index) => {
-    const start = SUPPORT_DELAY + 0.2 + index * CARD_STAGGER;
+    const start = index * CARD_STAGGER;
     timeline.to(
       card,
       {
@@ -128,6 +151,30 @@ function playReveal(support, cards) {
     );
     revealCardContent(timeline, card, start);
   });
+}
+
+/**
+ * Observa un elemento y ejecuta la entrada una sola vez, cuando asoma.
+ * @param {Element} element - Elemento vigilado.
+ * @param {IntersectionObserverInit} options - Área y umbral de disparo.
+ * @param {() => void} play - Entrada a reproducir.
+ * @returns {void}
+ */
+function playOnceOnEnter(element, options, play) {
+  const observer = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      // Si la página se abrió por debajo, el elemento nunca llegará a cruzarse:
+      // se reproduce igual para que no quede escondido.
+      const alreadyPassed = entry.boundingClientRect.bottom < 0;
+      if (!entry.isIntersecting && !alreadyPassed) {
+        continue;
+      }
+      // Una sola vez por visita: se deja de observar antes de animar.
+      observer.disconnect();
+      play();
+    }
+  }, options);
+  observer.observe(element);
 }
 
 /**
@@ -165,21 +212,16 @@ export function setupWarehousesReveal() {
 
   setInitialState(support, cards);
 
-  const observer = new IntersectionObserver(
-    (entries) => {
-      for (const entry of entries) {
-        // Si la página se abrió por debajo de la sección, esta nunca llegará a
-        // cruzarse: se reproduce igual para que no quede escondida.
-        const alreadyPassed = entry.boundingClientRect.bottom < 0;
-        if (!entry.isIntersecting && !alreadyPassed) {
-          continue;
-        }
-        // Una sola vez por visita: se deja de observar antes de animar.
-        observer.disconnect();
-        playReveal(support, cards);
-      }
-    },
-    { threshold: VISIBILITY_THRESHOLD }
+  if (support.length > 0) {
+    playOnceOnEnter(section, { threshold: VISIBILITY_THRESHOLD }, () =>
+      playSupport(support)
+    );
+  }
+
+  // La cascada se dispara con la rejilla, no con la sección: la sección asoma
+  // mucho antes y las fichas acabarían de caer fuera de pantalla.
+  const grid = section.querySelector('.warehouses__grid') ?? section;
+  playOnceOnEnter(grid, { threshold: 0, rootMargin: CARDS_TRIGGER_MARGIN }, () =>
+    playCards(cards)
   );
-  observer.observe(section);
 }
