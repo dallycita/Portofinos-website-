@@ -51,6 +51,12 @@ const OFFSET_BY_KEY = {
 };
 
 /**
+ * Tensión de las curvas del recorrido. Baja a propósito: redondea las esquinas
+ * entre etapas sin que la cámara se salga del encuadre al pasar por ellas.
+ */
+const CURVE_TENSION = 0.3;
+
+/**
  * Un fotograma clave de la ruta: dónde está la cámara y hacia dónde mira.
  * @typedef {{ position: THREE.Vector3, target: THREE.Vector3 }} CameraKeyframe
  */
@@ -120,6 +126,26 @@ export async function createScrollJourney({
   const interactions = setupInteractions({ camera, domElement: canvas, model });
 
   const keyframes = buildKeyframes(stageKeys, model.landmarks);
+
+  // El recorrido es una curva continua por los fotogramas clave, no una serie de
+  // tramos rectos: así la cámara no da un tirón de dirección en cada etapa.
+  // `getPointAt` recorre la curva a velocidad constante, aunque las etapas estén
+  // a distancias muy distintas entre sí.
+  const cameraPath = new THREE.CatmullRomCurve3(
+    keyframes.map((frame) => frame.position),
+    false,
+    'catmullrom',
+    CURVE_TENSION
+  );
+  const lookPath = new THREE.CatmullRomCurve3(
+    keyframes.map((frame) => frame.target),
+    false,
+    'catmullrom',
+    CURVE_TENSION
+  );
+
+  /** Avance por el recorrido, de 0 a 1. Lo mueve el scroll. */
+  const journey = { progress: 0 };
   const lookTarget = keyframes[0].target.clone();
   camera.position.copy(keyframes[0].position);
   camera.lookAt(lookTarget);
@@ -135,6 +161,8 @@ export async function createScrollJourney({
     if (!running) {
       return;
     }
+    cameraPath.getPointAt(journey.progress, camera.position);
+    lookPath.getPointAt(journey.progress, lookTarget);
     camera.lookAt(lookTarget);
     renderer.render(scene, camera);
     frameId = requestAnimationFrame(renderFrame);
@@ -168,7 +196,9 @@ export async function createScrollJourney({
       trigger,
       start: 'top top',
       end: `+=${(stageKeys.length - 1) * 100}%`,
-      scrub: true,
+      // Un segundo de inercia: el recorrido sigue al scroll sin pegarse a cada
+      // salto de la rueda, que es lo que lo hacía ver a tirones.
+      scrub: 1,
       pin: pinTarget,
       invalidateOnRefresh: true,
       onToggle: (self) => (self.isActive ? start() : stop()),
@@ -185,16 +215,7 @@ export async function createScrollJourney({
     },
   });
 
-  for (let index = 1; index < keyframes.length; index += 1) {
-    const frame = keyframes[index];
-    timeline
-      .to(camera.position, {
-        x: frame.position.x,
-        y: frame.position.y,
-        z: frame.position.z,
-      })
-      .to(lookTarget, { x: frame.target.x, y: frame.target.y, z: frame.target.z }, '<');
-  }
+  timeline.to(journey, { progress: 1 });
 
   onActiveChange(0);
 
