@@ -1,9 +1,16 @@
 /*
  * button.css — Botón/enlace de acción.
  * Variantes: primary (relleno ámbar) y secondary (borde champán sobre verde).
+ *
+ * El botón va en capas: un relleno que barre de abajo arriba al entrar el cursor
+ * y sale por arriba al salir, y dos filas de letras dentro de una máscara que se
+ * relevan una a una. El escalonado se hace con `transition-delay` calculado
+ * desde el índice de cada letra: sin JavaScript, y por eso el gesto se deshace
+ * igual de bien al retirar el cursor.
  */
 
 .button {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -15,19 +22,79 @@
   line-height: 1;
   border: 2px solid transparent;
   border-radius: var(--radius-md);
+  /* Recorta el relleno a las esquinas redondeadas. El anillo de foco se dibuja
+     fuera del elemento, así que no lo toca. */
+  overflow: hidden;
+  isolation: isolate;
   transition:
-    transform var(--duration-fast) var(--ease-standard),
-    background-color var(--duration-fast) var(--ease-standard),
-    border-color var(--duration-fast) var(--ease-standard),
-    color var(--duration-fast) var(--ease-standard);
+    background-color var(--duration-base) var(--ease-standard),
+    border-color var(--duration-base) var(--ease-standard),
+    color var(--duration-base) var(--ease-standard);
 }
 
-.button:hover {
-  transform: translateY(-1px);
+/* --- Relleno: entra desde abajo, sale por arriba --- */
+
+/* El origen no se anima: al quitar el cursor vuelve a `top` de golpe y el
+   relleno se retira hacia arriba, en vez de deshacer el camino de ida. */
+.button__fill {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  transform: scaleY(0);
+  transform-origin: top;
+  transition: transform var(--duration-base) var(--ease-emphasized);
 }
 
-.button:active {
+.button:hover .button__fill,
+.button:focus-visible .button__fill {
+  transform: scaleY(1);
+  transform-origin: bottom;
+}
+
+/* --- Rótulo: las letras se relevan una a una --- */
+
+.button__label {
+  position: relative;
+  display: block;
+  overflow: hidden;
+}
+
+.button__letters {
+  display: flex;
+}
+
+/* El relevo espera debajo, exactamente sobre la fila visible. */
+.button__letters--ghost {
+  position: absolute;
+  inset: 0;
+}
+
+.button__letter {
+  display: inline-block;
+  /* Conserva los espacios del rótulo, que si no se colapsarían. */
+  white-space: pre;
+  transition: transform var(--duration-base) var(--ease-emphasized);
+  transition-delay: calc(var(--letter-index) * 18ms);
+}
+
+.button__letters--ghost .button__letter {
+  transform: translateY(105%);
+}
+
+.button:hover .button__letters .button__letter,
+.button:focus-visible .button__letters .button__letter {
+  transform: translateY(-105%);
+}
+
+.button:hover .button__letters--ghost .button__letter,
+.button:focus-visible .button__letters--ghost .button__letter {
   transform: translateY(0);
+}
+
+/* Respuesta al pulsar. Cuando el botón es magnético, GSAP escribe la
+   transformación en línea y se encarga él del hundido. */
+.button:active {
+  transform: scale(0.98);
 }
 
 /* Principal: relleno ámbar con texto oscuro (único uso del ámbar: acción). */
@@ -37,18 +104,45 @@
   border-color: var(--color-amber);
 }
 
-.button--primary:hover {
+.button--primary .button__fill {
   background-color: var(--color-amber-strong);
+}
+
+.button--primary:hover,
+.button--primary:focus-visible {
   border-color: var(--color-amber-strong);
 }
 
-/* Secundaria: borde champán sobre fondo verde (vive dentro de bloques verdes). */
+/* Secundaria: borde champán sobre fondo verde (vive dentro de bloques verdes).
+   Al pasar el cursor se invierte a blanco sólido con texto verde. No se rellena
+   de champán: junto al ámbar del botón principal los dos tonos se confundían y
+   se perdía la jerarquía entre acción principal y secundaria. */
 .button--secondary {
   background-color: transparent;
   color: var(--color-white);
   border-color: var(--color-champagne);
 }
 
-.button--secondary:hover {
-  background-color: var(--overlay-champagne);
+.button--secondary .button__fill {
+  background-color: var(--color-white);
+}
+
+.button--secondary:hover,
+.button--secondary:focus-visible {
+  color: var(--color-green-deep);
+}
+
+/* --- Sin movimiento: el cambio es de color, inmediato y sin desplazamientos --- */
+
+@media (prefers-reduced-motion: reduce) {
+  .button,
+  .button__fill,
+  .button__letter {
+    transition-duration: 0.01ms;
+    transition-delay: 0ms;
+  }
+
+  .button:active {
+    transform: none;
+  }
 }

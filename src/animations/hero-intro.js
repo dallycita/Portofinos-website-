@@ -44,6 +44,18 @@ const PANEL_OFFSET_Y = 26;
 /** Momento en que entra la ficha, en segundos desde el inicio de la secuencia. */
 const PANEL_START = 0.28;
 
+/** Botones de acción de la portada. */
+const ACTION_SELECTOR = '.hero__actions .button';
+
+/** Desplazamiento inicial de cada botón, en píxeles. */
+const ACTION_OFFSET_Y = 18;
+
+/** Retraso entre un botón y el siguiente, en segundos. */
+const ACTION_STAGGER = 0.1;
+
+/** Momento en que entran los botones, en segundos: después de la ficha. */
+const ACTION_START = PANEL_START + 0.3;
+
 /**
  * Espera a que la tipografía esté lista, sin colgarse si tarda demasiado.
  * @returns {Promise<void>} Se resuelve con las fuentes listas o al vencer la espera.
@@ -90,6 +102,7 @@ export function setupHeroIntro() {
   if (!title && !panel) {
     return;
   }
+  const actions = Array.from(document.querySelectorAll(ACTION_SELECTOR));
 
   // Estado inicial sincrónico: nada parpadea mientras se espera la tipografía.
   if (title) {
@@ -97,6 +110,11 @@ export function setupHeroIntro() {
   }
   if (panel) {
     gsap.set(panel, { autoAlpha: 0, y: PANEL_OFFSET_Y });
+  }
+  // Los botones entran después de la ficha, uno tras otro: cierran la secuencia
+  // y señalan dónde seguir.
+  if (actions.length > 0) {
+    gsap.set(actions, { autoAlpha: 0, y: ACTION_OFFSET_Y });
   }
 
   Promise.all([whenFontsReady(), whenCurtainUp()]).then(() => {
@@ -119,6 +137,20 @@ export function setupHeroIntro() {
           ease: EASES.reveal,
         },
         PANEL_START
+      );
+    }
+
+    if (actions.length > 0) {
+      timeline.to(
+        actions,
+        {
+          autoAlpha: 1,
+          y: 0,
+          duration: DURATIONS.base,
+          ease: EASES.reveal,
+          stagger: ACTION_STAGGER,
+        },
+        ACTION_START
       );
     }
   });

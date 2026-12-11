@@ -11,6 +11,7 @@
  * @module components/comparator
  */
 
+import { applyButtonLayers } from './button.js';
 import { createElement } from '../utils/dom.js';
 import { createPendingTag } from './pending-tag.js';
 import { formatSquareMeters } from '../utils/format.js';
@@ -132,11 +133,13 @@ export function setupComparator() {
   });
   const chips = createElement('ul', { className: 'comparator-tray__chips' });
 
-  const openButton = createElement('button', {
-    className: 'button button--primary comparator-tray__open',
-    text: 'Ver comparación',
-    attrs: { type: 'button' },
-  });
+  const openButton = applyButtonLayers(
+    createElement('button', {
+      className: 'button button--primary comparator-tray__open',
+      attrs: { type: 'button' },
+    }),
+    'Ver comparación'
+  );
   const clearButton = createElement('button', {
     className: 'comparator-tray__clear',
     text: 'Limpiar',

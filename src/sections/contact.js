@@ -12,6 +12,7 @@
  * @module sections/contact
  */
 
+import { applyButtonLayers } from '../components/button.js';
 import { createElement } from '../utils/dom.js';
 import { createSectionHeading } from '../components/section-heading.js';
 import { createPendingTag } from '../components/pending-tag.js';
@@ -133,11 +134,13 @@ function createContactForm() {
   // El envío es por WhatsApp (entrega inmediata, sin backend). El botón dice lo
   // que hace; si aún no hay número, invita a enviar y se avisa al intentar.
   const whatsappReady = !isPending(contact.whatsapp);
-  const submit = createElement('button', {
-    className: 'button button--primary',
-    text: whatsappReady ? 'Enviar por WhatsApp' : 'Enviar solicitud',
-    attrs: { type: 'submit' },
-  });
+  const submit = applyButtonLayers(
+    createElement('button', {
+      className: 'button button--primary',
+      attrs: { type: 'submit' },
+    }),
+    whatsappReady ? 'Enviar por WhatsApp' : 'Enviar solicitud'
+  );
 
   const form = createElement('form', {
     className: 'contact-form',

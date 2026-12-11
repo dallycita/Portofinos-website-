@@ -13,6 +13,7 @@
  * @module components/site-header
  */
 
+import { applyButtonLayers } from './button.js';
 import { createElement } from '../utils/dom.js';
 import { chapters, languages, topBar, hero, contact } from '../data/site-content.js';
 import { scrollToTarget } from '../animations/smooth-scroll.js';
@@ -278,11 +279,13 @@ export function createSiteHeader() {
   document.body.append(menu);
 
   // --- Barra superior ---
-  const scheduleButton = createElement('a', {
-    className: 'button button--primary site-header__schedule',
-    text: topBar.scheduleVisit,
-    attrs: { href: '#contacto' },
-  });
+  const scheduleButton = applyButtonLayers(
+    createElement('a', {
+      className: 'button button--primary site-header__schedule',
+      attrs: { href: '#contacto' },
+    }),
+    topBar.scheduleVisit
+  );
   scheduleButton.addEventListener('click', (event) => {
     event.preventDefault();
     scrollToTarget('#contacto', -headerHeight());
