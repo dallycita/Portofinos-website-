@@ -42,12 +42,12 @@ const LANDMARK_BY_KEY = {
  * `cam` sitúa la cámara y `tgt` el punto al que mira.
  */
 const OFFSET_BY_KEY = {
-  autopista: { cam: [58, 42, 62], tgt: [-45, 2, 0] },
-  acceso: { cam: [26, 15, 30], tgt: [-22, 2, 0] },
-  garita: { cam: [17, 7, 15], tgt: [-7, 1, 2] },
-  patio: { cam: [28, 24, 36], tgt: [-12, 0, -8] },
-  via: { cam: [44, 10, 7], tgt: [-55, 2, -6] },
-  bodegas: { cam: [40, 36, 66], tgt: [0, 2, -12] },
+  autopista: { cam: [58, 42, 62], tgt: [-45, 8, 0] },
+  acceso: { cam: [26, 15, 30], tgt: [-22, 7, 0] },
+  garita: { cam: [17, 9, 15], tgt: [-7, 6, 2] },
+  patio: { cam: [28, 24, 36], tgt: [-12, 5, -8] },
+  via: { cam: [44, 12, 7], tgt: [-55, 8, -6] },
+  bodegas: { cam: [40, 36, 66], tgt: [0, 6, -12] },
 };
 
 /**
@@ -55,6 +55,9 @@ const OFFSET_BY_KEY = {
  * entre etapas sin que la cámara se salga del encuadre al pasar por ellas.
  */
 const CURVE_TENSION = 0.3;
+
+/** Duración del fundido con que entra el lienzo, en segundos. */
+const FADE_IN_DURATION = 0.9;
 
 /**
  * Un fotograma clave de la ruta: dónde está la cámara y hacia dónde mira.
@@ -109,6 +112,9 @@ export async function createScrollJourney({
 }) {
   const canvas = document.createElement('canvas');
   canvas.className = 'map-3d__canvas-el';
+  // Entra fundido: el primer fotograma listo es lo que revela la escena, no la
+  // carga del módulo. Así el mapa no aparece de golpe a medio terreno.
+  canvas.style.opacity = '0';
   host.append(canvas);
 
   const width = host.clientWidth || window.innerWidth;
@@ -152,6 +158,19 @@ export async function createScrollJourney({
 
   let running = false;
   let frameId = 0;
+  let revealed = false;
+
+  /**
+   * Revela el lienzo en cuanto hay un primer fotograma dibujado.
+   * @returns {void}
+   */
+  function revealCanvas() {
+    if (revealed) {
+      return;
+    }
+    revealed = true;
+    gsap.to(canvas, { opacity: 1, duration: FADE_IN_DURATION, ease: 'power2.out' });
+  }
 
   /**
    * Un fotograma: la cámara mira al objetivo interpolado y se renderiza.
@@ -165,6 +184,7 @@ export async function createScrollJourney({
     lookPath.getPointAt(journey.progress, lookTarget);
     camera.lookAt(lookTarget);
     renderer.render(scene, camera);
+    revealCanvas();
     frameId = requestAnimationFrame(renderFrame);
   }
 

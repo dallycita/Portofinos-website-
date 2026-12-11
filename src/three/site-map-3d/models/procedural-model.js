@@ -192,7 +192,9 @@ export function buildProceduralPark() {
  * @returns {void}
  */
 function addGround(root, palette, bounds) {
-  const size = (bounds.highwayX + bounds.halfLength) * 2.4;
+  // Muy holgado a propósito: el borde del terreno debe quedar más allá de donde
+  // la neblina ya cerró, para que nunca se vea dónde termina el suelo.
+  const size = (bounds.highwayX + bounds.halfLength) * 6;
   // Tierra: plata de la paleta virada hacia el verde, para que el parque no se
   // confunda con el fondo claro de la escena.
   const terrain = new THREE.Color(palette.silver).lerp(

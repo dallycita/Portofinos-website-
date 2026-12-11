@@ -79,7 +79,9 @@ function createMeteredCanvas(widthMeters, heightMeters) {
 function toTexture(canvas, registry) {
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
-  texture.anisotropy = 8;
+  // Al máximo que permita el equipo: las marcas viales se difuminaban a lo
+  // lejos y reaparecían de golpe al acercarse la cámara.
+  texture.anisotropy = 16;
   registry.track(texture);
   return /** @type {THREE.CanvasTexture} */ (texture);
 }

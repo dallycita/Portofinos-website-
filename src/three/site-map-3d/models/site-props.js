@@ -245,7 +245,13 @@ export function createPerimeterWall(palette, bounds) {
   const HEIGHT = 3;
   const THICKNESS = 0.6;
   const group = new THREE.Group();
-  const material = standard(palette.greenDeep, { roughness: 0.8 });
+  // Verde profundo rebajado hacia la plata: a pleno tono el muro se recortaba
+  // como una barra oscura de lado a lado del encuadre.
+  const wallColor = new THREE.Color(palette.silver).lerp(
+    new THREE.Color(palette.greenDeep),
+    0.5
+  );
+  const material = standard(wallColor.getHex(), { roughness: 0.8 });
   const width = bounds.maxX - bounds.minX;
   const depth = bounds.maxZ - bounds.minZ;
   const centerX = (bounds.minX + bounds.maxX) / 2;
