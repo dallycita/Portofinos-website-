@@ -36,17 +36,18 @@ const LANDMARK_BY_KEY = {
 };
 
 /**
- * Desplazamientos de cámara y objetivo por etapa, como fracción del tamaño del
- * terreno (así la ruta escala con el modelo). `cam` sitúa la cámara respecto al
- * punto de referencia; `tgt` sitúa el punto al que mira.
+ * Desplazamientos de cámara y objetivo por etapa, **en metros** respecto al
+ * punto de referencia. El modelo reproduce la planta de conjunto a escala real,
+ * así que encuadrar en metros es más predecible que en fracciones del terreno:
+ * `cam` sitúa la cámara y `tgt` el punto al que mira.
  */
 const OFFSET_BY_KEY = {
-  autopista: { cam: [0, 0.18, 0.42], tgt: [0, 0.01, 0] },
-  acceso: { cam: [-0.14, 0.12, 0.2], tgt: [0, 0.01, 0] },
-  garita: { cam: [-0.08, 0.06, 0.1], tgt: [0, 0.02, 0] },
-  patio: { cam: [-0.04, 0.16, 0.18], tgt: [0, 0, 0] },
-  via: { cam: [-0.22, 0.09, 0.1], tgt: [0.22, 0.01, 0] },
-  bodegas: { cam: [0.22, 0.2, 0.42], tgt: [0, 0.04, 0] },
+  autopista: { cam: [58, 42, 62], tgt: [-45, 2, 0] },
+  acceso: { cam: [26, 15, 30], tgt: [-22, 2, 0] },
+  garita: { cam: [17, 7, 15], tgt: [-7, 1, 2] },
+  patio: { cam: [28, 24, 36], tgt: [-12, 0, -8] },
+  via: { cam: [44, 10, 7], tgt: [-55, 2, -6] },
+  bodegas: { cam: [40, 36, 66], tgt: [0, 2, -12] },
 };
 
 /**
@@ -58,10 +59,9 @@ const OFFSET_BY_KEY = {
  * Construye los fotogramas clave de la cámara para las etapas indicadas.
  * @param {string[]} stageKeys - Claves de etapa en orden.
  * @param {import('./models/procedural-model.js').ParkLandmarks} landmarks - Puntos de referencia.
- * @param {number} groundSize - Tamaño del terreno (escala de los desplazamientos).
  * @returns {CameraKeyframe[]} Fotogramas clave en el mismo orden que las etapas.
  */
-function buildKeyframes(stageKeys, landmarks, groundSize) {
+function buildKeyframes(stageKeys, landmarks) {
   return stageKeys.map((key) => {
     const landmarkName = /** @type {keyof typeof landmarks} */ (
       LANDMARK_BY_KEY[/** @type {keyof typeof LANDMARK_BY_KEY} */ (key)]
@@ -70,22 +70,10 @@ function buildKeyframes(stageKeys, landmarks, groundSize) {
     const offset = OFFSET_BY_KEY[/** @type {keyof typeof OFFSET_BY_KEY} */ (key)];
     const position = anchor
       .clone()
-      .add(
-        new THREE.Vector3(
-          offset.cam[0] * groundSize,
-          offset.cam[1] * groundSize,
-          offset.cam[2] * groundSize
-        )
-      );
+      .add(new THREE.Vector3(offset.cam[0], offset.cam[1], offset.cam[2]));
     const target = anchor
       .clone()
-      .add(
-        new THREE.Vector3(
-          offset.tgt[0] * groundSize,
-          offset.tgt[1] * groundSize,
-          offset.tgt[2] * groundSize
-        )
-      );
+      .add(new THREE.Vector3(offset.tgt[0], offset.tgt[1], offset.tgt[2]));
     return { position, target };
   });
 }
@@ -127,11 +115,11 @@ export async function createScrollJourney({
 
   const model = await loadParkModel();
   scene.add(model.object);
-  addLights(scene, model.groundSize);
+  addLights(scene, model.lighting);
 
   const interactions = setupInteractions({ camera, domElement: canvas, model });
 
-  const keyframes = buildKeyframes(stageKeys, model.landmarks, model.groundSize);
+  const keyframes = buildKeyframes(stageKeys, model.landmarks);
   const lookTarget = keyframes[0].target.clone();
   camera.position.copy(keyframes[0].position);
   camera.lookAt(lookTarget);

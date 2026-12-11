@@ -71,11 +71,8 @@ export function getPalette() {
  * @type {{ minDistance: number, maxDistance: number, maxPolarAngle: number }}
  */
 export const CAMERA_LIMITS = {
-  minDistance: 90,
-  maxDistance: 320,
+  minDistance: 45,
+  maxDistance: 620,
   // Un poco menos de PI/2 evita que la cámara pase por debajo del suelo.
   maxPolarAngle: Math.PI / 2 - 0.08,
 };
-
-/** Profundidad fija del "shed" al derivar el ancho desde el área (aspecto). */
-export const WAREHOUSE_ASPECT = 1.4;

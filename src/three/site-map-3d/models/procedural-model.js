@@ -1,29 +1,62 @@
 // @ts-check
 
 /**
- * procedural-model.js — Modelo procedural simplificado del parque.
+ * procedural-model.js — Modelo del parque construido por código.
  *
- * Construye el parque con geometrías básicas (sin archivo 3D): 4 bodegas con
- * techo a dos aguas dimensionadas según su área, patio de maniobras, vía interna,
- * garita, muro perimetral y la autopista. Cada bodega expone `userData.setState`
- * para que las interacciones cambien su apariencia (normal, hover, seleccionada)
- * sin conocer su construcción interna.
+ * Reproduce la planta de conjunto oficial de Portofino: la nave de Fase 2 con
+ * sus cuatro bodegas contiguas (Bodega 01 al este, junto al acceso), el andén y
+ * las bahías de parqueo señalizadas frente a los portones, la vía interna de
+ * doble sentido, el patio de maniobras, la nave de la fase existente, la garita
+ * de control y la Autopista Los Altos.
+ *
+ * Las áreas de cada bodega son dato confirmado del cliente; las distancias del
+ * urbanismo (fondos de calle, retiros) se toman de la proporción de la planta
+ * oficial y son ilustrativas, como advierte el aviso legal del sitio.
+ *
+ * Sistema de coordenadas: la nave corre a lo largo de X con su fachada en
+ * `z = 0`; la vía interna y el resto del parque quedan en Z positivo; la
+ * autopista corre norte–sur en el extremo este.
  *
  * @module three/site-map-3d/models/procedural-model
  */
 
 import * as THREE from 'three';
-import { getPalette, WAREHOUSE_ASPECT } from '../config.js';
+import { getPalette } from '../config.js';
 import { warehouses } from '../../../data/warehouses.js';
+import { createApronTexture, createTextureRegistry } from './site-textures.js';
+import { buildWarehouseNave, NAVE_DEPTH, WALL_HEIGHT } from './warehouse-nave.js';
+import {
+  createExistingPhase,
+  createGuardHouse,
+  createHighway,
+  createLightPole,
+  createPavement,
+  createPerimeterWall,
+  createTruck,
+} from './site-props.js';
 
-/** Altura de las paredes de bodega, en metros. */
-const WALL_HEIGHT = 9;
-/** Altura adicional del techo a dos aguas (del alero a la cumbrera), en metros. */
-const ROOF_HEIGHT = 5;
-/** Separación entre bodegas, en metros. */
-const WAREHOUSE_GAP = 10;
-/** Borde libre entre las bodegas y el muro perimetral, en metros. */
-const PERIMETER_MARGIN = 16;
+/** Fondo de cada franja pavimentada frente a las bodegas, en metros. */
+const BANDS = { walkway: 3, parking: 8, road: 9 };
+
+/** Fondo total del pavimento frente a la nave, en metros. */
+const APRON_DEPTH = BANDS.walkway + BANDS.parking + BANDS.road;
+
+/** Centro de la vía interna, medido desde la fachada, en metros. */
+const ROAD_CENTER_Z = BANDS.walkway + BANDS.parking + BANDS.road / 2;
+
+/** Medidas del resto del parque, en metros (ver aviso de planos finales). */
+const SITE = {
+  patioWidth: 34,
+  roadRunEast: 116,
+  existingWidth: 98,
+  existingDepth: 60,
+  existingGapZ: 6,
+  accessRunEast: 35,
+  highwayWidth: 20,
+  highwayLength: 320,
+  highwayGapEast: 18,
+  perimeterMargin: 14,
+};
 
 /**
  * Estado visual de una bodega en el modelo.
@@ -31,153 +64,46 @@ const PERIMETER_MARGIN = 16;
  */
 
 /**
+ * Ajustes de iluminación que pide el modelo (el sol apunta al corazón del
+ * parque para que las sombras sean nítidas donde importa).
+ * @typedef {object} ModelFraming
+ * @property {THREE.Vector3} center - Centro de la zona que debe verse.
+ * @property {number} radius - Radio de esa zona, en metros.
+ */
+
+/**
+ * Ajustes de iluminación que pide el modelo.
+ * @typedef {object} ModelLighting
+ * @property {number} radius - Radio, en metros, que deben cubrir las sombras.
+ * @property {THREE.Vector3} focus - Punto al que mira el sol.
+ */
+
+/**
  * Resultado de construir un modelo del parque (interfaz común con el loader GLTF).
  * @typedef {object} ParkModel
  * @property {THREE.Object3D} object - Raíz del modelo para agregar a la escena.
  * @property {Map<string, THREE.Object3D>} warehouses - Bodegas por id.
- * @property {number} groundSize - Tamaño aproximado del terreno (para luces/cámara).
+ * @property {number} groundSize - Tamaño aproximado del terreno.
+ * @property {ModelLighting} lighting - Cómo iluminar y dónde enfocar las sombras.
+ * @property {ModelFraming} framing - Zona de interés para encuadrar la cámara.
  * @property {ParkLandmarks} landmarks - Puntos de referencia para la cámara del recorrido.
- * @property {() => void} dispose - Libera geometrías y materiales.
+ * @property {() => void} dispose - Libera geometrías, materiales y texturas.
  */
 
 /**
- * Puntos de referencia del parque (posiciones aproximadas) que usa el recorrido
- * 3D guiado por scroll para encuadrar cada etapa. Son coordenadas del mundo.
+ * Puntos de referencia del parque que usa el recorrido 3D guiado por scroll para
+ * encuadrar cada etapa. Son coordenadas del mundo.
  * @typedef {object} ParkLandmarks
  * @property {THREE.Vector3} highway - Centro de la Autopista Los Altos.
  * @property {THREE.Vector3} access - Acceso desde la autopista.
  * @property {THREE.Vector3} gate - Garita de control.
  * @property {THREE.Vector3} patio - Patio de maniobras.
  * @property {THREE.Vector3} road - Vía interna de doble sentido.
- * @property {THREE.Vector3} warehouses - Centro de la fila de bodegas.
+ * @property {THREE.Vector3} warehouses - Frente de la fila de bodegas.
  */
 
 /**
- * Calcula la huella (ancho x fondo) de una bodega a partir de su área, con un
- * aspecto de "nave" (más ancha que profunda).
- * @param {number} areaSquareMeters - Área en metros cuadrados.
- * @returns {{ width: number, depth: number }} Dimensiones de la huella.
- */
-function footprintFromArea(areaSquareMeters) {
-  const width = Math.sqrt(areaSquareMeters * WAREHOUSE_ASPECT);
-  const depth = areaSquareMeters / width;
-  return { width, depth };
-}
-
-/**
- * Crea una caja con material estándar y sombras.
- * @param {number} width - Ancho (X).
- * @param {number} height - Alto (Y).
- * @param {number} depth - Fondo (Z).
- * @param {number} color - Color hex.
- * @param {{ roughness?: number, metalness?: number, receive?: boolean, cast?: boolean }} [options] - Opciones.
- * @returns {THREE.Mesh} Malla de la caja.
- */
-function makeBox(width, height, depth, color, options = {}) {
-  const material = new THREE.MeshStandardMaterial({
-    color,
-    roughness: options.roughness ?? 0.85,
-    metalness: options.metalness ?? 0,
-  });
-  const mesh = new THREE.Mesh(new THREE.BoxGeometry(width, height, depth), material);
-  mesh.castShadow = options.cast ?? true;
-  mesh.receiveShadow = options.receive ?? true;
-  return mesh;
-}
-
-/**
- * Crea una bodega (paredes + techo a dos aguas) con su control de estado visual.
- * @param {import('../../../data/warehouses.js').Warehouse} warehouse - Datos de la bodega.
- * @param {ReturnType<typeof getPalette>} palette - Paleta del mapa.
- * @returns {THREE.Group} Grupo de la bodega, con `userData.setState`.
- */
-function createWarehouse(warehouse, palette) {
-  const { width, depth } = footprintFromArea(warehouse.areaSquareMeters);
-  const group = new THREE.Group();
-
-  // Color base del techo según estado comercial: ámbar si está disponible.
-  const baseRoofColor = warehouse.status === 'available' ? palette.amber : palette.silver;
-
-  const walls = makeBox(width, WALL_HEIGHT, depth, palette.surface, { roughness: 0.9 });
-  walls.position.y = WALL_HEIGHT / 2;
-  group.add(walls);
-
-  // Techo a dos aguas: triángulo en el plano XY extruido a lo largo de Z.
-  const roofShape = new THREE.Shape();
-  roofShape.moveTo(-width / 2, 0);
-  roofShape.lineTo(width / 2, 0);
-  roofShape.lineTo(0, ROOF_HEIGHT);
-  roofShape.closePath();
-  const roofGeometry = new THREE.ExtrudeGeometry(roofShape, {
-    depth,
-    bevelEnabled: false,
-  });
-  roofGeometry.translate(0, 0, -depth / 2);
-  const roofMaterial = new THREE.MeshStandardMaterial({
-    color: baseRoofColor,
-    roughness: 0.45,
-    metalness: 0.35,
-  });
-  const roof = new THREE.Mesh(roofGeometry, roofMaterial);
-  roof.position.y = WALL_HEIGHT;
-  roof.castShadow = true;
-  group.add(roof);
-
-  // Contorno para el estado "seleccionada" (verde con borde champán): oculto al inicio.
-  const outline = new THREE.LineSegments(
-    new THREE.EdgesGeometry(
-      new THREE.BoxGeometry(width, WALL_HEIGHT + ROOF_HEIGHT, depth)
-    ),
-    new THREE.LineBasicMaterial({ color: palette.champagne })
-  );
-  outline.position.y = (WALL_HEIGHT + ROOF_HEIGHT) / 2;
-  outline.visible = false;
-  group.add(outline);
-
-  const hoverEmissive = new THREE.Color(baseRoofColor).multiplyScalar(0.18);
-  const selectedColor = new THREE.Color(palette.green);
-  const selectedEmissive = new THREE.Color(palette.green).multiplyScalar(0.12);
-
-  /**
-   * Cambia la apariencia de la bodega según su estado.
-   * @param {WarehouseVisualState} state - Estado visual.
-   * @returns {void}
-   */
-  function setState(state) {
-    if (state === 'selected') {
-      roofMaterial.color.copy(selectedColor);
-      roofMaterial.emissive.copy(selectedEmissive);
-      outline.visible = true;
-      return;
-    }
-    roofMaterial.color.setHex(baseRoofColor);
-    roofMaterial.emissive.copy(
-      state === 'hover' ? hoverEmissive : new THREE.Color(0x000000)
-    );
-    outline.visible = false;
-  }
-
-  group.userData = { warehouseId: warehouse.id, setState, footprint: { width, depth } };
-  return group;
-}
-
-/**
- * Crea una franja plana apoyada en el suelo (vía, patio, autopista).
- * @param {number} width - Ancho (X).
- * @param {number} depth - Fondo (Z).
- * @param {number} color - Color hex.
- * @returns {THREE.Mesh} Malla de la franja.
- */
-function createFlatStrip(width, depth, color) {
-  const material = new THREE.MeshStandardMaterial({ color, roughness: 1 });
-  const mesh = new THREE.Mesh(new THREE.BoxGeometry(width, 0.3, depth), material);
-  mesh.position.y = 0.15;
-  mesh.receiveShadow = true;
-  return mesh;
-}
-
-/**
- * Construye el modelo procedural completo del parque.
+ * Construye el modelo completo del parque.
  * @returns {ParkModel} Modelo listo para agregar a la escena.
  * @example
  * const model = buildProceduralPark();
@@ -185,150 +111,253 @@ function createFlatStrip(width, depth, color) {
  */
 export function buildProceduralPark() {
   const palette = getPalette();
+  const registry = createTextureRegistry();
   const root = new THREE.Group();
-  /** @type {Map<string, THREE.Object3D>} */
-  const warehouseMap = new Map();
 
-  // Distribución de las bodegas en fila, con su frente alineado en z = ROW_FRONT.
-  const ROW_FRONT = -8;
-  const footprints = warehouses.map((warehouse) =>
-    footprintFromArea(warehouse.areaSquareMeters)
+  const nave = buildWarehouseNave({ warehouses, palette, registry });
+  root.add(nave.group);
+
+  const halfLength = nave.layout.length / 2;
+  const patioStartX = halfLength;
+  const patioEndX = patioStartX + SITE.patioWidth;
+  const roadEndX = patioEndX + SITE.roadRunEast;
+  const accessEndX = roadEndX + SITE.accessRunEast;
+  const highwayX = accessEndX + SITE.highwayGapEast;
+
+  addGround(root, palette, { halfLength, highwayX });
+  addApron(root, registry, nave.layout);
+  addPatioAndRoad(root, { patioStartX, patioEndX, roadEndX, accessEndX });
+  addExistingPhase(root, palette, { patioEndX });
+  addGateAndHighway(root, registry, palette, { roadEndX, accessEndX, highwayX });
+  addTrucks(root, palette, nave.layout);
+  addLightPoles(root, palette, { halfLength, roadEndX });
+
+  root.add(
+    createPerimeterWall(palette, {
+      minX: -halfLength - SITE.perimeterMargin,
+      maxX: accessEndX,
+      minZ: -NAVE_DEPTH - SITE.perimeterMargin,
+      maxZ: SITE.existingGapZ + APRON_DEPTH + SITE.existingDepth + SITE.perimeterMargin,
+      openingZ: ROAD_CENTER_Z,
+      openingWidth: BANDS.road + 6,
+    })
   );
-  const totalWidth =
-    footprints.reduce((sum, footprint) => sum + footprint.width, 0) +
-    WAREHOUSE_GAP * (warehouses.length - 1);
 
-  let cursorX = -totalWidth / 2;
-  let maxDepth = 0;
-  warehouses.forEach((warehouse, index) => {
-    const footprint = footprints[index];
-    const warehouseGroup = createWarehouse(warehouse, palette);
-    warehouseGroup.position.set(
-      cursorX + footprint.width / 2,
-      0,
-      ROW_FRONT - footprint.depth / 2
-    );
-    root.add(warehouseGroup);
-    warehouseMap.set(warehouse.id, warehouseGroup);
-    cursorX += footprint.width + WAREHOUSE_GAP;
-    maxDepth = Math.max(maxDepth, footprint.depth);
-  });
+  const siteWidth = highwayX + SITE.highwayWidth + halfLength + SITE.perimeterMargin;
 
-  // Terreno.
-  const groundSize = Math.max(totalWidth + PERIMETER_MARGIN * 2 + 60, 260);
-  const ground = new THREE.Mesh(
-    new THREE.PlaneGeometry(groundSize, groundSize),
-    new THREE.MeshStandardMaterial({ color: palette.surface, roughness: 1 })
-  );
-  ground.rotation.x = -Math.PI / 2;
-  ground.receiveShadow = true;
-  root.add(ground);
-
-  // Vía interna de doble sentido, frente a las bodegas.
-  const road = createFlatStrip(totalWidth + 20, 14, palette.ink);
-  road.position.set(0, 0.15, ROW_FRONT + 14);
-  root.add(road);
-
-  // Patio de maniobras, frente a la vía.
-  const patio = createFlatStrip(totalWidth * 0.6, 26, palette.silver);
-  patio.position.set(-totalWidth * 0.1, 0.15, ROW_FRONT + 36);
-  root.add(patio);
-
-  // Garita de acceso, al costado del ingreso.
-  const gate = makeBox(8, 5, 8, palette.green, { metalness: 0.1 });
-  gate.position.set(-totalWidth / 2 - 6, 2.5, ROW_FRONT + 50);
-  root.add(gate);
-
-  // Autopista Los Altos, al frente y más ancha que el parque.
-  const highway = createFlatStrip(groundSize, 18, palette.silver);
-  highway.position.set(0, 0.16, ROW_FRONT + 66);
-  root.add(highway);
-  const laneLine = createFlatStrip(groundSize, 0.6, palette.surface);
-  laneLine.position.set(0, 0.32, ROW_FRONT + 66);
-  root.add(laneLine);
-
-  // Acceso desde la autopista hasta la garita.
-  const accessRoad = createFlatStrip(10, 20, palette.ink);
-  accessRoad.position.set(-totalWidth / 2 - 6, 0.15, ROW_FRONT + 56);
-  root.add(accessRoad);
-
-  // Muro perimetral con una abertura en el frente (ingreso).
-  addPerimeter(root, palette, {
-    width: totalWidth + PERIMETER_MARGIN * 2,
-    depth: maxDepth + 70,
-    frontZ: ROW_FRONT + 44,
-    backZ: ROW_FRONT - maxDepth - PERIMETER_MARGIN,
-  });
-
-  /**
-   * Libera geometrías y materiales del modelo.
-   * @returns {void}
-   */
-  function dispose() {
-    root.traverse((node) => {
-      if (node instanceof THREE.Mesh || node instanceof THREE.LineSegments) {
-        node.geometry.dispose();
-        const material = node.material;
-        if (Array.isArray(material)) {
-          material.forEach((item) => item.dispose());
-        } else {
-          material.dispose();
+  return {
+    object: root,
+    warehouses: nave.warehouses,
+    groundSize: siteWidth,
+    lighting: {
+      radius: nave.layout.length * 0.75,
+      focus: new THREE.Vector3(0, 0, -NAVE_DEPTH / 2),
+    },
+    framing: {
+      // La nave y su vía: lo que el visitante viene a ver. La autopista queda
+      // fuera del encuadre inicial, pero sigue ahí al alejarse.
+      center: new THREE.Vector3(halfLength * 0.1, 0, -NAVE_DEPTH / 2 + APRON_DEPTH / 2),
+      radius: nave.layout.length * 0.62,
+    },
+    landmarks: {
+      highway: new THREE.Vector3(highwayX, 0, ROAD_CENTER_Z),
+      access: new THREE.Vector3((roadEndX + accessEndX) / 2, 0, ROAD_CENTER_Z),
+      gate: new THREE.Vector3(roadEndX, 2, ROAD_CENTER_Z - 6),
+      patio: new THREE.Vector3((patioStartX + patioEndX) / 2, 0, APRON_DEPTH / 2),
+      road: new THREE.Vector3(halfLength * 0.4, 0, ROAD_CENTER_Z),
+      warehouses: new THREE.Vector3(0, WALL_HEIGHT * 0.6, 0),
+    },
+    dispose() {
+      root.traverse((node) => {
+        if (node instanceof THREE.Mesh || node instanceof THREE.LineSegments) {
+          node.geometry.dispose();
+          const material = node.material;
+          if (Array.isArray(material)) {
+            material.forEach((item) => item.dispose());
+          } else {
+            material.dispose();
+          }
         }
-      }
-    });
-  }
-
-  // Puntos de referencia para la cámara del recorrido (coordenadas del mundo).
-  const landmarks = {
-    highway: new THREE.Vector3(0, 0, ROW_FRONT + 66),
-    access: new THREE.Vector3(-totalWidth / 2 - 6, 0, ROW_FRONT + 56),
-    gate: new THREE.Vector3(-totalWidth / 2 - 6, 2.5, ROW_FRONT + 50),
-    patio: new THREE.Vector3(-totalWidth * 0.1, 0, ROW_FRONT + 36),
-    road: new THREE.Vector3(0, 0, ROW_FRONT + 14),
-    warehouses: new THREE.Vector3(0, WALL_HEIGHT, ROW_FRONT - maxDepth / 2),
+      });
+      registry.disposeAll();
+    },
   };
-
-  return { object: root, warehouses: warehouseMap, groundSize, landmarks, dispose };
 }
 
 /**
- * Agrega el muro perimetral como cuatro segmentos, dejando una abertura frontal.
- * @param {THREE.Group} root - Grupo raíz del parque.
+ * Agrega el terreno natural sobre el que se asienta todo el parque.
+ * @param {THREE.Group} root - Raíz del modelo.
  * @param {ReturnType<typeof getPalette>} palette - Paleta del mapa.
- * @param {{ width: number, depth: number, frontZ: number, backZ: number }} bounds - Límites del muro.
+ * @param {{ halfLength: number, highwayX: number }} bounds - Extensión del sitio.
  * @returns {void}
  */
-function addPerimeter(root, palette, bounds) {
-  const WALL = { height: 3, thickness: 1 };
-  const left = -bounds.width / 2;
-  const right = bounds.width / 2;
-  const centerZ = (bounds.frontZ + bounds.backZ) / 2;
+function addGround(root, palette, bounds) {
+  const size = (bounds.highwayX + bounds.halfLength) * 2.4;
+  // Tierra: plata de la paleta virada hacia el verde, para que el parque no se
+  // confunda con el fondo claro de la escena.
+  const terrain = new THREE.Color(palette.silver).lerp(
+    new THREE.Color(palette.green),
+    0.55
+  );
+  const ground = new THREE.Mesh(
+    new THREE.PlaneGeometry(size, size),
+    new THREE.MeshStandardMaterial({ color: terrain, roughness: 1 })
+  );
+  ground.rotation.x = -Math.PI / 2;
+  ground.position.set(bounds.highwayX / 2, -0.05, 10);
+  ground.receiveShadow = true;
+  root.add(ground);
+}
 
-  /**
-   * Crea un tramo de muro.
-   * @param {number} width - Ancho (X).
-   * @param {number} depth - Fondo (Z).
-   * @param {number} x - Posición X del centro.
-   * @param {number} z - Posición Z del centro.
-   * @returns {THREE.Mesh} Tramo de muro.
-   */
-  function wallSegment(width, depth, x, z) {
-    const mesh = makeBox(width, WALL.height, depth, palette.greenDeep, {
-      metalness: 0.05,
-    });
-    mesh.position.set(x, WALL.height / 2, z);
-    return mesh;
+/**
+ * Agrega el pavimento señalizado frente a la nave: andén con línea amarilla,
+ * bahías de parqueo, pasos de cebra y flechas de doble sentido.
+ * @param {THREE.Group} root - Raíz del modelo.
+ * @param {import('./site-textures.js').TextureRegistry} registry - Registro de texturas.
+ * @param {import('./warehouse-nave.js').NaveLayout} layout - Medidas de la nave.
+ * @returns {void}
+ */
+function addApron(root, registry, layout) {
+  const texture = createApronTexture(registry, {
+    lengthMeters: layout.length,
+    bands: BANDS,
+    doorOffsets: layout.doorOffsets,
+    moduleEdges: layout.moduleEdges,
+  });
+  const material = new THREE.MeshStandardMaterial({ map: texture, roughness: 1 });
+  root.add(
+    createPavement(layout.length, APRON_DEPTH, material, [0, 0.02, APRON_DEPTH / 2])
+  );
+}
+
+/**
+ * Agrega el patio de maniobras y la continuación de la vía interna hacia el este.
+ * @param {THREE.Group} root - Raíz del modelo.
+ * @param {{ patioStartX: number, patioEndX: number, roadEndX: number, accessEndX: number }} bounds - Tramos.
+ * @returns {void}
+ */
+function addPatioAndRoad(root, bounds) {
+  const concrete = new THREE.MeshStandardMaterial({ color: '#b4b8b7', roughness: 1 });
+  const asphalt = new THREE.MeshStandardMaterial({ color: '#4b4f52', roughness: 1 });
+
+  const patioWidth = bounds.patioEndX - bounds.patioStartX;
+  root.add(
+    createPavement(patioWidth, APRON_DEPTH + 8, concrete, [
+      (bounds.patioStartX + bounds.patioEndX) / 2,
+      0.02,
+      APRON_DEPTH / 2 - 4,
+    ])
+  );
+
+  const roadRun = bounds.accessEndX - bounds.patioEndX;
+  root.add(
+    createPavement(roadRun, BANDS.road, asphalt, [
+      (bounds.patioEndX + bounds.accessEndX) / 2,
+      0.02,
+      ROAD_CENTER_Z,
+    ])
+  );
+
+  // Parqueo de clientes, entre la vía y la fase existente.
+  const parkingRun = bounds.roadEndX - bounds.patioEndX - 20;
+  root.add(
+    createPavement(parkingRun, 7, concrete, [
+      bounds.patioEndX + 10 + parkingRun / 2,
+      0.02,
+      ROAD_CENTER_Z + BANDS.road / 2 + 3.5,
+    ])
+  );
+}
+
+/**
+ * Agrega la nave de la fase existente, al noreste de Fase 2.
+ * @param {THREE.Group} root - Raíz del modelo.
+ * @param {ReturnType<typeof getPalette>} palette - Paleta del mapa.
+ * @param {{ patioEndX: number }} bounds - Origen del edificio.
+ * @returns {void}
+ */
+function addExistingPhase(root, palette, bounds) {
+  const building = createExistingPhase(palette, {
+    width: SITE.existingWidth,
+    depth: SITE.existingDepth,
+  });
+  building.position.set(
+    bounds.patioEndX + SITE.existingWidth / 2,
+    0,
+    APRON_DEPTH + SITE.existingGapZ + SITE.existingDepth / 2
+  );
+  root.add(building);
+}
+
+/**
+ * Agrega la garita de control, el acceso vehicular y la Autopista Los Altos.
+ * @param {THREE.Group} root - Raíz del modelo.
+ * @param {import('./site-textures.js').TextureRegistry} registry - Registro de texturas.
+ * @param {ReturnType<typeof getPalette>} palette - Paleta del mapa.
+ * @param {{ roadEndX: number, accessEndX: number, highwayX: number }} bounds - Tramos.
+ * @returns {void}
+ */
+function addGateAndHighway(root, registry, palette, bounds) {
+  const gate = createGuardHouse(palette);
+  gate.position.set(bounds.roadEndX, 0, ROAD_CENTER_Z - BANDS.road / 2 - 3);
+  root.add(gate);
+
+  const highway = createHighway(registry, {
+    width: SITE.highwayWidth,
+    length: SITE.highwayLength,
+  });
+  highway.position.set(bounds.highwayX, 0.03, ROAD_CENTER_Z);
+  root.add(highway);
+
+  // Tramo de acceso entre la garita y la autopista.
+  const accessRun = bounds.highwayX - bounds.accessEndX + SITE.highwayWidth / 2;
+  root.add(
+    createPavement(
+      accessRun,
+      BANDS.road,
+      new THREE.MeshStandardMaterial({ color: '#4b4f52', roughness: 1 }),
+      [bounds.accessEndX + accessRun / 2, 0.02, ROAD_CENTER_Z]
+    )
+  );
+}
+
+/**
+ * Estaciona cabezales con contenedor frente a algunos portones, como en los
+ * renders del proyecto, para dar escala a la nave.
+ * @param {THREE.Group} root - Raíz del modelo.
+ * @param {ReturnType<typeof getPalette>} palette - Paleta del mapa.
+ * @param {import('./warehouse-nave.js').NaveLayout} layout - Medidas de la nave.
+ * @returns {void}
+ */
+function addTrucks(root, palette, layout) {
+  const PARKED_AT = [0, 2];
+  PARKED_AT.forEach((index) => {
+    const centerX = layout.moduleCenters[index];
+    if (centerX === undefined) {
+      return;
+    }
+    const truck = createTruck(palette);
+    // De frente al portón: el morro apunta hacia la nave (−Z).
+    truck.rotation.y = Math.PI;
+    truck.position.set(centerX, 0, BANDS.walkway + 1.5);
+    root.add(truck);
+  });
+}
+
+/**
+ * Siembra postes de iluminación a lo largo de la vía interna.
+ * @param {THREE.Group} root - Raíz del modelo.
+ * @param {ReturnType<typeof getPalette>} palette - Paleta del mapa.
+ * @param {{ halfLength: number, roadEndX: number }} bounds - Extensión de la vía.
+ * @returns {void}
+ */
+function addLightPoles(root, palette, bounds) {
+  const SPACING = 42;
+  const z = ROAD_CENTER_Z + BANDS.road / 2 + 1.5;
+  for (let x = -bounds.halfLength + 10; x < bounds.roadEndX; x += SPACING) {
+    const pole = createLightPole(palette);
+    pole.position.set(x, 0, z);
+    pole.rotation.y = Math.PI;
+    root.add(pole);
   }
-
-  const sideDepth = bounds.frontZ - bounds.backZ;
-  root.add(wallSegment(bounds.width, WALL.thickness, 0, bounds.backZ)); // fondo
-  root.add(wallSegment(WALL.thickness, sideDepth, left, centerZ)); // izquierda
-  root.add(wallSegment(WALL.thickness, sideDepth, right, centerZ)); // derecha
-
-  // Frente en dos tramos, con una abertura central para el ingreso.
-  const openingWidth = bounds.width * 0.22;
-  const frontSegment = (bounds.width - openingWidth) / 2;
-  const offset = openingWidth / 2 + frontSegment / 2;
-  root.add(wallSegment(frontSegment, WALL.thickness, -offset, bounds.frontZ));
-  root.add(wallSegment(frontSegment, WALL.thickness, offset, bounds.frontZ));
 }

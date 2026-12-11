@@ -13,7 +13,7 @@
 
 import * as THREE from 'three';
 import { createRenderer, createScene } from './scene.js';
-import { createCamera, createControls, frameObject } from './camera.js';
+import { createCamera, createControls, frameSite } from './camera.js';
 import { addLights } from './lights.js';
 import { loadParkModel } from './models/index.js';
 import { setupInteractions } from './interactions.js';
@@ -51,8 +51,8 @@ export async function createSiteMap3d(host) {
 
   const model = await loadParkModel();
   scene.add(model.object);
-  addLights(scene, model.groundSize);
-  frameObject(camera, controls, model.object);
+  addLights(scene, model.lighting);
+  frameSite(camera, controls, model.framing);
 
   const interactions = setupInteractions({ camera, domElement: canvas, model });
 

@@ -16,6 +16,12 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 /** Proporción de píxeles máxima, para no sobrecargar pantallas de alta densidad. */
 const MAX_PIXEL_RATIO = 2;
 
+/** Distancia, en metros, a la que la neblina empieza a actuar. */
+const FOG_NEAR_METERS = 320;
+
+/** Distancia, en metros, a la que la neblina es total. */
+const FOG_FAR_METERS = 820;
+
 /**
  * Crea el renderer WebGL configurado para el mapa.
  * @param {HTMLCanvasElement} canvas - Canvas donde se dibuja.
@@ -31,7 +37,7 @@ export function createRenderer(canvas, width, height) {
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1;
+  renderer.toneMappingExposure = 0.95;
   return renderer;
 }
 
@@ -43,7 +49,10 @@ export function createRenderer(canvas, width, height) {
  */
 export function createScene(renderer, backgroundColor) {
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(backgroundColor);
+  const background = new THREE.Color(backgroundColor);
+  scene.background = background;
+  // Neblina del color del fondo: disuelve el borde del terreno en el horizonte.
+  scene.fog = new THREE.Fog(background, FOG_NEAR_METERS, FOG_FAR_METERS);
 
   // RoomEnvironment da reflejos realistas sin cargar un archivo HDR.
   const pmrem = new THREE.PMREMGenerator(renderer);

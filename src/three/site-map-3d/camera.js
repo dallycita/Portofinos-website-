@@ -43,23 +43,26 @@ export function createControls(camera, domElement) {
 }
 
 /**
- * Encuadra la cámara y los controles alrededor de un objeto, centrando su caja.
+ * Encuadra la cámara sobre la zona de interés del parque.
+ *
+ * No se encuadra la caja completa del modelo: incluye la autopista y los
+ * baldíos, y dejaría la nave diminuta en el centro. El modelo dice qué mirar.
  * @param {THREE.PerspectiveCamera} camera - Cámara a encuadrar.
  * @param {OrbitControls} controls - Controles cuyo objetivo se centra.
- * @param {THREE.Object3D} object - Objeto a encuadrar.
+ * @param {import('./models/procedural-model.js').ModelFraming} framing - Zona a encuadrar.
  * @returns {void}
  */
-export function frameObject(camera, controls, object) {
-  const box = new THREE.Box3().setFromObject(object);
-  const size = box.getSize(new THREE.Vector3());
-  const center = box.getCenter(new THREE.Vector3());
+export function frameSite(camera, controls, framing) {
+  const { center, radius } = framing;
+  const distance = radius * 1.5;
 
-  const maxSize = Math.max(size.x, size.z);
-  const distance = maxSize * 1.4;
-
-  camera.position.set(center.x + distance * 0.7, distance * 0.65, center.z + distance);
-  camera.near = Math.max(distance / 100, 0.5);
-  camera.far = distance * 10;
+  camera.position.set(
+    center.x + distance * 0.55,
+    distance * 0.52,
+    center.z + distance * 0.8
+  );
+  camera.near = 0.5;
+  camera.far = distance * 14;
   camera.updateProjectionMatrix();
 
   controls.target.copy(center);

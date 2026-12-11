@@ -14,28 +14,37 @@ import * as THREE from 'three';
 
 /**
  * Agrega la iluminación a la escena y configura las sombras.
+ *
+ * El frustum de sombras no cubre todo el terreno (sería malgastar el mapa de
+ * sombras en la autopista y los baldíos): se concentra alrededor de la nave,
+ * que es donde el detalle se mira de cerca.
  * @param {THREE.Scene} scene - Escena a iluminar.
- * @param {number} groundSize - Tamaño aproximado del terreno, para dimensionar
- *   la cámara de sombras de la luz direccional.
+ * @param {import('./models/procedural-model.js').ModelLighting} lighting -
+ *   Radio a cubrir con sombras y punto al que apunta el sol.
  * @returns {void}
  */
-export function addLights(scene, groundSize) {
-  const sun = new THREE.DirectionalLight(0xffffff, 2.2);
-  sun.position.set(groundSize * 0.6, groundSize * 0.9, groundSize * 0.4);
+export function addLights(scene, lighting) {
+  const { radius, focus } = lighting;
+
+  const sun = new THREE.DirectionalLight(0xfff6e8, 2.4);
+  // Sol de media tarde: rasante desde el suroeste, que marca el relieve del techo.
+  sun.position.set(focus.x - radius * 0.9, radius * 1.1, focus.z + radius * 0.75);
+  sun.target.position.copy(focus);
   sun.castShadow = true;
 
-  // Frustum de sombras ajustado al terreno para sombras nítidas pero suaves.
-  const half = groundSize * 0.7;
-  sun.shadow.camera.left = -half;
-  sun.shadow.camera.right = half;
-  sun.shadow.camera.top = half;
-  sun.shadow.camera.bottom = -half;
+  sun.shadow.camera.left = -radius;
+  sun.shadow.camera.right = radius;
+  sun.shadow.camera.top = radius;
+  sun.shadow.camera.bottom = -radius;
   sun.shadow.camera.near = 1;
-  sun.shadow.camera.far = groundSize * 3;
+  sun.shadow.camera.far = radius * 4;
   sun.shadow.mapSize.set(2048, 2048);
-  sun.shadow.bias = -0.0005;
+  sun.shadow.normalBias = 0.05;
+  sun.shadow.bias = -0.0004;
   scene.add(sun);
+  scene.add(sun.target);
 
-  const hemisphere = new THREE.HemisphereLight(0xffffff, 0x8d9a94, 0.6);
+  // Relleno frío del cielo, para que las sombras no se cierren en negro.
+  const hemisphere = new THREE.HemisphereLight(0xdceaf5, 0x8d9a94, 0.75);
   scene.add(hemisphere);
 }

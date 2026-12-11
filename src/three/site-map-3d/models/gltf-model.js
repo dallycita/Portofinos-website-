@@ -145,5 +145,22 @@ export async function loadGltfPark(url) {
     });
   }
 
-  return { object: root, warehouses: warehouseMap, groundSize, landmarks, dispose };
+  // Las sombras se enfocan en el volumen construido, no en todo el terreno.
+  const lighting = {
+    radius: Math.max(size.x, size.z) * 0.6,
+    focus: center.clone().setY(0),
+  };
+
+  // Sin nodos con nombre, lo mejor que se puede encuadrar es el modelo entero.
+  const framing = { center: center.clone().setY(0), radius: groundSize * 0.55 };
+
+  return {
+    object: root,
+    warehouses: warehouseMap,
+    groundSize,
+    lighting,
+    framing,
+    landmarks,
+    dispose,
+  };
 }
