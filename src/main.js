@@ -54,6 +54,7 @@ import { setupMagneticButtons } from './animations/magnetic-buttons.js';
 import { setupCardTilt } from './animations/card-tilt.js';
 import { setupHorizontalGallery } from './animations/horizontal-gallery.js';
 import { setupGalleryScenes } from './animations/gallery-scenes.js';
+import { setupTextFill } from './animations/text-fill.js';
 import { setupFloatingMedia } from './animations/floating-media.js';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { query } from './utils/dom.js';
@@ -145,6 +146,7 @@ function setupInteractions(header) {
   safeRun('tilt de tarjetas', features.warehouseTilt, setupCardTilt);
   safeRun('galería horizontal', features.horizontalGallery, setupHorizontalGallery);
   safeRun('secuencia de galería', features.galleryScenes, setupGalleryScenes);
+  safeRun('llenado de la cita', features.textFill, setupTextFill);
   safeRun('medio flotante', features.idealFloatingImage, setupFloatingMedia);
   safeRun('recorrido 3D', features.scrollJourney3d, setupScrollJourney);
 }

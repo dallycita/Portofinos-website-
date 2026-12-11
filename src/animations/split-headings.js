@@ -24,10 +24,10 @@ import { prefersReducedMotion } from '../utils/environment.js';
 gsap.registerPlugin(ScrollTrigger);
 
 /** Titulares a animar: encabezados de sección y frase de marca. */
-const HEADING_SELECTOR = '.section-heading__title, .brand-statement__text';
+const HEADING_SELECTOR = '.section-heading__title';
 
 /** Palabra protagonista dentro del titular (el cierre atenuado o en itálica). */
-const ACCENT_SELECTOR = '.section-heading__title-accent, .brand-statement__text-accent';
+const ACCENT_SELECTOR = '.section-heading__title-accent';
 
 /** Línea decorativa que acompaña al encabezado de sección. */
 const RULE_SELECTOR = '.section-heading__rule';
