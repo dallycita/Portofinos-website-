@@ -27,13 +27,13 @@ const FOG_NEAR_METERS = 220;
 const FOG_FAR_METERS = 620;
 
 /** Ancho en píxeles del lienzo del cielo. */
-const SKY_WIDTH = 1024;
+const SKY_WIDTH = 2048;
 
 /** Alto en píxeles del lienzo del cielo. */
-const SKY_GRADIENT_HEIGHT = 512;
+const SKY_GRADIENT_HEIGHT = 1024;
 
 /** Cuántos cúmulos se dibujan sobre el degradado. */
-const CLOUD_COUNT = 16;
+const CLOUD_COUNT = 30;
 
 /**
  * Cielo de los renders: azul franco en lo alto, que se abre hacia un horizonte
@@ -57,39 +57,89 @@ export const HAZE_COLOR = 0xd9e3e4;
 const SKY_HORIZON_STOP = 0.46;
 
 /**
- * Dibuja los cúmulos del cielo: montones de manchas blandas, más pequeños y
- * más tenues según bajan hacia el horizonte, como se ven en los renders.
- * @param {CanvasRenderingContext2D} context - Contexto del lienzo del cielo.
+ * Dibuja un cúmulo: varias bolas blandas apoyadas en una base plana, que es lo
+ * que distingue una nube de una mancha de niebla.
+ * @param {CanvasRenderingContext2D} context - Contexto del lienzo.
+ * @param {number} centerX - Centro de la nube, en píxeles.
+ * @param {number} baseY - Altura de la base plana, en píxeles.
+ * @param {number} scale - Tamaño de la nube, en píxeles.
+ * @param {number} alpha - Opacidad del núcleo (0 a 1).
  * @returns {void}
  */
-function drawClouds(context) {
+function drawCloud(context, centerX, baseY, scale, alpha) {
+  context.save();
+  // Recorte por la base: las bolas se cortan en plano, como un cúmulo real.
+  context.beginPath();
+  context.rect(centerX - scale * 3, baseY - scale * 2.4, scale * 6, scale * 2.4);
+  context.clip();
+  for (let puff = 0; puff < 7; puff += 1) {
+    const spread = (puff / 6 - 0.5) * 2;
+    const offsetX = spread * scale * 1.7;
+    const lift = (1 - Math.abs(spread) ** 1.4) * scale * 0.82;
+    const radius = scale * (0.48 + (1 - Math.abs(spread)) * 0.5);
+    const blob = context.createRadialGradient(
+      centerX + offsetX,
+      baseY - lift,
+      radius * 0.2,
+      centerX + offsetX,
+      baseY - lift,
+      radius
+    );
+    blob.addColorStop(0, `rgba(255, 255, 255, ${alpha.toFixed(3)})`);
+    blob.addColorStop(0.62, `rgba(246, 249, 252, ${(alpha * 0.72).toFixed(3)})`);
+    blob.addColorStop(1, 'rgba(226, 235, 243, 0)');
+    context.fillStyle = blob;
+    context.beginPath();
+    context.arc(centerX + offsetX, baseY - lift, radius, 0, Math.PI * 2);
+    context.fill();
+  }
+  context.restore();
+}
+
+/**
+ * Crea la cúpula del cielo: una esfera vista por dentro.
+ *
+ * Las nubes iban pintadas sobre el fondo de la pantalla y se arrastraban con la
+ * cámara como manchas blancas. En una cúpula están en el mundo: se quedan donde
+ * están, se acercan al horizonte en perspectiva y se ven como nubes.
+ * @param {number} radius - Radio de la cúpula, en metros.
+ * @returns {THREE.Mesh} Cúpula lista para añadir a la escena.
+ */
+export function createSkyDome(radius) {
+  const canvas = document.createElement('canvas');
+  canvas.width = SKY_WIDTH;
+  canvas.height = SKY_GRADIENT_HEIGHT;
+  const context = /** @type {CanvasRenderingContext2D} */ (canvas.getContext('2d'));
+
+  // El lienzo envuelve la esfera: arriba el cenit, abajo el horizonte.
+  const gradient = context.createLinearGradient(0, 0, 0, SKY_GRADIENT_HEIGHT);
+  gradient.addColorStop(0, SKY_TOP_COLOR);
+  gradient.addColorStop(0.46, SKY_MID_COLOR);
+  gradient.addColorStop(0.82, `#${new THREE.Color(HAZE_COLOR).getHexString()}`);
+  gradient.addColorStop(1, `#${new THREE.Color(HAZE_COLOR).getHexString()}`);
+  context.fillStyle = gradient;
+  context.fillRect(0, 0, SKY_WIDTH, SKY_GRADIENT_HEIGHT);
+
   for (let index = 0; index < CLOUD_COUNT; index += 1) {
     // Reparto fijo (sin azar) para que el cielo salga igual en cada carga.
-    const across = ((index * 0.3819) % 1) * SKY_WIDTH;
-    const depth = ((index * 0.2794 + 0.13) % 1) ** 1.6;
-    const height = SKY_GRADIENT_HEIGHT * (0.03 + depth * 0.22);
-    const scale = (1 - depth) * 46 + 10;
-    const alpha = 0.46 - depth * 0.3;
-    for (let puff = 0; puff < 5; puff += 1) {
-      const offsetX = (puff - 2) * scale * 0.68;
-      const offsetY = Math.sin(index + puff) * scale * 0.22;
-      const radius = scale * (0.7 + Math.cos(index * 2 + puff) * 0.26);
-      const blob = context.createRadialGradient(
-        across + offsetX,
-        height + offsetY,
-        0,
-        across + offsetX,
-        height + offsetY,
-        radius
-      );
-      blob.addColorStop(0, `rgba(255, 255, 255, ${alpha.toFixed(3)})`);
-      blob.addColorStop(1, 'rgba(255, 255, 255, 0)');
-      context.fillStyle = blob;
-      context.beginPath();
-      context.arc(across + offsetX, height + offsetY, radius, 0, Math.PI * 2);
-      context.fill();
-    }
+    const centerX = ((index * 0.3819) % 1) * SKY_WIDTH;
+    const depth = ((index * 0.2794 + 0.13) % 1) ** 1.3;
+    const baseY = SKY_GRADIENT_HEIGHT * (0.14 + depth * 0.5);
+    const scale = (1 - depth) * 34 + 11;
+    drawCloud(context, centerX, baseY, scale, 0.95 - depth * 0.45);
   }
+
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  return new THREE.Mesh(
+    new THREE.SphereGeometry(radius, 48, 24),
+    new THREE.MeshBasicMaterial({
+      map: texture,
+      side: THREE.BackSide,
+      depthWrite: false,
+      fog: false,
+    })
+  );
 }
 
 /**
@@ -114,7 +164,6 @@ function createSkyTexture(horizonColor) {
   gradient.addColorStop(1, horizon);
   context.fillStyle = gradient;
   context.fillRect(0, 0, SKY_WIDTH, SKY_GRADIENT_HEIGHT);
-  drawClouds(context);
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
   return texture;

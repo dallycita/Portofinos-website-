@@ -22,6 +22,7 @@
 
 import * as THREE from 'three';
 import { getPalette } from '../config.js';
+import { createSkyDome } from '../scene.js';
 import { warehouses } from '../../../data/warehouses.js';
 import { createApronTexture, createTextureRegistry } from './site-textures.js';
 import { buildWarehouseNave, NAVE_DEPTH, WALL_HEIGHT } from './warehouse-nave.js';
@@ -45,6 +46,9 @@ import {
  * al moverse la cámara aparecían y desaparecían líneas de la nada. Cada losa
  * va ahora en su propia cota, imperceptible a la vista.
  */
+/** Media anchura libre a cada lado de la vía de acceso, en metros. */
+const ACCESS_CLEARANCE = 22;
+
 /** Separación del cinturón de árboles respecto al muro, en metros. */
 const TREE_BELT_MARGIN = 10;
 
@@ -175,7 +179,24 @@ export function buildProceduralPark() {
       openingWidth: BANDS.road + 6,
     })
   );
-  root.add(createTreeBelt(siteBounds, TREE_BELT_MARGIN));
+  // La arboleda no puede invadir la calzada: se dejan libres el corredor de
+  // acceso desde la autopista y la franja de la autopista misma.
+  root.add(
+    createTreeBelt(siteBounds, TREE_BELT_MARGIN, [
+      {
+        minX: roadEndX - 10,
+        maxX: highwayX + SITE.highwayWidth,
+        minZ: ROAD_CENTER_Z - ACCESS_CLEARANCE,
+        maxZ: ROAD_CENTER_Z + ACCESS_CLEARANCE,
+      },
+      {
+        minX: highwayX - SITE.highwayWidth,
+        maxX: highwayX + SITE.highwayWidth,
+        minZ: -HORIZON_RADIUS,
+        maxZ: HORIZON_RADIUS,
+      },
+    ])
+  );
 
   // Bordillo amarillo al filo del andén, como en los renders.
   root.add(
@@ -188,7 +209,9 @@ export function buildProceduralPark() {
 
   const siteWidth = highwayX + SITE.highwayWidth + halfLength + SITE.perimeterMargin;
 
-  // Cerros al fondo: cierran el valle antes de que la neblina se acabe.
+  // Cerros al fondo: cierran el valle antes de que la neblina se acabe, y la
+  // cúpula del cielo por detrás de ellos.
+  root.add(createSkyDome(HORIZON_RADIUS * 1.7));
   root.add(createDistantHills(registry, HORIZON_RADIUS));
 
   return {

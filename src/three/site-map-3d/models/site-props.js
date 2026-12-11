@@ -309,18 +309,47 @@ const HORIZON_CANVAS_HEIGHT = 256;
 
 /** @type {HorizonRidge[]} */
 const HORIZON_RIDGES = [
-  { color: '#9aafb8', top: 0.55, amplitude: 0.17, bumps: 4, seed: 0.3 },
-  { color: '#8aa189', top: 0.66, amplitude: 0.2, bumps: 6, seed: 1.7 },
+  { color: '#aebfc9', top: 0.5, amplitude: 0.21, bumps: 3, seed: 0.3 },
+  { color: '#8ea3a6', top: 0.62, amplitude: 0.23, bumps: 5, seed: 1.7 },
+  { color: '#728c74', top: 0.73, amplitude: 0.19, bumps: 8, seed: 3.1 },
   {
-    color: '#6f8a66',
-    top: 0.78,
-    amplitude: 0.16,
-    bumps: 9,
-    seed: 3.1,
+    color: '#5d7a58',
+    top: 0.84,
+    amplitude: 0.13,
+    bumps: 13,
+    seed: 4.9,
     trees: true,
-    treeColor: '#55714f',
+    treeColor: '#4a6646',
   },
 ];
+
+/** Octavas del perfil de una cresta: cada una más corta y más baja. */
+const RIDGE_OCTAVES = [
+  { frequency: 1, weight: 0.52 },
+  { frequency: 2.3, weight: 0.26 },
+  { frequency: 4.7, weight: 0.14 },
+  { frequency: 9.1, weight: 0.08 },
+];
+
+/**
+ * Altura del perfil de una cresta en un punto, de -1 a 1.
+ *
+ * Son cuatro ondas superpuestas, cada una del doble de frecuencia y la mitad de
+ * peso que la anterior: así la silueta tiene laderas largas y quiebres cortos,
+ * en vez de la ondulación regular de un seno.
+ * @param {number} turn - Posición a lo largo del horizonte, en radianes.
+ * @param {HorizonRidge} ridge - Perfil de la cresta.
+ * @returns {number} Relieve en ese punto.
+ */
+function ridgeRelief(turn, ridge) {
+  let relief = 0;
+  for (const octave of RIDGE_OCTAVES) {
+    relief +=
+      Math.sin(turn * octave.frequency + ridge.seed * octave.frequency) * octave.weight;
+  }
+  // Elevado a una potencia impar: los valles se aplanan y las cumbres se afilan.
+  return Math.sign(relief) * Math.abs(relief) ** 1.35;
+}
 
 /** Alto del telón del horizonte, en metros. */
 const HORIZON_HEIGHT = 150;
@@ -336,11 +365,9 @@ function drawRidge(context, ridge) {
   const amplitude = HORIZON_CANVAS_HEIGHT * ridge.amplitude;
   context.beginPath();
   context.moveTo(0, HORIZON_CANVAS_HEIGHT);
-  for (let x = 0; x <= HORIZON_CANVAS_WIDTH; x += 8) {
-    const angle = (x / HORIZON_CANVAS_WIDTH) * Math.PI * 2 * ridge.bumps;
-    const relief =
-      Math.sin(angle + ridge.seed) * 0.6 + Math.sin(angle * 2.3 + ridge.seed) * 0.4;
-    context.lineTo(x, baseY - relief * amplitude);
+  for (let x = 0; x <= HORIZON_CANVAS_WIDTH; x += 4) {
+    const turn = (x / HORIZON_CANVAS_WIDTH) * Math.PI * 2 * ridge.bumps;
+    context.lineTo(x, baseY - ridgeRelief(turn, ridge) * amplitude);
   }
   context.lineTo(HORIZON_CANVAS_WIDTH, HORIZON_CANVAS_HEIGHT);
   context.closePath();
@@ -353,12 +380,10 @@ function drawRidge(context, ridge) {
   // Arboleda sobre la cresta: copas pequeñas y apretadas, del tono de la
   // ladera oscurecido, que es lo que rompe la silueta de cartón.
   context.fillStyle = ridge.treeColor ?? ridge.color;
-  for (let x = 0; x <= HORIZON_CANVAS_WIDTH; x += 5) {
-    const angle = (x / HORIZON_CANVAS_WIDTH) * Math.PI * 2 * ridge.bumps;
-    const relief =
-      Math.sin(angle + ridge.seed) * 0.6 + Math.sin(angle * 2.3 + ridge.seed) * 0.4;
-    const crest = baseY - relief * amplitude;
-    const crown = 3 + Math.abs(Math.sin(x * 0.37 + ridge.seed)) * 5;
+  for (let x = 0; x <= HORIZON_CANVAS_WIDTH; x += 3) {
+    const turn = (x / HORIZON_CANVAS_WIDTH) * Math.PI * 2 * ridge.bumps;
+    const crest = baseY - ridgeRelief(turn, ridge) * amplitude;
+    const crown = 1.6 + Math.abs(Math.sin(x * 0.61 + ridge.seed)) * 2.4;
     context.beginPath();
     context.arc(x, crest, crown, 0, Math.PI * 2);
     context.fill();
@@ -400,7 +425,7 @@ export function createDistantHills(registry, radius) {
     })
   );
   // Apoyado en el suelo: la base del dibujo coincide con el nivel del terreno.
-  mesh.position.y = HORIZON_HEIGHT / 2 - HORIZON_HEIGHT * 0.12;
+  mesh.position.y = HORIZON_HEIGHT / 2 - HORIZON_HEIGHT * 0.22;
   return mesh;
 }
 
@@ -422,11 +447,13 @@ const CROWN_RADIUS = 2.6;
  * @param {{ minX: number, maxX: number, minZ: number, maxZ: number }} bounds -
  *   Caja del parque; los árboles se plantan por fuera.
  * @param {number} margin - Separación desde el muro, en metros.
+ * @param {Array<{ minX: number, maxX: number, minZ: number, maxZ: number }>} [keepClear] -
+ *   Zonas donde no se puede plantar: la vía de acceso y la autopista.
  * @returns {THREE.Group} Grupo con tronco y copa.
  * @example
- * root.add(createTreeBelt(bounds, 9));
+ * root.add(createTreeBelt(bounds, 10, [accessCorridor]));
  */
-export function createTreeBelt(bounds, margin) {
+export function createTreeBelt(bounds, margin, keepClear = []) {
   const trunkMaterial = standard(0x6b5a46, { roughness: 1 });
   const crownMaterial = standard(0x55714f, { roughness: 1 });
   const trunks = new THREE.InstancedMesh(
@@ -446,6 +473,7 @@ export function createTreeBelt(bounds, margin) {
   const halfWidth = (bounds.maxX - bounds.minX) / 2 + margin;
   const halfDepth = (bounds.maxZ - bounds.minZ) / 2 + margin;
   const matrix = new THREE.Matrix4();
+  const hidden = new THREE.Matrix4().makeScale(0, 0, 0);
 
   for (let index = 0; index < TREE_COUNT; index += 1) {
     // Reparto fijo alrededor del perímetro, con una deriva que evita la fila.
@@ -453,8 +481,18 @@ export function createTreeBelt(bounds, margin) {
     const drift = 1 + Math.sin(index * 2.7) * 0.14;
     const x = centerX + Math.cos(turn) * halfWidth * drift;
     const z = centerZ + Math.sin(turn) * halfDepth * drift;
-    const scale = 0.75 + Math.abs(Math.sin(index * 1.9)) * 0.6;
 
+    const blocked = keepClear.some(
+      (zone) => x > zone.minX && x < zone.maxX && z > zone.minZ && z < zone.maxZ
+    );
+    if (blocked) {
+      // Se deja la plaza vacía en vez de recolocar: un árbol en la calzada es
+      // peor que un hueco en la arboleda.
+      trunks.setMatrixAt(index, hidden);
+      crowns.setMatrixAt(index, hidden);
+      continue;
+    }
+    const scale = 0.75 + Math.abs(Math.sin(index * 1.9)) * 0.6;
     matrix.makeScale(scale, scale, scale);
     matrix.setPosition(x, (TRUNK_HEIGHT / 2) * scale, z);
     trunks.setMatrixAt(index, matrix);
