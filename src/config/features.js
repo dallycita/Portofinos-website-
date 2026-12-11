@@ -24,6 +24,7 @@
  * @property {boolean} warehousesCarousel - Arrastre horizontal del catálogo de bodegas.
  * @property {boolean} galleryScenes - Secuencia a pantalla completa de la galería.
  * @property {boolean} textFill - La cita de marca se llena palabra por palabra al bajar.
+ * @property {boolean} rulesReveal - Las líneas de la retícula se trazan al entrar en pantalla.
  * @property {boolean} animatedCounters - Cifras que cuentan hacia su valor.
  * @property {boolean} magneticButtons - Botones de acción con atracción sutil al cursor.
  * @property {boolean} chapterProgress - Indicador de progreso por capítulos.
@@ -59,6 +60,7 @@ export const features = {
   warehousesCarousel: true,
   galleryScenes: true,
   textFill: true,
+  rulesReveal: true,
   animatedCounters: true,
   magneticButtons: true,
   // Desactivado: la referencia no lleva navegación numerada lateral en la portada.

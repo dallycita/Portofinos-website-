@@ -7,6 +7,9 @@
 
 .brand-statement {
   position: relative;
+  /* Color único de las líneas de la retícula y escala a la que se dibujan.
+     `--rule-scale` la anima `rules-reveal`: 0 = sin trazar, 1 = completa. */
+  --brand-rule: rgba(16, 61, 47, 0.2);
   /* Ocupa toda la pantalla: la sección clara llena el viewport. */
   min-height: 100svh;
   display: flex;
@@ -61,7 +64,18 @@
   justify-content: space-between;
   gap: var(--space-2xl);
   padding-left: clamp(2rem, 1rem + 3vw, 4.5rem);
-  border-left: 1px solid rgba(16, 61, 47, 0.2);
+}
+
+/* La línea vertical de la columna de texto, trazable de arriba a abajo. */
+.brand-statement__body::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: 1px;
+  background-color: var(--brand-rule);
+  transform: scaleY(var(--rule-scale, 1));
+  transform-origin: top;
 }
 
 /* Etiqueta vertical discreta en el costado derecho. */
@@ -108,25 +122,73 @@
 
 /* --- Fila de cifras clave, encuadrada (líneas verticales + horizontales) --- */
 .brand-statement__stats {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  border-top: 1px solid rgba(16, 61, 47, 0.2);
-  border-bottom: 1px solid rgba(16, 61, 47, 0.2);
   list-style: none;
 }
 
+/* Las dos líneas horizontales que encuadran la fila, trazables de izquierda a
+   derecha. Van en posición absoluta: así no entran como celdas de la retícula. */
+.brand-statement__stats::before,
+.brand-statement__stats::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  height: 1px;
+  background-color: var(--brand-rule);
+  transform: scaleX(var(--rule-scale, 1));
+  transform-origin: left;
+}
+
+.brand-statement__stats::before {
+  top: 0;
+}
+
+.brand-statement__stats::after {
+  bottom: 0;
+}
+
 .brand-statement__stat {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--space-md);
   padding: clamp(1.25rem, 0.8rem + 1.2vw, 2rem) var(--space-lg);
-  /* Línea vertical divisoria entre cada cifra. */
-  border-left: 1px solid rgba(16, 61, 47, 0.2);
+}
+
+/* Línea vertical divisoria entre cada cifra. */
+.brand-statement__stat::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: 1px;
+  background-color: var(--brand-rule);
+  transform: scaleY(var(--rule-scale, 1));
+  transform-origin: top;
+}
+
+/* Línea horizontal de corte cuando la fila se parte en varias (pantallas
+   pequeñas); oculta mientras las cifras van en una sola fila. */
+.brand-statement__stat::after {
+  content: '';
+  position: absolute;
+  display: none;
+  inset-inline: 0;
+  top: 0;
+  height: 1px;
+  background-color: var(--brand-rule);
+  transform: scaleX(var(--rule-scale, 1));
+  transform-origin: left;
 }
 
 .brand-statement__stat:first-child {
   padding-left: 0;
-  border-left: none;
+}
+
+.brand-statement__stat:first-child::before {
+  display: none;
 }
 
 .brand-statement__stat-label {
@@ -168,7 +230,9 @@
   .brand-statement__body {
     gap: var(--space-xl);
     padding-left: 0;
-    border-left: none;
+  }
+  .brand-statement__body::before {
+    display: none;
   }
   .brand-statement__label {
     display: none;
@@ -186,10 +250,12 @@
   /* En dos columnas, la 3ª cifra abre fila: sin línea a la izquierda. */
   .brand-statement__stat:nth-child(odd) {
     padding-left: 0;
-    border-left: none;
   }
-  .brand-statement__stat:nth-child(n + 3) {
-    border-top: 1px solid rgba(16, 61, 47, 0.2);
+  .brand-statement__stat:nth-child(odd)::before {
+    display: none;
+  }
+  .brand-statement__stat:nth-child(n + 3)::after {
+    display: block;
   }
 }
 
@@ -199,9 +265,11 @@
   }
   .brand-statement__stat {
     padding-left: 0;
-    border-left: none;
   }
-  .brand-statement__stat:not(:first-child) {
-    border-top: 1px solid rgba(16, 61, 47, 0.2);
+  .brand-statement__stat::before {
+    display: none;
+  }
+  .brand-statement__stat:not(:first-child)::after {
+    display: block;
   }
 }
