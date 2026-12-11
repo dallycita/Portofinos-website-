@@ -24,6 +24,16 @@ gsap.registerPlugin(ScrollTrigger);
 let activeLenis = /** @type {Lenis | null} */ (null);
 
 /**
+ * Devuelve la instancia de Lenis en uso, si el scroll suave está activo.
+ * @returns {Lenis | null} La instancia activa, o `null`.
+ * @example
+ * getActiveLenis()?.scrollTo(0, { immediate: true });
+ */
+export function getActiveLenis() {
+  return activeLenis;
+}
+
+/**
  * Inicializa el scroll suave. Es idempotente: si ya hay una instancia, la devuelve.
  * @returns {Lenis | null} La instancia de Lenis, o `null` con movimiento reducido.
  * @example

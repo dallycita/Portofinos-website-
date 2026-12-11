@@ -39,7 +39,7 @@ import { setupPreloader } from './components/preloader.js';
 import { setupSmartHeader } from './animations/smart-header.js';
 import { setupCustomCursor } from './animations/custom-cursor.js';
 import { setupHeroIntro } from './animations/hero-intro.js';
-import { setupSmoothScroll } from './animations/smooth-scroll.js';
+import { getActiveLenis, setupSmoothScroll } from './animations/smooth-scroll.js';
 import { setupToneTransitions } from './animations/tone-transitions.js';
 import { setupScrollReveals } from './animations/scroll-reveals.js';
 import { setupMediaReveal } from './animations/media-reveal.js';
@@ -162,6 +162,22 @@ function refreshScrollOnFontsReady() {
 }
 
 /**
+ * Asegura que la página arranca arriba del todo, ya montada.
+ *
+ * No basta con poner `history.scrollRestoration` en manual: ScrollTrigger
+ * guarda su propia memoria de scroll para recolocar los pines al recalcular, y
+ * es ella la que devolvía la página al punto donde estaba antes de recargar.
+ * Además Lenis lleva su propio desplazamiento, así que hay que pararlo también.
+ * @returns {void}
+ */
+function forceStartAtTop() {
+  ScrollTrigger.clearScrollMemory('manual');
+  const lenis = getActiveLenis();
+  lenis?.scrollTo(0, { immediate: true });
+  window.scrollTo(0, 0);
+}
+
+/**
  * Inicializa el sitio: estructura primero, interacciones después.
  * @returns {void}
  */
@@ -178,6 +194,7 @@ function initSite() {
 
   const header = mountStructure(main);
   setupInteractions(header);
+  forceStartAtTop();
   refreshScrollOnFontsReady();
 }
 
