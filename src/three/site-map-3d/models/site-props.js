@@ -438,6 +438,9 @@ const TRUNK_HEIGHT = 2.2;
 /** Radio base de la copa, en metros. */
 const CROWN_RADIUS = 2.6;
 
+/** Lóbulos por copa: uno central y dos laterales. */
+const CROWN_LOBES = 3;
+
 /**
  * Planta un cinturón de árboles por fuera del muro perimetral.
  *
@@ -461,12 +464,15 @@ export function createTreeBelt(bounds, margin, keepClear = []) {
     trunkMaterial,
     TREE_COUNT
   );
+  // Tres lóbulos por copa en vez de una bola: la silueta deja de ser un globo.
+  const crownGeometry = new THREE.IcosahedronGeometry(CROWN_RADIUS, 1);
   const crowns = new THREE.InstancedMesh(
-    new THREE.IcosahedronGeometry(CROWN_RADIUS, 1),
+    crownGeometry,
     crownMaterial,
-    TREE_COUNT
+    TREE_COUNT * CROWN_LOBES
   );
   crowns.castShadow = true;
+  const lobeColor = new THREE.Color();
 
   const centerX = (bounds.minX + bounds.maxX) / 2;
   const centerZ = (bounds.minZ + bounds.maxZ) / 2;
@@ -478,7 +484,9 @@ export function createTreeBelt(bounds, margin, keepClear = []) {
   for (let index = 0; index < TREE_COUNT; index += 1) {
     // Reparto fijo alrededor del perímetro, con una deriva que evita la fila.
     const turn = (index / TREE_COUNT) * Math.PI * 2;
-    const drift = 1 + Math.sin(index * 2.7) * 0.14;
+    // La deriva solo aleja: hacia dentro metía árboles en el parque y, con la
+    // esquina, dentro de la propia nave.
+    const drift = 1 + Math.abs(Math.sin(index * 2.7)) * 0.22;
     const x = centerX + Math.cos(turn) * halfWidth * drift;
     const z = centerZ + Math.sin(turn) * halfDepth * drift;
 
@@ -489,7 +497,9 @@ export function createTreeBelt(bounds, margin, keepClear = []) {
       // Se deja la plaza vacía en vez de recolocar: un árbol en la calzada es
       // peor que un hueco en la arboleda.
       trunks.setMatrixAt(index, hidden);
-      crowns.setMatrixAt(index, hidden);
+      for (let lobe = 0; lobe < CROWN_LOBES; lobe += 1) {
+        crowns.setMatrixAt(index * CROWN_LOBES + lobe, hidden);
+      }
       continue;
     }
     const scale = 0.75 + Math.abs(Math.sin(index * 1.9)) * 0.6;
@@ -497,9 +507,27 @@ export function createTreeBelt(bounds, margin, keepClear = []) {
     matrix.setPosition(x, (TRUNK_HEIGHT / 2) * scale, z);
     trunks.setMatrixAt(index, matrix);
 
-    matrix.makeScale(scale, scale * 1.15, scale);
-    matrix.setPosition(x, (TRUNK_HEIGHT + CROWN_RADIUS * 0.75) * scale, z);
-    crowns.setMatrixAt(index, matrix);
+    for (let lobe = 0; lobe < CROWN_LOBES; lobe += 1) {
+      const slot = index * CROWN_LOBES + lobe;
+      const spin = index * 2.4 + lobe * 2.0944;
+      const spread = CROWN_RADIUS * (lobe === 0 ? 0 : 0.52) * scale;
+      const lobeScale = scale * (lobe === 0 ? 0.92 : 0.64);
+      matrix.makeScale(lobeScale, lobeScale * 0.88, lobeScale);
+      matrix.setPosition(
+        x + Math.cos(spin) * spread,
+        (TRUNK_HEIGHT + CROWN_RADIUS * (lobe === 0 ? 0.8 : 0.55)) * scale,
+        z + Math.sin(spin) * spread
+      );
+      crowns.setMatrixAt(slot, matrix);
+      // Cada lóbulo con su verde: una copa de un solo tono se ve de plástico.
+      lobeColor
+        .setHex(0x55714f)
+        .offsetHSL(0, 0, Math.sin(slot * 3.7) * 0.07 + (lobe === 0 ? 0 : 0.04));
+      crowns.setColorAt(slot, lobeColor);
+    }
+  }
+  if (crowns.instanceColor) {
+    crowns.instanceColor.needsUpdate = true;
   }
 
   const group = new THREE.Group();

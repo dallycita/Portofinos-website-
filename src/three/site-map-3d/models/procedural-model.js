@@ -24,7 +24,11 @@ import * as THREE from 'three';
 import { getPalette } from '../config.js';
 import { createSkyDome } from '../scene.js';
 import { warehouses } from '../../../data/warehouses.js';
-import { createApronTexture, createTextureRegistry } from './site-textures.js';
+import {
+  createApronTexture,
+  createGroundTexture,
+  createTextureRegistry,
+} from './site-textures.js';
 import { buildWarehouseNave, NAVE_DEPTH, WALL_HEIGHT } from './warehouse-nave.js';
 import {
   createExistingPhase,
@@ -57,6 +61,15 @@ const CURB_LIFT = 0.01;
 
 /** Distancia a la que se levanta el telón de cerros, en metros. */
 const HORIZON_RADIUS = 560;
+
+/** Césped: color de fondo, manchas y lado de la baldosa de textura, en metros. */
+const GRASS = {
+  base: '#7d9a5f',
+  tones: ['#718d55', '#88a269', '#697f4e', '#8fa872'],
+  // Baldosa grande: con baldosas chicas la repetición se ve como una cuadrícula
+  // en la lejanía, que es peor que un color plano.
+  tile: 34,
+};
 
 const PAVEMENT_LAYER = 0.015;
 
@@ -157,7 +170,7 @@ export function buildProceduralPark() {
   const accessEndX = roadEndX + SITE.accessRunEast;
   const highwayX = accessEndX + SITE.highwayGapEast;
 
-  addGround(root, palette, { halfLength, highwayX });
+  addGround(root, registry, { halfLength, highwayX });
   addApron(root, registry, nave.layout);
   addPatioAndRoad(root, { patioStartX, patioEndX, roadEndX, accessEndX });
   addExistingPhase(root, palette, { patioEndX });
@@ -256,20 +269,21 @@ export function buildProceduralPark() {
 /**
  * Agrega el terreno natural sobre el que se asienta todo el parque.
  * @param {THREE.Group} root - Raíz del modelo.
- * @param {ReturnType<typeof getPalette>} palette - Paleta del mapa.
+ * @param {import('./site-textures.js').TextureRegistry} registry - Registro de texturas.
  * @param {{ halfLength: number, highwayX: number }} bounds - Extensión del sitio.
  * @returns {void}
  */
-function addGround(root, palette, bounds) {
+function addGround(root, registry, bounds) {
   // Muy holgado a propósito: el borde del terreno debe quedar más allá de donde
   // la neblina ya cerró, para que nunca se vea dónde termina el suelo.
   const size = (bounds.highwayX + bounds.halfLength) * 6;
-  // Tierra: plata de la paleta virada hacia el verde, para que el parque no se
-  // confunda con el fondo claro de la escena.
-  const terrain = new THREE.Color(0xa9bb95).lerp(new THREE.Color(palette.green), 0.18);
+  // Césped moteado: un verde plano delata el polígono a la primera mirada.
   const ground = new THREE.Mesh(
     new THREE.PlaneGeometry(size, size),
-    new THREE.MeshStandardMaterial({ color: terrain, roughness: 1 })
+    new THREE.MeshStandardMaterial({
+      map: createGroundTexture(registry, GRASS.base, GRASS.tones, size / GRASS.tile),
+      roughness: 1,
+    })
   );
   ground.rotation.x = -Math.PI / 2;
   ground.position.set(bounds.highwayX / 2, -0.05, 10);

@@ -327,3 +327,63 @@ export function createNumberPlateTexture(registry, numberLabel, isAvailable) {
   context.fillText('BODEGA', 0.1, HEIGHT - 1.26);
   return toTexture(canvas, registry);
 }
+
+/** Lado del lienzo de las texturas de suelo, en píxeles. */
+const GROUND_CANVAS_SIDE = 1024;
+
+/**
+ * Mancha un lienzo con manchas suaves de varios tonos.
+ *
+ * Un color plano delata al instante que el suelo es un polígono. Las manchas
+ * irregulares, al repetirse sobre decenas de metros, leen como césped o como
+ * losa envejecida según el tono que se les dé.
+ * @param {CanvasRenderingContext2D} context - Contexto del lienzo.
+ * @param {string[]} tones - Tonos de las manchas, del más extenso al menos.
+ * @param {number} blots - Cuántas manchas se pintan por tono.
+ * @param {number} maxRadius - Radio máximo de una mancha, en píxeles.
+ * @returns {void}
+ */
+function blotch(context, tones, blots, maxRadius) {
+  tones.forEach((tone, toneIndex) => {
+    context.fillStyle = tone;
+    for (let index = 0; index < blots; index += 1) {
+      // Reparto fijo: la textura sale igual en cada carga.
+      const seed = index * (toneIndex + 1.37);
+      const x = ((Math.sin(seed * 12.9898) + 1) / 2) * GROUND_CANVAS_SIDE;
+      const y = ((Math.sin(seed * 78.233) + 1) / 2) * GROUND_CANVAS_SIDE;
+      const radius = (0.25 + ((Math.sin(seed * 43.11) + 1) / 2) * 0.75) * maxRadius;
+      context.globalAlpha = 0.1 + ((Math.sin(seed * 7.77) + 1) / 2) * 0.22;
+      context.beginPath();
+      context.ellipse(x, y, radius, radius * 0.7, seed, 0, Math.PI * 2);
+      context.fill();
+    }
+  });
+  context.globalAlpha = 1;
+}
+
+/**
+ * Crea una textura de suelo moteada y repetible.
+ * @param {TextureRegistry} registry - Registro de texturas.
+ * @param {string} base - Color de fondo.
+ * @param {string[]} tones - Tonos de las manchas.
+ * @param {number} repeat - Cuántas veces se repite sobre la superficie.
+ * @returns {THREE.CanvasTexture} Textura repetible en ambos ejes.
+ * @example
+ * material.map = createGroundTexture(registry, '#7f9865', ['#6c8653'], 60);
+ */
+export function createGroundTexture(registry, base, tones, repeat) {
+  const canvas = document.createElement('canvas');
+  canvas.width = GROUND_CANVAS_SIDE;
+  canvas.height = GROUND_CANVAS_SIDE;
+  const context = /** @type {CanvasRenderingContext2D} */ (canvas.getContext('2d'));
+  context.fillStyle = base;
+  context.fillRect(0, 0, GROUND_CANVAS_SIDE, GROUND_CANVAS_SIDE);
+  blotch(context, tones, 240, GROUND_CANVAS_SIDE * 0.08);
+  blotch(context, tones, 900, GROUND_CANVAS_SIDE * 0.016);
+
+  const texture = toTexture(canvas, registry);
+  texture.wrapS = THREE.RepeatWrapping;
+  texture.wrapT = THREE.RepeatWrapping;
+  texture.repeat.set(repeat, repeat);
+  return texture;
+}
