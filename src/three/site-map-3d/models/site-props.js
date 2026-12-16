@@ -306,13 +306,14 @@ const HORIZON_CANVAS_HEIGHT = 256;
  * @property {number} seed - Desfase, para que las crestas no se repitan.
  * @property {boolean} [trees] - Si lleva arboleda en la cresta.
  * @property {string} [treeColor] - Color de la arboleda.
+ * @property {boolean} [houses] - Si lleva caserío sembrado por la ladera.
  */
 
 /** @type {HorizonRidge[]} */
 const HORIZON_RIDGES = [
   { color: '#aebfc9', top: 0.5, amplitude: 0.21, bumps: 3, seed: 0.3 },
   { color: '#8ea3a6', top: 0.62, amplitude: 0.23, bumps: 5, seed: 1.7 },
-  { color: '#728c74', top: 0.73, amplitude: 0.19, bumps: 8, seed: 3.1 },
+  { color: '#728c74', top: 0.73, amplitude: 0.19, bumps: 8, seed: 3.1, houses: true },
   {
     color: '#5d7a58',
     top: 0.84,
@@ -355,6 +356,49 @@ function ridgeRelief(turn, ridge) {
 /** Alto del telón del horizonte, en metros. */
 const HORIZON_HEIGHT = 150;
 
+/** Muros del caserío de la ladera: encalado y block a medio pintar. */
+const HOUSE_WALLS = ['#d8d2c6', '#cfc4b4', '#e2ddd2', '#c6bcae', '#ded4c2'];
+
+/** Techos del caserío: lámina y teja, como en las laderas de Quetzaltenango. */
+const HOUSE_ROOFS = ['#8d6f5e', '#9b5f4c', '#7f7a72', '#a06b52', '#6f6a63'];
+
+/** Cuántas casas se siembran en la ladera. */
+const HOUSE_COUNT = 190;
+
+/**
+ * Siembra un caserío por la ladera de una cresta.
+ *
+ * Las laderas que rodean el valle están pobladas: en los renders se ve el
+ * caserío blanco trepando el cerro, y es justo eso lo que dice "esto es
+ * Quetzaltenango" y no un cerro genérico. Cada casa son dos rectángulos —muro
+ * y techo— de unos pocos píxeles, repartidos bajo la línea de cresta.
+ * @param {CanvasRenderingContext2D} context - Contexto del lienzo.
+ * @param {HorizonRidge} ridge - Cresta sobre la que se siembra.
+ * @param {(x: number) => number} crestAt - Altura de la cresta en cada x.
+ * @returns {void}
+ */
+function drawVillage(context, ridge, crestAt) {
+  for (let index = 0; index < HOUSE_COUNT; index += 1) {
+    // Reparto fijo (no aleatorio) para que el caserío sea siempre el mismo.
+    const x = ((index * 0.6180339 + ridge.seed * 0.17) % 1) * HORIZON_CANVAS_WIDTH;
+    const crest = crestAt(x);
+    // Las casas bajan por la ladera, más apretadas cerca de la cresta.
+    const slope = Math.abs(Math.sin(index * 2.3)) ** 1.6;
+    const y = crest + 4 + slope * (HORIZON_CANVAS_HEIGHT * 0.1);
+    if (y > HORIZON_CANVAS_HEIGHT) {
+      continue;
+    }
+
+    const width = 3 + Math.abs(Math.sin(index * 1.7)) * 4;
+    const height = width * (0.5 + Math.abs(Math.sin(index * 3.1)) * 0.35);
+
+    context.fillStyle = HOUSE_WALLS[index % HOUSE_WALLS.length];
+    context.fillRect(x, y, width, height);
+    context.fillStyle = HOUSE_ROOFS[index % HOUSE_ROOFS.length];
+    context.fillRect(x - 0.6, y - height * 0.32, width + 1.2, height * 0.34);
+  }
+}
+
 /**
  * Dibuja una cresta de cerros sobre el lienzo del horizonte.
  * @param {CanvasRenderingContext2D} context - Contexto del lienzo.
@@ -374,6 +418,20 @@ function drawRidge(context, ridge) {
   context.closePath();
   context.fillStyle = ridge.color;
   context.fill();
+
+  /**
+   * Altura de la cresta en una posición del lienzo.
+   * @param {number} x - Posición horizontal, en píxeles de lienzo.
+   * @returns {number} Altura de la cresta, en píxeles de lienzo.
+   */
+  const crestAt = (x) => {
+    const turn = (x / HORIZON_CANVAS_WIDTH) * Math.PI * 2 * ridge.bumps;
+    return baseY - ridgeRelief(turn, ridge) * amplitude;
+  };
+
+  if (ridge.houses) {
+    drawVillage(context, ridge, crestAt);
+  }
 
   if (!ridge.trees) {
     return;
@@ -541,6 +599,94 @@ export function createTreeBelt(bounds, margin, keepClear = []) {
 
   const group = new THREE.Group();
   group.add(trunks, crowns);
+  return group;
+}
+
+/**
+ * Colores de carrocería del parqueo: la gama sobria de una flota de oficina.
+ * @type {string[]}
+ */
+export const CAR_BODY_COLORS = [
+  '#c9ccd0',
+  '#2f3338',
+  '#8d9298',
+  '#45545f',
+  '#b4b8bb',
+  '#6d4f3f',
+  '#3b4a63',
+];
+
+/** Largo del auto, en metros. */
+const CAR_LENGTH = 4.5;
+
+/** Ancho del auto, en metros. */
+const CAR_WIDTH = 1.82;
+
+/** Alto del cuerpo (de la carrocería al techo), en metros. */
+const CAR_BODY_HEIGHT = 0.72;
+
+/** Radio de la rueda, en metros. */
+const CAR_WHEEL_RADIUS = 0.33;
+
+/**
+ * Crea un auto de parqueo: cuerpo, cabina acristalada y cuatro ruedas.
+ *
+ * No es un modelo de catálogo, pero tiene las proporciones correctas y, sobre
+ * todo, vidrio: en los renders es el reflejo del parabrisas lo que hace que el
+ * auto se lea como un auto y no como una caja. El eje largo apunta en Z.
+ * @param {string} bodyColor - Color de la carrocería.
+ * @returns {THREE.Group} Auto, con las ruedas apoyadas en y = 0.
+ * @example
+ * root.add(createCar('#2f3338'));
+ */
+export function createCar(bodyColor) {
+  const group = new THREE.Group();
+  const floor = CAR_WHEEL_RADIUS + 0.06;
+
+  const bodyMaterial = standard(bodyColor, { roughness: 0.32, metalness: 0.55 });
+  group.add(
+    box([CAR_WIDTH, CAR_BODY_HEIGHT, CAR_LENGTH], bodyMaterial, [
+      0,
+      floor + CAR_BODY_HEIGHT / 2,
+      0,
+    ])
+  );
+
+  // Cabina: más angosta y corta que el cuerpo, corrida hacia atrás.
+  const glassMaterial = standard('#1d2d38', { roughness: 0.08, metalness: 0.9 });
+  group.add(
+    box([CAR_WIDTH * 0.88, 0.52, CAR_LENGTH * 0.46], glassMaterial, [
+      0,
+      floor + CAR_BODY_HEIGHT + 0.26,
+      -0.25,
+    ])
+  );
+  // Techo sólido sobre la cabina: remata el vidrio y recibe el sol.
+  group.add(
+    box([CAR_WIDTH * 0.8, 0.07, CAR_LENGTH * 0.34], bodyMaterial, [
+      0,
+      floor + CAR_BODY_HEIGHT + 0.52,
+      -0.3,
+    ])
+  );
+
+  const wheelGeometry = new THREE.CylinderGeometry(
+    CAR_WHEEL_RADIUS,
+    CAR_WHEEL_RADIUS,
+    0.22,
+    12
+  );
+  const wheelMaterial = standard('#1a1d20', { roughness: 0.95 });
+  [-1.4, 1.4].forEach((z) => {
+    [-CAR_WIDTH / 2 + 0.1, CAR_WIDTH / 2 - 0.1].forEach((x) => {
+      const wheel = new THREE.Mesh(wheelGeometry, wheelMaterial);
+      wheel.rotation.z = Math.PI / 2;
+      wheel.position.set(x, CAR_WHEEL_RADIUS, z);
+      wheel.castShadow = true;
+      group.add(wheel);
+    });
+  });
+
   return group;
 }
 

@@ -41,6 +41,8 @@ import {
   createTreeBelt,
   createCurb,
   createTruck,
+  createCar,
+  CAR_BODY_COLORS,
 } from './site-props.js';
 
 /** Fondo de cada franja pavimentada frente a las bodegas, en metros. */
@@ -221,6 +223,7 @@ export function buildProceduralPark() {
   addExistingPhase(root, palette, { patioEndX });
   addGateAndHighway(root, registry, palette, { roadEndX, accessEndX, highwayX });
   addTrucks(root, palette, nave.layout);
+  addParkedCars(root, nave.layout);
   addLightPoles(root, palette, { halfLength, roadEndX });
 
   const siteBounds = {
@@ -480,6 +483,53 @@ function addTrucks(root, palette, layout) {
     truck.position.set(centerX, 0, BANDS.walkway + 1.5);
     root.add(truck);
   });
+}
+
+/** Dónde aparcan los autos dentro de la banda de parqueo, en metros (Z). */
+const CAR_PARK_Z = BANDS.walkway + BANDS.parking / 2;
+
+/** Separación entre autos aparcados, en metros. */
+const CAR_SPACING = 7.5;
+
+/** Módulos con un cabezal estacionado: ahí no caben autos. */
+const TRUCK_MODULES = [0, 2];
+
+/** A qué distancia de un portón con camión se deja libre el parqueo, en metros. */
+const TRUCK_CLEARANCE = 14;
+
+/**
+ * Aparca autos frente a las bodegas, en la banda de parqueo.
+ *
+ * Es lo que más barato convierte una maqueta en un lugar: sin vehículos de
+ * escala humana la nave no tiene con qué medirse. Se saltan las plazas de los
+ * portones donde ya hay un cabezal, para que no se monten unos sobre otros.
+ * @param {THREE.Group} root - Raíz del modelo.
+ * @param {import('./warehouse-nave.js').NaveLayout} layout - Medidas de la nave.
+ * @returns {void}
+ */
+function addParkedCars(root, layout) {
+  const occupied = TRUCK_MODULES.map((index) => layout.moduleCenters[index]).filter(
+    (center) => center !== undefined
+  );
+  const half = layout.length / 2;
+  let slot = 0;
+
+  for (let x = -half + CAR_SPACING; x < half - CAR_SPACING; x += CAR_SPACING) {
+    slot += 1;
+    // Reparto con huecos: un parqueo lleno de punta a punta se ve inventado.
+    if (Math.abs(Math.sin(slot * 2.11)) < 0.38) {
+      continue;
+    }
+    if (occupied.some((center) => Math.abs(x - center) < TRUCK_CLEARANCE)) {
+      continue;
+    }
+
+    const car = createCar(CAR_BODY_COLORS[slot % CAR_BODY_COLORS.length]);
+    // De frente al portón, con una pizca de desalineo: nadie aparca perfecto.
+    car.rotation.y = Math.sin(slot * 3.7) * 0.05;
+    car.position.set(x, 0, CAR_PARK_Z);
+    root.add(car);
+  }
 }
 
 /**
