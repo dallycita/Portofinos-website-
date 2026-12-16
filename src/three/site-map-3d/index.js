@@ -54,21 +54,41 @@ export async function createSiteMap3d(host) {
   addLights(scene, model.lighting);
   frameSite(camera, controls, model.framing);
 
-  const interactions = setupInteractions({ camera, domElement: canvas, model });
-
   let running = false;
   let frameId = 0;
+  let needsRender = true;
+
+  /**
+   * Marca que la escena cambió y debe volver a dibujarse.
+   * @returns {void}
+   */
+  function requestRender() {
+    needsRender = true;
+  }
+
+  const interactions = setupInteractions({
+    camera,
+    domElement: canvas,
+    model,
+    onChange: requestRender,
+  });
 
   /**
    * Un fotograma: amortiguación de controles y render.
+   *
+   * Solo se dibuja cuando algo cambió (la cámara se mueve, el puntero resalta
+   * una bodega o el lienzo cambia de tamaño). Una vista quieta no gasta GPU.
    * @returns {void}
    */
   function renderFrame() {
     if (!running) {
       return;
     }
-    controls.update();
-    renderer.render(scene, camera);
+    const cameraMoved = controls.update();
+    if (cameraMoved || needsRender) {
+      renderer.render(scene, camera);
+      needsRender = false;
+    }
     frameId = requestAnimationFrame(renderFrame);
   }
 
@@ -85,6 +105,7 @@ export async function createSiteMap3d(host) {
     renderer.setSize(nextWidth, nextHeight, false);
     camera.aspect = nextWidth / nextHeight;
     camera.updateProjectionMatrix();
+    requestRender();
   }
 
   const resizeObserver = new ResizeObserver(resize);
@@ -109,6 +130,7 @@ export async function createSiteMap3d(host) {
       return;
     }
     running = true;
+    requestRender();
     frameId = requestAnimationFrame(renderFrame);
   }
 

@@ -37,9 +37,10 @@ function findWarehouseId(object) {
  * @param {THREE.PerspectiveCamera} params.camera - Cámara activa.
  * @param {HTMLElement} params.domElement - Elemento que recibe los eventos.
  * @param {import('./models/procedural-model.js').ParkModel} params.model - Modelo del parque.
+ * @param {() => void} [params.onChange] - Aviso de que la escena debe redibujarse.
  * @returns {{ dispose: () => void }} Controlador con limpieza de eventos.
  */
-export function setupInteractions({ camera, domElement, model }) {
+export function setupInteractions({ camera, domElement, model, onChange }) {
   const raycaster = new THREE.Raycaster();
   const pointer = new THREE.Vector2();
 
@@ -56,6 +57,7 @@ export function setupInteractions({ camera, domElement, model }) {
         id === selectedId ? 'selected' : id === hoveredId ? 'hover' : 'default';
       object.userData.setState?.(state);
     }
+    onChange?.();
   }
 
   /**
