@@ -190,7 +190,9 @@ function createFacade({ width, warehouse, palette, registry, doorTexture }) {
     facadePanel(
       DOOR.width,
       DOOR.height,
-      standard('#ffffff', { roughness: 0.5, metalness: 0.25, map: doorTexture }),
+      // Lámina galvanizada: un portón blanco se fundía con el muro y la
+      // fachada se leía como una losa lisa a cualquier distancia.
+      standard('#8d949a', { roughness: 0.45, metalness: 0.4, map: doorTexture }),
       0,
       DOOR.height / 2,
       FRAME_DEPTH + 0.02
@@ -201,7 +203,7 @@ function createFacade({ width, warehouse, palette, registry, doorTexture }) {
   group.add(
     box(
       [DOOR.width + 1.6, 0.22, 1.5],
-      standard(palette.silver, { roughness: 0.6, metalness: 0.2 }),
+      standard('#6f767c', { roughness: 0.55, metalness: 0.35 }),
       [0, DOOR.height + 0.35, 0.72]
     )
   );
@@ -322,12 +324,60 @@ export function buildWarehouseNave({ warehouses, palette, registry }) {
   });
 
   group.add(...createGableEnds(length));
+  group.add(createPlinth(length));
+  group.add(...createModuleJoints(moduleEdges, length));
 
   return {
     group,
     warehouses: warehouseMap,
     layout: { length, depth: NAVE_DEPTH, moduleCenters, moduleEdges, doorOffsets },
   };
+}
+
+/** Alto del zócalo de concreto al pie de la nave, en metros. */
+const PLINTH_HEIGHT = 0.95;
+
+/**
+ * Crea el zócalo de concreto visto al pie de la fachada.
+ *
+ * Sin él la pared blanca nace directamente del asfalto y el edificio parece
+ * recortado y pegado encima del suelo. El zócalo es lo que lo apoya, y además
+ * da la franja oscura que separa muro de pavimento en todos los renders.
+ * @param {number} length - Largo de la nave, en metros.
+ * @returns {THREE.Mesh} Zócalo, sobresaliendo levemente del muro.
+ * @example
+ * group.add(createPlinth(160));
+ */
+function createPlinth(length) {
+  return box(
+    [length, PLINTH_HEIGHT, NAVE_DEPTH + 0.18],
+    standard('#8e8e8a', { roughness: 0.95 }),
+    [0, PLINTH_HEIGHT / 2, -NAVE_DEPTH / 2]
+  );
+}
+
+/** Ancho de la junta vertical entre módulos, en metros. */
+const JOINT_WIDTH = 0.14;
+
+/**
+ * Crea las juntas verticales que separan un módulo del siguiente.
+ *
+ * Una fachada continua de ciento sesenta metros sin una sola línea vertical no
+ * existe en obra: la nave se construye por módulos y la junta se ve. Es además
+ * lo que deja leer de un vistazo dónde empieza y termina cada bodega.
+ * @param {number[]} moduleEdges - Posiciones X de los bordes entre módulos.
+ * @param {number} length - Largo de la nave, en metros (para centrar).
+ * @returns {THREE.Mesh[]} Juntas listas para añadir.
+ */
+function createModuleJoints(moduleEdges, length) {
+  const material = standard('#9aa0a2', { roughness: 0.9 });
+  return moduleEdges.map((edge) =>
+    box([JOINT_WIDTH, WALL_HEIGHT - PLINTH_HEIGHT, 0.1], material, [
+      edge - length / 2,
+      PLINTH_HEIGHT + (WALL_HEIGHT - PLINTH_HEIGHT) / 2,
+      0.05,
+    ])
+  );
 }
 
 /**

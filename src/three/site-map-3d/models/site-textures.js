@@ -329,7 +329,7 @@ export function createNumberPlateTexture(registry, numberLabel, isAvailable) {
 }
 
 /** Lado del lienzo de las texturas de suelo, en píxeles. */
-const GROUND_CANVAS_SIDE = 1024;
+const GROUND_CANVAS_SIDE = 2048;
 
 /**
  * Mancha un lienzo con manchas suaves de varios tonos.
@@ -378,8 +378,11 @@ export function createGroundTexture(registry, base, tones, repeat) {
   const context = /** @type {CanvasRenderingContext2D} */ (canvas.getContext('2d'));
   context.fillStyle = base;
   context.fillRect(0, 0, GROUND_CANVAS_SIDE, GROUND_CANVAS_SIDE);
-  blotch(context, tones, 240, GROUND_CANVAS_SIDE * 0.08);
-  blotch(context, tones, 900, GROUND_CANVAS_SIDE * 0.016);
+  // Tres escalas de mancha. Con solo dos, de cerca el suelo era una papilla de
+  // manchones blandos: faltaba el grano fino que el ojo espera a un metro.
+  blotch(context, tones, 180, GROUND_CANVAS_SIDE * 0.055);
+  blotch(context, tones, 1400, GROUND_CANVAS_SIDE * 0.012);
+  blotch(context, tones, 9000, GROUND_CANVAS_SIDE * 0.0022);
 
   const texture = toTexture(canvas, registry);
   texture.wrapS = THREE.RepeatWrapping;
