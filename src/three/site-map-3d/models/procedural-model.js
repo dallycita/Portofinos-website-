@@ -67,8 +67,11 @@ const HORIZON_RADIUS = 560;
 
 /** Césped: color de fondo, manchas y lado de la baldosa de textura, en metros. */
 const GRASS = {
-  base: '#7d9a5f',
-  tones: ['#718d55', '#88a269', '#697f4e', '#8fa872'],
+  // El campo alrededor del parque es rastrojo del altiplano en seca: ocres y
+  // pajizos con manchones verdes, no una alfombra verde pareja. Un verde
+  // uniforme es lo primero que delata una maqueta.
+  base: '#a79560',
+  tones: ['#b8a771', '#8f8450', '#c2b184', '#7d8a55', '#9d9a63', '#6f7f4a'],
   // Baldosa grande: con baldosas chicas la repetición se ve como una cuadrícula
   // en la lejanía, que es peor que un color plano.
   tile: 34,

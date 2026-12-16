@@ -431,7 +431,7 @@ export function createDistantHills(registry, radius) {
 }
 
 /** Cuántos árboles se plantan en el cinturón perimetral. */
-const TREE_COUNT = 72;
+const TREE_COUNT = 96;
 
 /** Alto del tronco, en metros. */
 const TRUNK_HEIGHT = 2.2;
@@ -440,7 +440,7 @@ const TRUNK_HEIGHT = 2.2;
 const CROWN_RADIUS = 2.6;
 
 /** Lóbulos por copa: uno central y dos laterales. */
-const CROWN_LOBES = 3;
+const CROWN_LOBES = 4;
 
 /**
  * Planta un cinturón de árboles por fuera del muro perimetral.
@@ -458,9 +458,10 @@ const CROWN_LOBES = 3;
  * root.add(createTreeBelt(bounds, 10, [accessCorridor]));
  */
 export function createTreeBelt(bounds, margin, keepClear = []) {
-  const trunkMaterial = standard(0x6b5a46, { roughness: 1 });
-  // Verde de follaje real: apagado y oscuro, no el verde saturado de juguete.
-  const crownMaterial = standard(0x3f5c3a, { roughness: 1, flatShading: true });
+  const trunkMaterial = standard(0x7a6952, { roughness: 1 });
+  // Verde de follaje bajo sol de mediodía. El tono anterior era tan oscuro que
+  // las copas se leían como manchas negras recortadas contra el campo.
+  const crownMaterial = standard(0x6f8f4e, { roughness: 1, flatShading: true });
   const trunks = new THREE.InstancedMesh(
     new THREE.CylinderGeometry(0.22, 0.3, TRUNK_HEIGHT, 5),
     trunkMaterial,
@@ -511,8 +512,8 @@ export function createTreeBelt(bounds, margin, keepClear = []) {
 
     for (let lobe = 0; lobe < CROWN_LOBES; lobe += 1) {
       const slot = index * CROWN_LOBES + lobe;
-      const spin = index * 2.4 + lobe * 2.0944;
-      const spread = CROWN_RADIUS * (lobe === 0 ? 0 : 0.52) * scale;
+      const spin = index * 2.4 + (lobe * Math.PI * 2) / CROWN_LOBES;
+      const spread = CROWN_RADIUS * (lobe === 0 ? 0 : 0.56) * scale;
       const lobeScale = scale * (lobe === 0 ? 0.92 : 0.64);
       matrix.makeScale(lobeScale, lobeScale * 0.88, lobeScale);
       matrix.setPosition(
@@ -522,9 +523,15 @@ export function createTreeBelt(bounds, margin, keepClear = []) {
       );
       crowns.setMatrixAt(slot, matrix);
       // Cada lóbulo con su verde: una copa de un solo tono se ve de plástico.
+      // Cada lóbulo con su verde, y el central más claro: así la copa recibe
+      // la luz por arriba, como un árbol de verdad.
       lobeColor
-        .setHex(0x3f5c3a)
-        .offsetHSL(0, 0, Math.sin(slot * 3.7) * 0.07 + (lobe === 0 ? 0 : 0.04));
+        .setHex(0x6f8f4e)
+        .offsetHSL(
+          Math.sin(slot * 1.3) * 0.02,
+          Math.sin(slot * 2.1) * 0.06,
+          Math.sin(slot * 3.7) * 0.06 + (lobe === 0 ? 0.05 : -0.02)
+        );
       crowns.setColorAt(slot, lobeColor);
     }
   }

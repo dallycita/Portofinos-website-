@@ -24,10 +24,15 @@ const MAX_PIXEL_RATIO = 2;
  * recorrido pasa a ras de suelo y sin neblina cercana el borde del terreno y el
  * muro perimetral se recortan como una línea dura contra el cielo.
  */
-const FOG_NEAR_METERS = 220;
+const FOG_NEAR_METERS = 420;
 
-/** Distancia, en metros, a la que la neblina es total. */
-const FOG_FAR_METERS = 620;
+/**
+ * Distancia, en metros, a la que la neblina es total. Muy lejos a propósito:
+ * en un mediodía despejado como el de los renders el aire es transparente y los
+ * cerros se ven nítidos. Una neblina corta lavaba el horizonte de blanco y era
+ * lo que más delataba que la escena no era una fotografía.
+ */
+const FOG_FAR_METERS = 1900;
 
 /** Ancho en píxeles del lienzo del cielo. */
 const SKY_WIDTH = 2048;
@@ -42,13 +47,13 @@ const CLOUD_COUNT = 30;
  * Cielo de los renders: azul franco en lo alto, que se abre hacia un horizonte
  * claro. No es el fondo de la página: la escena 3D reproduce el lugar.
  */
-const SKY_TOP_COLOR = '#2f6fa8';
+const SKY_TOP_COLOR = '#1b5c9e';
 
 /** Color intermedio del cielo, a media altura. */
-const SKY_MID_COLOR = '#8fb6d4';
+const SKY_MID_COLOR = '#79add9';
 
 /** Color del horizonte, el mismo de la neblina. */
-export const HAZE_COLOR = 0xd9e3e4;
+export const HAZE_COLOR = 0xb9cfdd;
 
 /**
  * Parte del alto en que el cielo ya llegó al color del horizonte (0 a 1). Alta
@@ -57,7 +62,7 @@ export const HAZE_COLOR = 0xd9e3e4;
  * mismo tono que la neblina y el terreno lejano se funde con él sin corte,
  * mire la cámara donde mire.
  */
-const SKY_HORIZON_STOP = 0.46;
+const SKY_HORIZON_STOP = 0.62;
 
 /**
  * Dibuja un cúmulo: varias bolas blandas apoyadas en una base plana, que es lo
@@ -196,7 +201,7 @@ export function createRenderer(canvas, width, height) {
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 0.82;
+  renderer.toneMappingExposure = 0.96;
   return renderer;
 }
 
