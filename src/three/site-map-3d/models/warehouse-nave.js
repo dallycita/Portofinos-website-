@@ -67,7 +67,7 @@ const FACADE_OFFSET = 0.06;
  * Crea un material estándar opaco.
  * @param {number | string} color - Color base.
  * @param {{ roughness?: number, metalness?: number, map?: THREE.Texture,
- *   bumpMap?: THREE.Texture, bumpScale?: number }} [options] - Ajustes.
+ *   bumpMap?: THREE.Texture, bumpScale?: number , envMapIntensity?: number}} [options] - Ajustes.
  * @returns {THREE.MeshStandardMaterial} Material listo.
  */
 function standard(color, options = {}) {
@@ -78,6 +78,7 @@ function standard(color, options = {}) {
     bumpMap: options.bumpMap ?? null,
     bumpScale: options.bumpScale ?? 1,
     map: options.map ?? null,
+    envMapIntensity: options.envMapIntensity ?? 1,
   });
 }
 
@@ -210,7 +211,13 @@ function createFacade({ width, warehouse, palette, registry, doorTexture }) {
 
   // Puerta peatonal y ventana de oficina, al costado del portón.
   const sideOffset = Math.min(width / 2 - 2.5, DOOR.width / 2 + 3.2);
-  const glass = standard(palette.greenDeep, { roughness: 0.15, metalness: 0.65 });
+  // Vidrio: muy liso y metálico, con el entorno subido. Lo que lo hace leer
+  // como vidrio no es el color sino el reflejo del cielo y del suelo.
+  const glass = standard('#2b3d44', {
+    roughness: 0.06,
+    metalness: 0.95,
+    envMapIntensity: 2.1,
+  });
   group.add(facadePanel(1.1, 2.3, glass, sideOffset, 1.15));
   group.add(facadePanel(2.4, 1.3, glass, sideOffset + 2.4, 2.9));
 

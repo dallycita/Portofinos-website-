@@ -129,6 +129,8 @@ export function createTruck(palette) {
     ])
   );
 
+  group.add(createContactShadow(3.6, 16));
+
   const wheelGeometry = new THREE.CylinderGeometry(WHEEL_RADIUS, WHEEL_RADIUS, 0.4, 14);
   const wheelMaterial = standard('#1d2124', { roughness: 0.95 });
   [-9.4, -8.2, -0.2, 2.6].forEach((z) => {
@@ -670,6 +672,8 @@ export function createCar(bodyColor) {
     ])
   );
 
+  group.add(createContactShadow(CAR_WIDTH * 1.5, CAR_LENGTH * 1.25));
+
   const wheelGeometry = new THREE.CylinderGeometry(
     CAR_WHEEL_RADIUS,
     CAR_WHEEL_RADIUS,
@@ -688,6 +692,74 @@ export function createCar(bodyColor) {
   });
 
   return group;
+}
+
+/** Lado del lienzo de la sombra de contacto, en píxeles. */
+const CONTACT_SHADOW_SIDE = 128;
+
+/** Opacidad del centro de la sombra de contacto. */
+const CONTACT_SHADOW_ALPHA = 0.46;
+
+/** A qué altura flota la sombra sobre el pavimento, en metros. */
+const CONTACT_SHADOW_LIFT = 0.012;
+
+/** @type {THREE.Texture | null} Textura compartida de la mancha de sombra. */
+let contactShadowTexture = null;
+
+/**
+ * Devuelve la textura de la mancha de sombra, creándola la primera vez.
+ *
+ * Es un degradado radial en blanco y negro que se reutiliza para todas las
+ * sombras de contacto de la escena: una sola textura para decenas de objetos.
+ * @returns {THREE.Texture} Mancha radial, opaca en el centro.
+ */
+function getContactShadowTexture() {
+  if (contactShadowTexture) {
+    return contactShadowTexture;
+  }
+  const canvas = document.createElement('canvas');
+  canvas.width = CONTACT_SHADOW_SIDE;
+  canvas.height = CONTACT_SHADOW_SIDE;
+  const context = /** @type {CanvasRenderingContext2D} */ (canvas.getContext('2d'));
+  const half = CONTACT_SHADOW_SIDE / 2;
+  const gradient = context.createRadialGradient(half, half, 0, half, half, half);
+  gradient.addColorStop(0, 'rgba(0,0,0,1)');
+  gradient.addColorStop(0.45, 'rgba(0,0,0,0.65)');
+  gradient.addColorStop(1, 'rgba(0,0,0,0)');
+  context.fillStyle = gradient;
+  context.fillRect(0, 0, CONTACT_SHADOW_SIDE, CONTACT_SHADOW_SIDE);
+
+  contactShadowTexture = new THREE.CanvasTexture(canvas);
+  return contactShadowTexture;
+}
+
+/**
+ * Crea la sombra de contacto que apoya un objeto en el suelo.
+ *
+ * El mapa de sombra del sol resuelve la sombra proyectada, pero no el
+ * oscurecimiento inmediato bajo un vehículo o un árbol, que es lo que hace que
+ * el objeto pese sobre el pavimento en vez de flotar encima. Es un plano con
+ * una mancha radial: cuesta una textura compartida y nada más.
+ * @param {number} width - Ancho de la mancha, en metros.
+ * @param {number} depth - Fondo de la mancha, en metros.
+ * @returns {THREE.Mesh} Plano horizontal con la mancha, listo para añadir.
+ * @example
+ * truck.add(createContactShadow(3.2, 14));
+ */
+export function createContactShadow(width, depth) {
+  const material = new THREE.MeshBasicMaterial({
+    map: getContactShadowTexture(),
+    transparent: true,
+    opacity: CONTACT_SHADOW_ALPHA,
+    depthWrite: false,
+    // No la toca la niebla: es un apaño de sombreado, no un objeto del mundo.
+    fog: false,
+  });
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(width, depth), material);
+  mesh.rotation.x = -Math.PI / 2;
+  mesh.position.y = CONTACT_SHADOW_LIFT;
+  mesh.renderOrder = 1;
+  return mesh;
 }
 
 /** Alto del bordillo de las bahías, en metros. */

@@ -13,6 +13,34 @@
 import * as THREE from 'three';
 
 /**
+ * Qué parte del radio del parque abarca el encuadre de sombra.
+ *
+ * Lo justo para cubrir la nave, su plataforma y la arboleda cercana: cuanto
+ * más ceñido, más resolución recibe cada metro construido.
+ */
+const SHADOW_FRUSTUM_RATIO = 0.62;
+
+/** Lado del mapa de sombra en pantallas pequeñas, en píxeles. */
+const SHADOW_MAP_MOBILE = 1024;
+
+/** Lado del mapa de sombra en escritorio, en píxeles. */
+const SHADOW_MAP_DESKTOP = 4096;
+
+/** Ancho a partir del cual se considera escritorio, en píxeles CSS. */
+const DESKTOP_BREAKPOINT = 1024;
+
+/**
+ * Decide el tamaño del mapa de sombra según la pantalla.
+ *
+ * En un teléfono un mapa de 4096 cuesta memoria y relleno sin que se note la
+ * diferencia, porque la escena se ve mucho más pequeña.
+ * @returns {number} Lado del mapa de sombra, en píxeles.
+ */
+function shadowMapSize() {
+  return window.innerWidth >= DESKTOP_BREAKPOINT ? SHADOW_MAP_DESKTOP : SHADOW_MAP_MOBILE;
+}
+
+/**
  * Agrega la iluminación a la escena y configura las sombras.
  *
  * El frustum de sombras no cubre todo el terreno (sería malgastar el mapa de
@@ -32,13 +60,17 @@ export function addLights(scene, lighting) {
   sun.target.position.copy(focus);
   sun.castShadow = true;
 
-  sun.shadow.camera.left = -radius;
-  sun.shadow.camera.right = radius;
-  sun.shadow.camera.top = radius;
-  sun.shadow.camera.bottom = -radius;
+  // El encuadre de sombra se ciñe a lo construido. Antes cubría todo el
+  // horizonte, así que cada texel del mapa medía más de un metro y las sombras
+  // salían blandas y escalonadas: la nave no se apoyaba en el suelo.
+  const shadowReach = radius * SHADOW_FRUSTUM_RATIO;
+  sun.shadow.camera.left = -shadowReach;
+  sun.shadow.camera.right = shadowReach;
+  sun.shadow.camera.top = shadowReach;
+  sun.shadow.camera.bottom = -shadowReach;
   sun.shadow.camera.near = 1;
   sun.shadow.camera.far = radius * 4;
-  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.mapSize.set(shadowMapSize(), shadowMapSize());
   sun.shadow.normalBias = 0.05;
   sun.shadow.bias = -0.0004;
   scene.add(sun);
