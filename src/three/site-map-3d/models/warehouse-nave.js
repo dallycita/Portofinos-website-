@@ -387,6 +387,77 @@ function createModuleJoints(moduleEdges, length) {
   );
 }
 
+/** Opacidad del contorno dorado cuando la bodega está seleccionada. */
+const OUTLINE_OPACITY_SELECTED = 0.95;
+
+/** Opacidad del contorno dorado cuando el puntero solo pasa por encima. */
+const OUTLINE_OPACITY_HOVER = 0.42;
+
+/** Cuánta luz cálida recibe la lámina del techo al pasar el puntero. */
+const HOVER_EMISSIVE_STRENGTH = 0.07;
+
+/** Cuánta luz cálida recibe la lámina del techo al quedar seleccionada. */
+const SELECTED_EMISSIVE_STRENGTH = 0.16;
+
+/**
+ * Dibuja el contorno dorado de un módulo siguiendo su silueta real.
+ *
+ * Un contorno de caja delataba el truco: marcaba aristas donde el edificio no
+ * las tiene. Este sigue el prisma a dos aguas (zócalo, esquinas, aleros,
+ * hastiales y cumbrera), así que el resaltado se lee como arquitectura.
+ * @param {number} width - Ancho del módulo, en metros.
+ * @param {number} color - Color del contorno (champán de la identidad).
+ * @returns {THREE.LineSegments} Contorno oculto, listo para encenderse.
+ */
+function createModuleOutline(width, color) {
+  const halfWidth = width / 2;
+  const front = 0;
+  const back = -NAVE_DEPTH;
+  const middle = -NAVE_DEPTH / 2;
+
+  /** @type {number[]} */
+  const points = [];
+  /**
+   * Agrega una arista al contorno.
+   * @param {number[]} from - Punto inicial `[x, y, z]`.
+   * @param {number[]} to - Punto final `[x, y, z]`.
+   * @returns {void}
+   */
+  const edge = (from, to) => {
+    points.push(...from, ...to);
+  };
+
+  for (const side of [-1, 1]) {
+    const x = side * halfWidth;
+    // Zócalo, esquinas verticales y los dos faldones del hastial.
+    edge([x, 0, front], [x, 0, back]);
+    edge([x, 0, front], [x, WALL_HEIGHT, front]);
+    edge([x, 0, back], [x, WALL_HEIGHT, back]);
+    edge([x, WALL_HEIGHT, front], [x, RIDGE_HEIGHT, middle]);
+    edge([x, WALL_HEIGHT, back], [x, RIDGE_HEIGHT, middle]);
+  }
+  // Aleros y cumbrera, a lo largo de la nave.
+  edge([-halfWidth, WALL_HEIGHT, front], [halfWidth, WALL_HEIGHT, front]);
+  edge([-halfWidth, WALL_HEIGHT, back], [halfWidth, WALL_HEIGHT, back]);
+  edge([-halfWidth, RIDGE_HEIGHT, middle], [halfWidth, RIDGE_HEIGHT, middle]);
+
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(points, 3));
+
+  const outline = new THREE.LineSegments(
+    geometry,
+    new THREE.LineBasicMaterial({
+      color,
+      transparent: true,
+      opacity: OUTLINE_OPACITY_SELECTED,
+      depthWrite: false,
+    })
+  );
+  outline.visible = false;
+  outline.renderOrder = 2;
+  return outline;
+}
+
 /**
  * Construye un módulo (una bodega) con su estado visual.
  * @param {object} params - Dependencias.
@@ -447,22 +518,18 @@ function createModule({
     ])
   );
 
-  const outline = new THREE.LineSegments(
-    new THREE.EdgesGeometry(new THREE.BoxGeometry(width, RIDGE_HEIGHT, NAVE_DEPTH)),
-    new THREE.LineBasicMaterial({ color: palette.champagne })
-  );
-  outline.position.set(0, RIDGE_HEIGHT / 2, -NAVE_DEPTH / 2);
-  outline.visible = false;
+  const outline = createModuleOutline(width, palette.champagne);
   group.add(outline);
 
-  const baseRoofColor = roofMaterial.color.clone();
-  const hoverEmissive = new THREE.Color(palette.champagne).multiplyScalar(0.14);
-  // Selección: el techo vira hacia el verde sin perder el metal, y aparece el
-  // contorno champán. Teñirlo del todo convertía el módulo en una mancha.
-  const selectedRoof = roofMaterial.color
-    .clone()
-    .lerp(new THREE.Color(palette.green), 0.4);
-  const selectedEmissive = new THREE.Color(palette.green).multiplyScalar(0.1);
+  const outlineMaterial = /** @type {THREE.LineBasicMaterial} */ (outline.material);
+  // El resaltado es solo luz: el techo conserva su lámina y su textura. Teñirlo
+  // convertía el módulo en un bloque de color y delataba la maqueta.
+  const hoverEmissive = new THREE.Color(palette.champagne).multiplyScalar(
+    HOVER_EMISSIVE_STRENGTH
+  );
+  const selectedEmissive = new THREE.Color(palette.champagne).multiplyScalar(
+    SELECTED_EMISSIVE_STRENGTH
+  );
   const noEmissive = new THREE.Color(0x000000);
 
   /**
@@ -471,15 +538,12 @@ function createModule({
    * @returns {void}
    */
   function setState(state) {
-    if (state === 'selected') {
-      roofMaterial.color.copy(selectedRoof);
-      roofMaterial.emissive.copy(selectedEmissive);
-      outline.visible = true;
-      return;
-    }
-    roofMaterial.color.copy(baseRoofColor);
-    roofMaterial.emissive.copy(state === 'hover' ? hoverEmissive : noEmissive);
-    outline.visible = false;
+    outline.visible = state !== 'default';
+    outlineMaterial.opacity =
+      state === 'selected' ? OUTLINE_OPACITY_SELECTED : OUTLINE_OPACITY_HOVER;
+    roofMaterial.emissive.copy(
+      state === 'selected' ? selectedEmissive : state === 'hover' ? hoverEmissive : noEmissive
+    );
   }
 
   group.userData = { warehouseId: warehouse.id, setState };
