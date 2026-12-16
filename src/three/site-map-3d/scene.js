@@ -16,8 +16,32 @@ import * as THREE from 'three';
 /** Cuánta luz aporta el cielo como entorno. */
 const ENVIRONMENT_INTENSITY = 0.85;
 
-/** Proporción de píxeles máxima, para no sobrecargar pantallas de alta densidad. */
-const MAX_PIXEL_RATIO = 2;
+/** Proporción de píxeles máxima en escritorio. */
+const MAX_PIXEL_RATIO_DESKTOP = 2;
+
+/**
+ * Proporción de píxeles máxima en pantallas pequeñas.
+ *
+ * Un teléfono con densidad 3 pinta nueve veces los píxeles de la pantalla sin
+ * que la diferencia se note a ese tamaño: lo que sí se nota es el calor y la
+ * batería. Se corta antes y el mapa se mueve con soltura.
+ */
+const MAX_PIXEL_RATIO_MOBILE = 1.5;
+
+/** Ancho a partir del cual se considera escritorio, en píxeles CSS. */
+const DESKTOP_BREAKPOINT = 1024;
+
+/**
+ * Decide hasta qué densidad de píxeles conviene dibujar.
+ * @returns {number} Proporción de píxeles a usar.
+ */
+function adaptivePixelRatio() {
+  const cap =
+    window.innerWidth >= DESKTOP_BREAKPOINT
+      ? MAX_PIXEL_RATIO_DESKTOP
+      : MAX_PIXEL_RATIO_MOBILE;
+  return Math.min(window.devicePixelRatio, cap);
+}
 
 /**
  * Distancia, en metros, a la que la neblina empieza a actuar. Corta: el
@@ -195,7 +219,7 @@ function createSkyTexture(horizonColor) {
  */
 export function createRenderer(canvas, width, height) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, MAX_PIXEL_RATIO));
+  renderer.setPixelRatio(adaptivePixelRatio());
   renderer.setSize(width, height, false);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;

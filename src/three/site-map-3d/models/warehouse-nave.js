@@ -113,6 +113,66 @@ function facadePanel(width, height, material, x, y, z = FACADE_OFFSET) {
   return mesh;
 }
 
+/** Radio del canalón de alero, en metros. */
+const GUTTER_RADIUS = 0.17;
+
+/** Radio de la bajante de agua pluvial, en metros. */
+const DOWNPIPE_RADIUS = 0.09;
+
+/** Separación de la bajante respecto a la esquina del módulo, en metros. */
+const DOWNPIPE_INSET = 0.4;
+
+/**
+ * Agrega el canalón del alero y sus dos bajantes a un agua del techo.
+ *
+ * Es el detalle que más delata una maqueta cuando falta: una nave industrial
+ * real recoge el agua del techo y la baja por tubo junto a la esquina. Dos
+ * cilindros bastan para que el alero deje de leerse como una tabla cortada.
+ * @param {THREE.Group} group - Grupo del techo al que se agregan.
+ * @param {number} width - Ancho del módulo, en metros.
+ * @param {number} eaveY - Altura del alero, en metros.
+ * @param {number} eaveZ - Posición en Z del borde del alero, en metros.
+ * @param {number} side - 1 para el agua del frente, -1 para la del fondo.
+ * @param {THREE.Material} material - Material metálico del herraje.
+ * @returns {void}
+ */
+function addRainwaterGoods(group, width, eaveY, eaveZ, side, material) {
+  const gutter = new THREE.Mesh(
+    new THREE.CylinderGeometry(GUTTER_RADIUS, GUTTER_RADIUS, width, 10, 1, true),
+    material
+  );
+  gutter.rotation.z = Math.PI / 2;
+  gutter.position.set(0, eaveY - 0.3, eaveZ + side * GUTTER_RADIUS);
+  gutter.castShadow = true;
+  group.add(gutter);
+
+  // La bajante corre pegada al muro, no bajo el alero: el codo la trae desde
+  // el canalón hasta la fachada, que es como se arma en obra.
+  const wallZ = side === 1 ? DOWNPIPE_RADIUS : -NAVE_DEPTH - DOWNPIPE_RADIUS;
+  const gutterZ = eaveZ + side * GUTTER_RADIUS;
+  const pipeHeight = eaveY - 0.5;
+
+  for (const edge of [-1, 1]) {
+    const x = edge * (width / 2 - DOWNPIPE_INSET);
+    const pipe = new THREE.Mesh(
+      new THREE.CylinderGeometry(DOWNPIPE_RADIUS, DOWNPIPE_RADIUS, pipeHeight, 8),
+      material
+    );
+    pipe.position.set(x, pipeHeight / 2, wallZ);
+    pipe.castShadow = true;
+    group.add(pipe);
+
+    const elbowLength = Math.abs(gutterZ - wallZ);
+    const elbow = new THREE.Mesh(
+      new THREE.CylinderGeometry(DOWNPIPE_RADIUS, DOWNPIPE_RADIUS, elbowLength, 8),
+      material
+    );
+    elbow.rotation.x = Math.PI / 2;
+    elbow.position.set(x, pipeHeight, (gutterZ + wallZ) / 2);
+    group.add(elbow);
+  }
+}
+
 /**
  * Construye las dos aguas del techo de un módulo, con su fascia y su cumbrera.
  * @param {number} width - Ancho del módulo.
@@ -123,6 +183,7 @@ function facadePanel(width, height, material, x, y, z = FACADE_OFFSET) {
  */
 function createRoof(width, roofMaterial, fasciaMaterial, palette) {
   const group = new THREE.Group();
+  const hardwareMaterial = standard('#9aa1a6', { roughness: 0.38, metalness: 0.65 });
   const halfDepth = NAVE_DEPTH / 2;
   const rise = RIDGE_HEIGHT - WALL_HEIGHT;
   const angle = Math.atan2(rise, halfDepth);
@@ -150,6 +211,7 @@ function createRoof(width, roofMaterial, fasciaMaterial, palette) {
 
     // Fascia del alero: la banda oscura (o ámbar) visible en los renders.
     group.add(box([width, 0.46, 0.22], fasciaMaterial, [0, eaveY - 0.1, eaveEndZ]));
+    addRainwaterGoods(group, width, eaveY, eaveEndZ, side, hardwareMaterial);
   });
 
   // Caballete de cumbrera.
