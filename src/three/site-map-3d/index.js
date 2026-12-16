@@ -19,12 +19,18 @@ import { loadParkModel } from './models/index.js';
 import { setupInteractions } from './interactions.js';
 import { getPalette } from './config.js';
 
+/** Eje vertical del mundo, para girar la cámara alrededor del parque. */
+const UP_AXIS = new THREE.Vector3(0, 1, 0);
+
 /**
  * Controlador del mapa 3D.
  * @typedef {object} SiteMap3dController
  * @property {() => void} start - Arranca (o reanuda) el bucle de render.
  * @property {() => void} stop - Pausa el bucle de render.
  * @property {() => void} dispose - Libera todos los recursos y quita el lienzo.
+ * @property {(factor: number) => void} zoomBy - Acerca (<1) o aleja (>1) la vista.
+ * @property {(radians: number) => void} orbitBy - Gira la vista alrededor del parque.
+ * @property {() => void} resetView - Vuelve al encuadre general del parque.
  */
 
 /**
@@ -162,5 +168,42 @@ export async function createSiteMap3d(host) {
     canvas.remove();
   }
 
-  return { start, stop, dispose };
+  /**
+   * Acerca o aleja la vista sin salirse de los límites de la cámara.
+   * @param {number} factor - Menor que 1 acerca; mayor que 1 aleja.
+   * @returns {void}
+   */
+  function zoomBy(factor) {
+    const offset = camera.position.clone().sub(controls.target);
+    const distance = THREE.MathUtils.clamp(
+      offset.length() * factor,
+      controls.minDistance,
+      controls.maxDistance
+    );
+    camera.position.copy(controls.target).add(offset.setLength(distance));
+    requestRender();
+  }
+
+  /**
+   * Gira la vista alrededor del parque manteniendo la altura.
+   * @param {number} radians - Ángulo a girar; positivo gira a la derecha.
+   * @returns {void}
+   */
+  function orbitBy(radians) {
+    const offset = camera.position.clone().sub(controls.target);
+    offset.applyAxisAngle(UP_AXIS, radians);
+    camera.position.copy(controls.target).add(offset);
+    requestRender();
+  }
+
+  /**
+   * Vuelve al encuadre general del parque.
+   * @returns {void}
+   */
+  function resetView() {
+    frameSite(camera, controls, model.framing);
+    requestRender();
+  }
+
+  return { start, stop, dispose, zoomBy, orbitBy, resetView };
 }

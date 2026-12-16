@@ -604,7 +604,11 @@ function createModule({
     outlineMaterial.opacity =
       state === 'selected' ? OUTLINE_OPACITY_SELECTED : OUTLINE_OPACITY_HOVER;
     roofMaterial.emissive.copy(
-      state === 'selected' ? selectedEmissive : state === 'hover' ? hoverEmissive : noEmissive
+      state === 'selected'
+        ? selectedEmissive
+        : state === 'hover'
+          ? hoverEmissive
+          : noEmissive
     );
   }
 

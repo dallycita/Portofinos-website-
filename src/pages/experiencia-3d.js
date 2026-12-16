@@ -17,6 +17,7 @@ import '../styles/pages/experiencia-3d.css';
 import { createElement, query } from '../utils/dom.js';
 import { setupWarehousePanel } from '../components/warehouse-panel.js';
 import { setupComparator } from '../components/comparator.js';
+import { setupMapControls } from '../components/map-controls.js';
 import { setupCustomCursor } from '../animations/custom-cursor.js';
 import { features } from '../config/features.js';
 import { legalNotice } from '../data/site-content.js';
@@ -119,6 +120,7 @@ async function initExperience() {
   const { createSiteMap3d } = await import('../three/site-map-3d/index.js');
   const controller = await createSiteMap3d(host);
   controller.start();
+  setupMapControls({ host, controller, fullscreenTarget: root });
 }
 
 initExperience().catch((error) => {
