@@ -1,0 +1,59 @@
+/*
+ * intro-reveal.css — Telón de la intro de marca.
+ *
+ * Fondo verde profundo con una luz ambiental muy tenue detrás del logo. El
+ * lienzo de partículas y la imagen nítida del logo se superponen centrados en
+ * la misma posición: el relevo entre uno y otro no debe notarse.
+ */
+
+.intro-reveal {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-overlay);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background-color: var(--color-green-deep);
+  /* El telón no recibe clics: es un momento, no una pantalla con la que operar. */
+  pointer-events: none;
+}
+
+/* Luz ambiental: un halo muy suave que da profundidad al muro verde. */
+.intro-reveal__glow {
+  position: absolute;
+  width: min(120vw, 1400px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(198, 166, 106, 0.16) 0%,
+    rgba(198, 166, 106, 0.05) 38%,
+    transparent 68%
+  );
+}
+
+/* El lienzo ocupa la pantalla: las partículas nacen fuera del logo. */
+.intro-reveal__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/*
+ * El logo nítido arranca invisible: lo revela la secuencia cuando las
+ * partículas ya armaron la figura, exactamente sobre el mismo rectángulo.
+ */
+.intro-reveal__logo {
+  position: relative;
+  height: auto;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+/* Sin movimiento: la intro no se monta, pero si llegara a existir, no anima. */
+@media (prefers-reduced-motion: reduce) {
+  .intro-reveal {
+    display: none;
+  }
+}

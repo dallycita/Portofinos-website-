@@ -38,6 +38,7 @@
  * @property {boolean} map3d - Mapa 3D del parque.
  * @property {boolean} customCursor - Cursor personalizado.
  * @property {boolean} preloader - Preloader breve de primera visita.
+ * @property {boolean} introReveal - Intro de marca: el logo se arma con partículas.
  * @property {boolean} horizontalGallery - Galería horizontal de bodegas.
  * @property {boolean} idealFloatingImage - Medio flotante en la lista "Ideal para".
  * @property {boolean} flipFichas - La ficha se expande desde la tarjeta (GSAP Flip).
@@ -78,7 +79,9 @@ export const features = {
   // Recorrido 3D guiado por scroll (WebGL con respaldo estático accesible).
   scrollJourney3d: true,
   customCursor: true,
-  preloader: true,
+  // Relevado por la intro de marca (introReveal): un solo telón al entrar.
+  preloader: false,
+  introReveal: true,
   // Desactivada: el catálogo de bodegas se mueve en horizontal por sí mismo
   // (ver warehousesCarousel), no fijando la sección al scroll vertical.
   horizontalGallery: false,

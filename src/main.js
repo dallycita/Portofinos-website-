@@ -36,6 +36,7 @@ import { setupWarehousePanel } from './components/warehouse-panel.js';
 import { setupComparator } from './components/comparator.js';
 import { setupChapterProgress } from './components/chapter-progress.js';
 import { setupPreloader } from './components/preloader.js';
+import { setupIntroReveal } from './components/intro-reveal.js';
 import { setupSmartHeader } from './animations/smart-header.js';
 import { setupCustomCursor } from './animations/custom-cursor.js';
 import { setupHeroIntro } from './animations/hero-intro.js';
@@ -193,9 +194,11 @@ function initSite() {
     throw new Error('No se encontró el contenedor principal #contenido.');
   }
 
-  // El preloader (primera visita) se muestra antes de montar; el sitio se
-  // construye debajo y nunca queda bloqueado.
-  safeRun('preloader', features.preloader, setupPreloader);
+  // El telón de entrada (primera visita) se levanta antes de montar; el sitio
+  // se construye debajo y nunca queda bloqueado. La intro de marca y el
+  // preloader son alternativas: nunca deben verse los dos.
+  safeRun('intro de marca', features.introReveal, setupIntroReveal);
+  safeRun('preloader', features.preloader && !features.introReveal, setupPreloader);
 
   const header = mountStructure(main);
   setupInteractions(header);
