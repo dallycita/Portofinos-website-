@@ -295,7 +295,7 @@ export function createPerimeterWall(palette, bounds) {
 const HORIZON_CANVAS_WIDTH = 2048;
 
 /** Alto del lienzo del horizonte. */
-const HORIZON_CANVAS_HEIGHT = 256;
+const HORIZON_CANVAS_HEIGHT = 512;
 
 /** Cuántas crestas se superponen, de la más lejana a la más cercana. */
 /**
@@ -309,21 +309,38 @@ const HORIZON_CANVAS_HEIGHT = 256;
  * @property {boolean} [trees] - Si lleva arboleda en la cresta.
  * @property {string} [treeColor] - Color de la arboleda.
  * @property {boolean} [houses] - Si lleva caserío sembrado por la ladera.
+ * @property {number} [houseScale] - Tamaño de las casas (1 = ladera cercana).
+ * @property {number} [houseFade] - Cuánto se ve el caserío (1 = nítido).
  */
 
 /** @type {HorizonRidge[]} */
 const HORIZON_RIDGES = [
-  { color: '#aebfc9', top: 0.5, amplitude: 0.21, bumps: 3, seed: 0.3 },
-  { color: '#8ea3a6', top: 0.62, amplitude: 0.23, bumps: 5, seed: 1.7 },
-  { color: '#728c74', top: 0.73, amplitude: 0.19, bumps: 8, seed: 3.1, houses: true },
+  // Perspectiva aérea: cuanto más lejos, más azul y más claro. Es lo que da
+  // profundidad a una silueta plana y evita el recorte de cartón.
+  { color: '#b7c6d2', top: 0.38, amplitude: 0.2, bumps: 3, seed: 0.3 },
+  { color: '#9aafb8', top: 0.5, amplitude: 0.22, bumps: 4, seed: 2.4 },
+  { color: '#80999a', top: 0.61, amplitude: 0.22, bumps: 6, seed: 1.7 },
   {
-    color: '#5d7a58',
-    top: 0.84,
-    amplitude: 0.13,
-    bumps: 13,
+    color: '#6a8a74',
+    top: 0.72,
+    amplitude: 0.2,
+    bumps: 9,
+    seed: 3.1,
+    houses: true,
+    houseScale: 0.7,
+    houseFade: 0.62,
+  },
+  {
+    color: '#55775a',
+    top: 0.83,
+    amplitude: 0.14,
+    bumps: 14,
     seed: 4.9,
     trees: true,
-    treeColor: '#4a6646',
+    treeColor: '#41603f',
+    houses: true,
+    houseScale: 1.15,
+    houseFade: 0.92,
   },
 ];
 
@@ -355,8 +372,14 @@ function ridgeRelief(turn, ridge) {
   return Math.sign(relief) * Math.abs(relief) ** 1.35;
 }
 
-/** Alto del telón del horizonte, en metros. */
-const HORIZON_HEIGHT = 150;
+/**
+ * Alto del telón del horizonte, en metros.
+ *
+ * El valle de Salcajá está encajonado: las laderas suben varios cientos de
+ * metros sobre el nivel del parque. Un telón bajo las convertía en una cinta
+ * lejana y el lugar parecía una planicie abierta, que es justo lo que no es.
+ */
+const HORIZON_HEIGHT = 300;
 
 /** Muros del caserío de la ladera: encalado y block a medio pintar. */
 const HOUSE_WALLS = ['#d8d2c6', '#cfc4b4', '#e2ddd2', '#c6bcae', '#ded4c2'];
@@ -365,7 +388,13 @@ const HOUSE_WALLS = ['#d8d2c6', '#cfc4b4', '#e2ddd2', '#c6bcae', '#ded4c2'];
 const HOUSE_ROOFS = ['#8d6f5e', '#9b5f4c', '#7f7a72', '#a06b52', '#6f6a63'];
 
 /** Cuántas casas se siembran en la ladera. */
-const HOUSE_COUNT = 190;
+const HOUSE_COUNT = 320;
+
+/** Cuántas casas forman un caserío antes de empezar otro. */
+const HOUSES_PER_CLUSTER = 16;
+
+/** Dispersión de un caserío alrededor de su centro, en píxeles de lienzo. */
+const CLUSTER_SPREAD = 46;
 
 /**
  * Siembra un caserío por la ladera de una cresta.
@@ -380,25 +409,37 @@ const HOUSE_COUNT = 190;
  * @returns {void}
  */
 function drawVillage(context, ridge, crestAt) {
+  const scale = ridge.houseScale ?? 1;
+  context.save();
+  context.globalAlpha = ridge.houseFade ?? 1;
+
   for (let index = 0; index < HOUSE_COUNT; index += 1) {
-    // Reparto fijo (no aleatorio) para que el caserío sea siempre el mismo.
-    const x = ((index * 0.6180339 + ridge.seed * 0.17) % 1) * HORIZON_CANVAS_WIDTH;
+    // Las casas no están repartidas por igual: se juntan en caseríos y dejan
+    // la ladera limpia en medio. Sembradas una a una parecían confeti.
+    const cluster = Math.floor(index / HOUSES_PER_CLUSTER);
+    const clusterX =
+      ((cluster * 0.6180339 + ridge.seed * 0.17) % 1) * HORIZON_CANVAS_WIDTH;
+    const scatter = Math.sin(index * 12.9898 + ridge.seed) * CLUSTER_SPREAD * scale;
+    const x = clusterX + scatter;
     const crest = crestAt(x);
-    // Las casas bajan por la ladera, más apretadas cerca de la cresta.
+
+    // Más apretadas junto a la cresta y ralas ladera abajo, como en el valle.
     const slope = Math.abs(Math.sin(index * 2.3)) ** 1.6;
-    const y = crest + 4 + slope * (HORIZON_CANVAS_HEIGHT * 0.1);
+    const y = crest + 3 * scale + slope * (HORIZON_CANVAS_HEIGHT * 0.08);
     if (y > HORIZON_CANVAS_HEIGHT) {
       continue;
     }
 
-    const width = 3 + Math.abs(Math.sin(index * 1.7)) * 4;
+    const width = (2.2 + Math.abs(Math.sin(index * 1.7)) * 3) * scale;
     const height = width * (0.5 + Math.abs(Math.sin(index * 3.1)) * 0.35);
 
     context.fillStyle = HOUSE_WALLS[index % HOUSE_WALLS.length];
     context.fillRect(x, y, width, height);
     context.fillStyle = HOUSE_ROOFS[index % HOUSE_ROOFS.length];
-    context.fillRect(x - 0.6, y - height * 0.32, width + 1.2, height * 0.34);
+    context.fillRect(x - 0.5, y - height * 0.3, width + 1, height * 0.32);
   }
+
+  context.restore();
 }
 
 /**
@@ -780,4 +821,131 @@ export function createCurb(length, amberColor, position) {
     standard(amberColor, { roughness: 0.9 }),
     position
   );
+}
+
+/** Lado del lienzo de las parcelas del valle, en píxeles. */
+const FARMLAND_CANVAS_SIDE = 2048;
+
+/** Cuántas parcelas se reparten por el valle. */
+const FARMLAND_PARCEL_COUNT = 150;
+
+/**
+ * Tonos de las parcelas del valle de Salcajá.
+ *
+ * No es pasto parejo: es milpa en distintos estados, potrero seco, tierra
+ * arada y rastrojo. Esa mezcla de verdes y ocres es lo que hace que el valle
+ * se lea como campo trabajado y no como una alfombra.
+ */
+const FARMLAND_TONES = [
+  '#8d9a5a',
+  '#9fa864',
+  '#7d8c50',
+  '#b0a473',
+  '#a89363',
+  '#6f8248',
+  '#c0b183',
+  '#94875c',
+  '#7a8a56',
+  '#ab9c6d',
+];
+
+/** Color de los linderos entre parcelas: setos y cercos vivos. */
+const FARMLAND_HEDGE = 'rgba(70, 84, 52, 0.55)';
+
+/** Radio del claro central (fracción del lienzo) donde va el parque. */
+const FARMLAND_CLEARING = 0.085;
+
+/** Radio donde el claro ya se fundió del todo con las parcelas. */
+const FARMLAND_CLEARING_FADE = 0.135;
+
+/**
+ * Dibuja una parcela como un cuadrilátero irregular.
+ *
+ * Los linderos reales no son rectángulos perfectos: siguen el terreno. Cuatro
+ * esquinas desplazadas bastan para que ninguna parcela se lea como una celda
+ * de cuadrícula.
+ * @param {CanvasRenderingContext2D} context - Contexto del lienzo.
+ * @param {number} index - Número de parcela, que fija su forma y color.
+ * @returns {void}
+ */
+function drawParcel(context, index) {
+  // Reparto fijo (no aleatorio): el valle es siempre el mismo.
+  const x = ((index * 0.7548777 + 0.13) % 1) * FARMLAND_CANVAS_SIDE;
+  const y = ((index * 0.5698403 + 0.41) % 1) * FARMLAND_CANVAS_SIDE;
+  const width = (90 + Math.abs(Math.sin(index * 1.9)) * 210) * 1;
+  const depth = (70 + Math.abs(Math.sin(index * 2.7)) * 180) * 1;
+  const tilt = Math.sin(index * 0.8) * 0.22;
+
+  context.save();
+  context.translate(x, y);
+  context.rotate(tilt);
+  context.beginPath();
+  context.moveTo(-width / 2, -depth / 2);
+  context.lineTo(width / 2 + Math.sin(index * 3.3) * 18, -depth / 2);
+  context.lineTo(width / 2, depth / 2 + Math.sin(index * 4.1) * 14);
+  context.lineTo(-width / 2 + Math.sin(index * 5.2) * 16, depth / 2);
+  context.closePath();
+  context.fillStyle = FARMLAND_TONES[index % FARMLAND_TONES.length];
+  context.fill();
+  context.strokeStyle = FARMLAND_HEDGE;
+  context.lineWidth = 2.5;
+  context.stroke();
+  context.restore();
+}
+
+/**
+ * Crea el manto de parcelas que llena el valle alrededor del parque.
+ *
+ * Sin él, el parque queda en medio de una pradera infinita y pareja: el ojo lo
+ * lee como maqueta al instante. El valle de Salcajá es campo parcelado hasta el
+ * pie de los cerros. Es un solo plano con un dibujo de lienzo y un claro al
+ * centro, por donde asoma el terreno propio del parque.
+ * @param {import('./site-textures.js').TextureRegistry} registry - Registro de texturas.
+ * @param {number} size - Lado del manto, en metros (el mismo del terreno).
+ * @returns {THREE.Mesh} Manto de parcelas, listo para apoyar sobre el terreno.
+ * @example
+ * root.add(createFarmland(registry, groundSize));
+ */
+export function createFarmland(registry, size) {
+  const canvas = document.createElement('canvas');
+  canvas.width = FARMLAND_CANVAS_SIDE;
+  canvas.height = FARMLAND_CANVAS_SIDE;
+  const context = /** @type {CanvasRenderingContext2D} */ (canvas.getContext('2d'));
+
+  for (let index = 0; index < FARMLAND_PARCEL_COUNT; index += 1) {
+    drawParcel(context, index);
+  }
+
+  // Claro central: el parque se asienta sobre su propio terreno, y el borde se
+  // funde para que no aparezca un anillo recortado.
+  const center = FARMLAND_CANVAS_SIDE / 2;
+  const clearing = context.createRadialGradient(
+    center,
+    center,
+    FARMLAND_CANVAS_SIDE * FARMLAND_CLEARING,
+    center,
+    center,
+    FARMLAND_CANVAS_SIDE * FARMLAND_CLEARING_FADE
+  );
+  clearing.addColorStop(0, 'rgba(0, 0, 0, 1)');
+  clearing.addColorStop(1, 'rgba(0, 0, 0, 0)');
+  context.globalCompositeOperation = 'destination-out';
+  context.fillStyle = clearing;
+  context.fillRect(0, 0, FARMLAND_CANVAS_SIDE, FARMLAND_CANVAS_SIDE);
+
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  registry.track(texture);
+
+  const mesh = new THREE.Mesh(
+    new THREE.PlaneGeometry(size, size),
+    new THREE.MeshStandardMaterial({
+      map: texture,
+      transparent: true,
+      depthWrite: false,
+      roughness: 1,
+    })
+  );
+  mesh.rotation.x = -Math.PI / 2;
+  return mesh;
 }

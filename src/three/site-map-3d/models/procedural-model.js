@@ -38,6 +38,7 @@ import {
   createPavement,
   createPerimeterWall,
   createDistantHills,
+  createFarmland,
   createTreeBelt,
   createCurb,
   createTruck,
@@ -342,6 +343,12 @@ function addGround(root, registry, bounds) {
   ground.position.set(bounds.highwayX / 2, -0.05, 10);
   ground.receiveShadow = true;
   root.add(ground);
+
+  // El valle alrededor es campo parcelado, no pradera: se apoya sobre el
+  // terreno y deja un claro al centro para el parque.
+  const farmland = createFarmland(registry, size);
+  farmland.position.set(bounds.highwayX / 2, -0.04, 10);
+  root.add(farmland);
 }
 
 /**
