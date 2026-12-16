@@ -40,6 +40,8 @@ import {
   createDistantHills,
   createFarmland,
   createTreeBelt,
+  shapeValley,
+  VALLEY_SEGMENTS,
   createCurb,
   createTruck,
   createCar,
@@ -328,8 +330,15 @@ function addGround(root, registry, bounds) {
   const size = (bounds.highwayX + bounds.halfLength) * 6;
   // Césped moteado: un verde plano delata el polígono a la primera mirada.
   const grass = createGroundTexture(registry, GRASS.base, GRASS.tones, size / GRASS.tile);
+  const groundGeometry = new THREE.PlaneGeometry(
+    size,
+    size,
+    VALLEY_SEGMENTS,
+    VALLEY_SEGMENTS
+  );
+  shapeValley(groundGeometry, size);
   const ground = new THREE.Mesh(
-    new THREE.PlaneGeometry(size, size),
+    groundGeometry,
     new THREE.MeshStandardMaterial({
       map: grass,
       // El mismo moteado como relieve: la luz rasante marca las matas y el

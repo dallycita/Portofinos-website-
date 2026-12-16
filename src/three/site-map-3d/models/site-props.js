@@ -540,8 +540,48 @@ const TRUNK_HEIGHT = 2.2;
 /** Radio base de la copa, en metros. */
 const CROWN_RADIUS = 2.6;
 
-/** Lóbulos por copa: uno central y dos laterales. */
+/** Lóbulos por copa: uno central y tres laterales. */
 const CROWN_LOBES = 4;
+
+/**
+ * Subdivisión de la esfera del lóbulo.
+ *
+ * Con una sola subdivisión las caras eran tan grandes que de cerca la copa se
+ * leía como un poliedro de videojuego. Con dos, cada faceta queda del tamaño
+ * de un manojo de hojas y la luz la recorre como follaje.
+ */
+const CROWN_DETAIL = 2;
+
+/** Cuánto se abollan los lóbulos respecto a la esfera perfecta (0 a 1). */
+const CROWN_IRREGULARITY = 0.17;
+
+/**
+ * Crea la geometría de un lóbulo de copa, abollada para que no sea una bola.
+ *
+ * La esfera perfecta es lo que delata un árbol procedural. Desplazar cada
+ * vértice con tres senos cruzados cuesta una sola vez (la geometría se comparte
+ * entre todos los árboles) y rompe la silueta.
+ * @returns {THREE.IcosahedronGeometry} Geometría del lóbulo.
+ */
+function createCrownLobeGeometry() {
+  const geometry = new THREE.IcosahedronGeometry(CROWN_RADIUS, CROWN_DETAIL);
+  const position = geometry.attributes.position;
+
+  for (let index = 0; index < position.count; index += 1) {
+    const x = position.getX(index);
+    const y = position.getY(index);
+    const z = position.getZ(index);
+    const dent =
+      1 +
+      (Math.sin(x * 1.7) * Math.cos(z * 1.9) + Math.sin(y * 2.3)) *
+        0.5 *
+        CROWN_IRREGULARITY;
+    position.setXYZ(index, x * dent, y * dent, z * dent);
+  }
+  position.needsUpdate = true;
+  geometry.computeVertexNormals();
+  return geometry;
+}
 
 /**
  * Planta un cinturón de árboles por fuera del muro perimetral.
@@ -568,8 +608,8 @@ export function createTreeBelt(bounds, margin, keepClear = []) {
     trunkMaterial,
     TREE_COUNT
   );
-  // Tres lóbulos por copa en vez de una bola: la silueta deja de ser un globo.
-  const crownGeometry = new THREE.IcosahedronGeometry(CROWN_RADIUS, 1);
+  // Varios lóbulos por copa en vez de una bola: la silueta deja de ser un globo.
+  const crownGeometry = createCrownLobeGeometry();
   const crowns = new THREE.InstancedMesh(
     crownGeometry,
     crownMaterial,
@@ -853,10 +893,10 @@ const FARMLAND_TONES = [
 const FARMLAND_HEDGE = 'rgba(70, 84, 52, 0.55)';
 
 /** Radio del claro central (fracción del lienzo) donde va el parque. */
-const FARMLAND_CLEARING = 0.085;
+const FARMLAND_CLEARING = 0.062;
 
 /** Radio donde el claro ya se fundió del todo con las parcelas. */
-const FARMLAND_CLEARING_FADE = 0.135;
+const FARMLAND_CLEARING_FADE = 0.098;
 
 /**
  * Dibuja una parcela como un cuadrilátero irregular.
@@ -937,8 +977,13 @@ export function createFarmland(registry, size) {
   texture.colorSpace = THREE.SRGBColorSpace;
   registry.track(texture);
 
+  // Las parcelas siguen el mismo relieve que el terreno: si no, el manto
+  // atravesaba las lomas y aparecían recortes flotando.
+  const geometry = new THREE.PlaneGeometry(size, size, VALLEY_SEGMENTS, VALLEY_SEGMENTS);
+  shapeValley(geometry, size);
+
   const mesh = new THREE.Mesh(
-    new THREE.PlaneGeometry(size, size),
+    geometry,
     new THREE.MeshStandardMaterial({
       map: texture,
       transparent: true,
@@ -948,4 +993,51 @@ export function createFarmland(registry, size) {
   );
   mesh.rotation.x = -Math.PI / 2;
   return mesh;
+}
+
+/** Cuántos tramos lleva el terreno por lado: suficiente para un relieve suave. */
+export const VALLEY_SEGMENTS = 96;
+
+/** Hasta dónde el terreno es plano, como fracción de su lado. */
+const VALLEY_FLAT = 0.07;
+
+/** Dónde el relieve ya alcanza toda su altura, como fracción del lado. */
+const VALLEY_RAMP = 0.34;
+
+/** Altura máxima de las lomas del valle, en metros. */
+const VALLEY_RELIEF = 11;
+
+/**
+ * Ondula el terreno fuera de la plataforma del parque.
+ *
+ * Un valle real no es una mesa: tiene lomas largas y hondonadas. El terreno
+ * perfectamente plano hasta el horizonte era lo que más delataba la maqueta en
+ * las vistas a ras de suelo. La plataforma del parque se deja intacta —está
+ * nivelada en obra— y el relieve crece hacia afuera.
+ * @param {THREE.PlaneGeometry} geometry - Malla del terreno, antes de girarla.
+ * @param {number} size - Lado del terreno, en metros.
+ * @returns {void}
+ * @example
+ * shapeValley(geometry, groundSize);
+ */
+export function shapeValley(geometry, size) {
+  const position = geometry.attributes.position;
+  const flat = size * VALLEY_FLAT;
+  const ramp = size * VALLEY_RAMP;
+
+  for (let index = 0; index < position.count; index += 1) {
+    const x = position.getX(index);
+    const y = position.getY(index);
+    const distance = Math.hypot(x, y);
+    // Rampa suave: sin ella aparecía un escalón en el borde de la plataforma.
+    const reach = THREE.MathUtils.smoothstep(distance, flat, ramp);
+    // Tres ondas cruzadas de distinta escala: lomas largas y pliegues cortos.
+    const relief =
+      Math.sin(x * 0.0042 + 1.3) * Math.cos(y * 0.0037) * 0.6 +
+      Math.sin(x * 0.0115 - 0.7) * Math.cos(y * 0.0098 + 2.1) * 0.28 +
+      Math.sin(x * 0.0271) * Math.cos(y * 0.0233 - 1.1) * 0.12;
+    position.setZ(index, relief * reach * VALLEY_RELIEF);
+  }
+  position.needsUpdate = true;
+  geometry.computeVertexNormals();
 }
