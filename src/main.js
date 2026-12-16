@@ -82,10 +82,11 @@ function safeRun(label, enabled, run) {
 
 /**
  * Monta el menú, las secciones y el pie en el orden narrativo (inspirado en la
- * referencia): portada · proyecto (cifras + frase) · ubicación · seguridad ·
- * bodegas (líneas + fichas + documentos) · recorrido 3D · galería · ideal ·
- * respaldo · contacto. La ubicación sube antes de las bodegas y el recorrido 3D
- * queda después de ellas, como cierre interactivo de la oferta.
+ * orden de interfaz del cliente (dic. 2026): portada · proyecto (cifras +
+ * frase) · información estratégica · beneficios y seguridad · tipos de bodega ·
+ * fichas por bodega · ideal para · respaldo · recorrido 3D · galería ·
+ * documentos · contacto. Primero dónde está y por qué conviene, luego qué se
+ * ofrece, y al final cómo verlo y pedir la visita.
  * @param {HTMLElement} main - Contenedor principal `<main>`.
  * @returns {HTMLElement} El encabezado montado (para las interacciones de barra).
  */
@@ -99,11 +100,11 @@ function mountStructure(main) {
     createSecuritySection(),
     createProductLinesSection(),
     createWarehousesSection(),
-    createDocumentsSection(),
-    createScrollJourneySection(),
-    createGallerySection(),
     createIdealSection(),
     createBackingSection(),
+    createScrollJourneySection(),
+    createGallerySection(),
+    createDocumentsSection(),
     createContactSection()
   );
   document.body.append(createSiteFooter());
