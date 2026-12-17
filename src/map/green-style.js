@@ -7,23 +7,49 @@
  * (esquema OpenMapTiles, sin clave) para que el mapa luzca en nuestro verde
  * profundo —como la referencia de Agrobex— en vez del mapa claro por defecto:
  * fondo verde, agua más oscura, red vial y límites en un verde apenas luminoso.
- * A propósito NO se dibujan etiquetas de lugares: el mapa queda como puro trazado
- * (líneas) para no competir con el texto de la izquierda, y solo los marcadores del
- * parque y sus destinos —con su propia etiqueta— nombran lo importante, a la
- * derecha. Los colores salen de `tokens.css`; aquí se repiten como literales porque
- * un estilo de MapLibre es JSON puro y no lee variables CSS.
+ * Las etiquetas aparecen **al acercar**: de lejos el mapa es puro trazado, para no
+ * competir con el texto de la izquierda; al hacer zoom se nombran municipios,
+ * aldeas y carreteras, como en un mapa de verdad, para que se pueda leer el
+ * entorno del parque. Los marcadores del parque y sus destinos llevan su propia
+ * etiqueta y siempre mandan sobre las del mapa. Los colores salen de
+ * `tokens.css`; aquí se repiten como literales porque un estilo de MapLibre es
+ * JSON puro y no lee variables CSS.
  *
  * @module map/green-style
  */
 
 /** Teselas vectoriales (TileJSON) de OpenFreeMap. */
 const VECTOR_TILES_URL = 'https://tiles.openfreemap.org/planet';
-/** Tipografías de OpenFreeMap (se mantienen por si el estilo añade texto). */
+/** Tipografías de OpenFreeMap, para las etiquetas del mapa. */
 const GLYPHS_URL = 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf';
+
+/** Tipografía de las etiquetas. Es la única que sirve OpenFreeMap. */
+const LABEL_FONT = ['Noto Sans Regular'];
+
+/** Tipografía de las etiquetas destacadas (municipios). */
+const LABEL_FONT_BOLD = ['Noto Sans Bold'];
+
+/**
+ * Nombre de un elemento, en español cuando existe.
+ *
+ * Las teselas traen el nombre en varios idiomas; se prefiere el español y se
+ * cae al alfabeto latino y al nombre local, para que nunca quede una etiqueta
+ * vacía.
+ * @type {import('maplibre-gl').DataDrivenPropertyValueSpecification<string>}
+ */
+const LABEL_NAME = [
+  'coalesce',
+  ['get', 'name:es'],
+  ['get', 'name:latin'],
+  ['get', 'name'],
+];
 
 /** Paleta del mapa, derivada de los tokens verdes de la marca. */
 const PALETTE = {
   base: '#09291f', // --color-green-deep: fondo del mapa
+  label: '#c8b08a', // --color-champagne: nombres de lugares, solo sobre verde
+  labelRoad: '#8cc4ac', // nombres de carreteras: menta, como su trazo
+  labelHalo: '#062018', // halo oscuro: lo que hace legible el texto sobre el mapa
   water: '#051813', // agua, un paso más oscura que la tierra
   waterway: '#13514a', // ríos y cauces, trazo fino
   wood: '#0d3528', // masas verdes (bosque)
@@ -193,6 +219,81 @@ export function createGreenStyle() {
           // Las primarias/terciarias algo más tenues que autopistas y troncales.
           'line-opacity': ['match', ['get', 'class'], ['motorway', 'trunk'], 1, 0.78],
           'line-width': ['interpolate', ['linear'], ['zoom'], 6, 0.35, 10, 0.9, 14, 2],
+        },
+      },
+      // --- Etiquetas: solo al acercar, para que la vista general siga limpia ---
+      {
+        // Nombre de la carretera, siguiendo su trazo.
+        id: 'etiquetas-vias',
+        type: 'symbol',
+        source: 'openmaptiles',
+        'source-layer': 'transportation_name',
+        minzoom: 12,
+        layout: {
+          'symbol-placement': 'line',
+          'text-field': LABEL_NAME,
+          'text-font': LABEL_FONT,
+          'text-size': ['interpolate', ['linear'], ['zoom'], 12, 9, 16, 12],
+          'text-letter-spacing': 0.04,
+          // Repetido a lo largo de la vía: así se lee el nombre sin tener que
+          // seguir la carretera hasta encontrarlo.
+          'symbol-spacing': 260,
+          'text-max-angle': 32,
+        },
+        paint: {
+          'text-color': PALETTE.labelRoad,
+          'text-halo-color': PALETTE.labelHalo,
+          'text-halo-width': 1.4,
+        },
+      },
+      {
+        // Aldeas, caseríos y barrios: el detalle fino del valle.
+        id: 'etiquetas-poblados',
+        type: 'symbol',
+        source: 'openmaptiles',
+        'source-layer': 'place',
+        minzoom: 11,
+        filter: [
+          'match',
+          ['get', 'class'],
+          ['village', 'hamlet', 'suburb', 'neighbourhood'],
+          true,
+          false,
+        ],
+        layout: {
+          'text-field': LABEL_NAME,
+          'text-font': LABEL_FONT,
+          'text-size': ['interpolate', ['linear'], ['zoom'], 11, 9.5, 16, 13],
+          'text-letter-spacing': 0.06,
+          'text-max-width': 8,
+        },
+        paint: {
+          'text-color': PALETTE.label,
+          'text-opacity': 0.82,
+          'text-halo-color': PALETTE.labelHalo,
+          'text-halo-width': 1.4,
+        },
+      },
+      {
+        // Municipios y ciudades: en versales, que es como se leen en un mapa.
+        id: 'etiquetas-municipios',
+        type: 'symbol',
+        source: 'openmaptiles',
+        'source-layer': 'place',
+        minzoom: 8,
+        filter: ['match', ['get', 'class'], ['city', 'town'], true, false],
+        layout: {
+          'text-field': LABEL_NAME,
+          'text-font': LABEL_FONT_BOLD,
+          'text-size': ['interpolate', ['linear'], ['zoom'], 8, 10, 14, 15],
+          'text-letter-spacing': 0.1,
+          'text-transform': 'uppercase',
+          'text-max-width': 9,
+        },
+        paint: {
+          'text-color': PALETTE.label,
+          'text-halo-color': PALETTE.labelHalo,
+          'text-halo-width': 1.6,
         },
       },
     ],
