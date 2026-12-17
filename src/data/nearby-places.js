@@ -22,14 +22,15 @@ import { TBD } from './warehouses.js';
  */
 
 /**
- * Referencia geográfica del parque (aproximada, sobre el Libramiento de Salcajá).
- * PENDIENTE: reemplazar por el pin exacto de Google Maps del cliente.
+ * Referencia geográfica del parque, confirmada por el cliente.
+ *
+ * Es el pin de Google Maps que entregó el cliente (plus code VGPJ+27, Salcajá).
  * @type {GeoPoint}
  */
-export const parkLocation = { latitude: 14.8835, longitude: -91.456 };
+export const parkLocation = { latitude: 14.8850633, longitude: -91.4693687 };
 
 /** `true` si la coordenada del parque aún es aproximada (no el pin oficial). */
-export const parkLocationIsApproximate = true;
+export const parkLocationIsApproximate = false;
 
 /**
  * Un destino cercano al parque.

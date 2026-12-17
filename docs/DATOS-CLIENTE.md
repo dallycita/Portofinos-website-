@@ -22,6 +22,8 @@ este documento explica el porqué y qué falta.
 - Áreas: Bodegas 01–03 = 1,146.50 m² · Bodega 04 = 1,521.00 m² · total 4,960.50 m².
 - Ubicación: Salcajá, Quetzaltenango, sobre el Libramiento de Salcajá, entre
   Cuatro Caminos y Quetzaltenango (confirma los destinos de "Qué hay cerca").
+- Pin del mapa: `14.8850633, -91.4693687` (plus code VGPJ+27, Salcajá), entregado
+  por el cliente desde Google Maps. Ya no es aproximado.
 - Características físicas por bodega (visibles en los renders): portón de carga con
   alero, acceso peatonal independiente, estacionamiento al frente y calle de
   servicio de doble sentido.
@@ -38,7 +40,7 @@ este documento explica el porqué y qué falta.
    con autorización; no van en imágenes públicas.
 6. **Imagen de fachada** — blanco, numeración negra, aleros de portón.
 7. **Contenido con AI** — quién lo genera y aprueba.
-8. **Datos para la web** — dirección exacta o pin de mapa, contacto comercial y
+8. **Datos para la web** — pin de mapa: resuelto. Faltan contacto comercial y
    horarios de visita. (Hoy `contact.*` sigue `[POR CONFIRMAR]`.)
 
 ## Especificaciones técnicas (pendientes)
