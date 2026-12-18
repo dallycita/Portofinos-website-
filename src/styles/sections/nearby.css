@@ -255,7 +255,9 @@
    menos que la presentación: lleva ocho destinos y debe caber en la pantalla
    sin estirar la sección. */
 .entorno__view--times {
-  gap: var(--space-sm);
+  --times-panel-gap: var(--space-sm);
+
+  gap: var(--times-panel-gap);
   opacity: 0;
   visibility: hidden;
   transform: translateY(var(--view-shift));
@@ -608,6 +610,10 @@ button.entorno__legend-item {
     gap: var(--space-lg);
   }
 
+  .entorno__view--times {
+    --times-panel-gap: var(--space-lg);
+  }
+
   /* En móvil las filas se tocan con el dedo: más altas y algo más separadas. */
   .entorno-times__option {
     padding: var(--space-sm) 0;
@@ -690,6 +696,27 @@ button.entorno__legend-item {
   outline-offset: 4px;
 }
 
+.entorno__view--times .entorno-times__back {
+  gap: var(--space-xs);
+  font-weight: var(--weight-regular);
+  transition: none;
+}
+
+.entorno-times__back-arrow {
+  transition: transform var(--duration-fast) var(--ease-reveal);
+}
+
+.entorno-times__back:focus-visible .entorno-times__back-arrow {
+  transform: translateX(-4px);
+}
+
+@media (hover: hover) {
+  .entorno-times__back:hover .entorno-times__back-arrow {
+    transform: translateX(-4px);
+  }
+}
+
+.entorno-times__origin,
 .entorno-times__label {
   margin: 0;
   font-size: var(--text-xs);
@@ -699,10 +726,28 @@ button.entorno__legend-item {
   color: var(--color-champagne);
 }
 
+.entorno-times__origin {
+  color: var(--color-white);
+  font-weight: var(--weight-regular);
+}
+
 .entorno-times__headline {
   display: flex;
   flex-direction: column;
   gap: var(--space-xs);
+  margin-top: calc(clamp(2rem, 5svh, 3rem) - var(--times-panel-gap));
+}
+
+.entorno-times__estimate {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+}
+
+.entorno-times__caption {
+  margin: 0;
+  color: var(--color-silver);
+  font-size: var(--text-xs);
 }
 
 /* El tiempo es el protagonista: cifra grande, unidad pequeña y en cursiva.
@@ -773,13 +818,11 @@ button.entorno__legend-item {
   }
 }
 
-/* Invitación a usar la lista, discreta y siempre presente. Queda sola bajo el
-   tiempo, así que sube un poco: recupera el aire de la etiqueta retirada. */
 .entorno-times__intro {
   display: flex;
   flex-direction: column;
   gap: var(--space-2xs);
-  margin-top: calc(-1 * var(--space-2xs));
+  margin-top: calc(clamp(2rem, 5.7svh, 3.5rem) - var(--times-panel-gap));
 }
 
 .entorno-times__hint {
@@ -800,14 +843,13 @@ button.entorno__legend-item {
   list-style: none;
 }
 
-/* Toda la fila es el control: nombre y tiempo arriba, su línea debajo y la
-   flecha a la derecha, centrada entre las dos. */
+/* Toda la fila es el control: nombre y línea a la izquierda, flecha al extremo. */
 .entorno-times__option {
   display: grid;
-  grid-template-columns: 1fr auto 1.75rem;
+  grid-template-columns: minmax(0, 1fr) 1.75rem;
   grid-template-areas:
-    'name time arrow'
-    'line line arrow';
+    'name arrow'
+    'line arrow';
   align-items: center;
   column-gap: var(--space-md);
   row-gap: 6px;
@@ -841,18 +883,6 @@ button.entorno__legend-item {
 
 .entorno-times__option-name {
   grid-area: name;
-}
-
-.entorno-times__option-time {
-  grid-area: time;
-  font-variant-numeric: tabular-nums;
-  color: rgba(255, 255, 255, 0.58);
-  transition: color var(--duration-base) var(--ease-standard);
-}
-
-.entorno-times__option:hover .entorno-times__option-time,
-.entorno-times__option--active .entorno-times__option-time {
-  color: var(--color-champagne);
 }
 
 .entorno-times__option-line {
@@ -1007,6 +1037,11 @@ button.entorno__legend-item {
   .entorno-times__option-arrow,
   .entorno-times__option {
     transition: none;
+  }
+
+  .entorno-times__back:is(:hover, :focus-visible) .entorno-times__back-arrow {
+    transition: none;
+    transform: none;
   }
 
   .entorno__overlay--times .entorno-times__track,

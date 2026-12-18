@@ -90,15 +90,6 @@ function createLegendItem(item) {
 }
 
 /**
- * Crea una etiqueta en versalitas del explorador.
- * @param {string} text - Texto de la etiqueta.
- * @returns {HTMLElement} Etiqueta.
- */
-function createTimesLabel(text) {
-  return createElement('p', { className: 'entorno-times__label', text });
-}
-
-/**
  * Escribe un tiempo con la cifra en grande y la unidad pequeña.
  * @param {number} minutes - Tiempo en minutos.
  * @returns {HTMLElement} Fila del tiempo, lista para insertar.
@@ -110,7 +101,7 @@ function createTimeValue(minutes) {
 }
 
 /**
- * Crea la fila de un destino: nombre, tiempo, línea proporcional y flecha.
+ * Crea la fila de un destino con su línea proporcional y tiempo accesible.
  *
  * La línea es el diagrama: todas arrancan en el mismo punto y su largo es
  * proporcional al tiempo, de modo que la cercanía se lee sin leer las cifras.
@@ -119,6 +110,7 @@ function createTimeValue(minutes) {
  * @returns {HTMLElement} Fila con su botón.
  */
 function createDestinationRow(destination, index) {
+  const timeDescriptionId = `entorno-tiempo-${destination.id}`;
   const track = createElement('span', {
     className: 'entorno-times__track',
     attrs: { 'aria-hidden': 'true' },
@@ -137,6 +129,7 @@ function createDestinationRow(destination, index) {
     attrs: {
       type: 'button',
       'aria-pressed': 'false',
+      'aria-describedby': timeDescriptionId,
       'data-travel-destination': destination.id,
     },
     children: [
@@ -149,10 +142,6 @@ function createDestinationRow(destination, index) {
         children: [track],
       }),
       createElement('span', {
-        className: 'entorno-times__option-time',
-        text: formatTravelTime(destination.minutes),
-      }),
-      createElement('span', {
         className: 'entorno-times__option-arrow',
         attrs: { 'aria-hidden': 'true' },
         text: '↗',
@@ -161,7 +150,13 @@ function createDestinationRow(destination, index) {
   });
   const row = createElement('li', {
     className: 'entorno-times__row',
-    children: [button],
+    children: [
+      button,
+      createElement('span', {
+        attrs: { id: timeDescriptionId, hidden: '' },
+        text: `Tiempo estimado en vehículo: ${formatTravelTime(destination.minutes)}`,
+      }),
+    ],
   });
   row.style.setProperty('--travel-index', String(index));
   return row;
@@ -206,16 +201,31 @@ function createTimesView() {
     attrs: { 'data-entorno-view': 'times' },
     children: [
       back,
-      createTimesLabel('Desde Portofino'),
       createElement('div', {
         className: 'entorno-times__headline',
-        attrs: { 'aria-live': 'polite' },
-        children: [value, destination],
+        children: [
+          createElement('p', {
+            className: 'entorno-times__origin',
+            text: 'Desde Portofino',
+          }),
+          createElement('div', {
+            className: 'entorno-times__estimate',
+            attrs: { 'aria-live': 'polite' },
+            children: [value, destination],
+          }),
+          createElement('p', {
+            className: 'entorno-times__caption',
+            text: 'Tiempo estimado en vehículo',
+          }),
+        ],
       }),
-      createTimesLabel('Tiempo estimado en vehículo'),
       createElement('div', {
         className: 'entorno-times__intro',
         children: [
+          createElement('h3', {
+            className: 'entorno-times__label',
+            text: 'Explora las conexiones',
+          }),
           createElement('p', {
             className: 'entorno-times__hint',
             text: 'Selecciona un destino para visualizar su ruta.',
