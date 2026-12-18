@@ -1,0 +1,216 @@
+/*
+ * benefits.css — Beneficios: selector a la izquierda, ficha a la derecha.
+ *
+ * La sección entra en marfil después del verde del entorno: el cambio de tono
+ * marca el paso de «dónde está» a «qué ofrece». Los botones del selector no
+ * son fichas ni cajas, solo texto con su regla; el elegido se distingue por
+ * peso y color, nunca por un recuadro.
+ *
+ * Una sola ficha ocupa el espacio a la vez y todas se apilan en la misma
+ * celda, de modo que cambiar de beneficio no mueve nada alrededor.
+ */
+
+.benefits {
+  --benefits-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  padding-block: clamp(6rem, 9vw, 9rem) clamp(5rem, 8vw, 8rem);
+  background-color: var(--color-button-ivory);
+  color: var(--color-green-deep);
+}
+
+.benefits__label {
+  margin: 0;
+  color: var(--color-green);
+  font-family: var(--font-brand);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.benefits__title {
+  margin: var(--space-md) 0 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.6rem, 1.15rem + 2.6vw, 3.55rem);
+  font-weight: var(--weight-medium);
+  line-height: 1.05;
+  letter-spacing: -0.038em;
+}
+
+.benefits__title em {
+  display: block;
+  margin-top: var(--space-2xs);
+  color: var(--color-green);
+  font-family: var(--font-display);
+  font-weight: var(--weight-regular);
+}
+
+.benefits__chooser {
+  margin-top: clamp(3rem, 6.2vw, 6rem);
+}
+
+.benefits__columns {
+  display: grid;
+  grid-template-columns: minmax(0, 54fr) minmax(0, 37fr);
+  column-gap: 9%;
+  align-items: center;
+}
+
+.benefits__options {
+  display: grid;
+  justify-items: start;
+  gap: clamp(0.3rem, 0.6vw, 0.6rem);
+}
+
+.benefits__option {
+  position: relative;
+  display: block;
+  max-width: 100%;
+  padding: 0 0.375rem 0 clamp(1rem, 2.2vw, 2rem);
+  border: 0;
+  background: none;
+  color: var(--color-green);
+  cursor: pointer;
+  font-family: var(--font-display);
+  font-size: clamp(2.35rem, 6vw, 5.75rem);
+  font-weight: var(--weight-medium);
+  line-height: 0.99;
+  letter-spacing: -0.055em;
+  text-align: left;
+  transition: color 400ms var(--benefits-ease);
+}
+
+.benefits__option span {
+  display: block;
+  opacity: 0.8;
+  transition:
+    opacity 400ms var(--benefits-ease),
+    transform 600ms var(--benefits-ease);
+}
+
+.benefits__option::before {
+  position: absolute;
+  top: 0.49em;
+  left: 0;
+  width: clamp(0.375rem, 0.65vw, 0.55rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background-color: var(--color-gold-brand);
+  opacity: 0;
+  transition: opacity 400ms var(--benefits-ease);
+  content: '';
+}
+
+.benefits__option[aria-pressed='true'] {
+  color: var(--color-green-deep);
+}
+
+.benefits__option[aria-pressed='true'] span {
+  opacity: 1;
+  transform: translateX(5px);
+}
+
+.benefits__option[aria-pressed='true']::before {
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .benefits__option:hover {
+    color: var(--color-green-deep);
+  }
+
+  .benefits__option:hover span {
+    opacity: 1;
+    transform: translateX(5px);
+  }
+
+  .benefits__option:hover::before {
+    opacity: 1;
+  }
+}
+
+.benefits__option:focus-visible {
+  outline: 2px solid var(--color-green-deep);
+  outline-offset: 4px;
+}
+
+/* Los cuatro textos ocupan la misma celda. El más alto reserva el espacio. */
+.benefits__descriptions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  max-width: 29rem;
+}
+
+.benefits__description {
+  grid-area: 1 / 1;
+  visibility: hidden;
+}
+
+.benefits__description[aria-hidden='false'] {
+  visibility: visible;
+}
+
+.benefits__description p {
+  margin: var(--space-md) 0 0;
+  color: var(--color-green);
+  font-family: var(--font-brand);
+  font-size: clamp(1.15rem, 0.93rem + 1vw, 1.75rem);
+  font-weight: var(--weight-regular);
+  line-height: 1.42;
+  letter-spacing: -0.025em;
+}
+
+.benefits__description strong {
+  color: var(--color-green-deep);
+  font-weight: var(--weight-label);
+}
+
+.benefits__hint {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  margin: clamp(2rem, 3.6vw, 3.25rem) 0 0;
+  color: var(--color-green);
+  font-size: var(--text-sm);
+}
+
+.benefits__hint svg {
+  flex: 0 0 auto;
+  width: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (max-width: 57rem) {
+  .benefits__columns {
+    grid-template-columns: minmax(0, 51fr) minmax(0, 43fr);
+    column-gap: 6%;
+  }
+}
+
+@media (max-width: 42rem) {
+  .benefits__columns {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--space-xl);
+  }
+
+  .benefits__options {
+    gap: var(--space-xs);
+  }
+
+  .benefits__option {
+    font-size: clamp(2.45rem, 9vw, 4rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .benefits__option,
+  .benefits__option span,
+  .benefits__option::before {
+    transition: none;
+  }
+}

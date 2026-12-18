@@ -274,6 +274,65 @@ export const securityFeatures = [
 ];
 
 /**
+ * Un beneficio del parque, tal como se lee en su ficha.
+ * @typedef {object} Benefit
+ * @property {string} name - Nombre corto, el del botón del selector.
+ * @property {string} title - Titular de la ficha.
+ * @property {string[]} text - Párrafo partido en tramos. Los impares se
+ *   destacan en negrita y los pares son texto corriente: así el dato no
+ *   necesita llevar HTML dentro.
+ */
+
+/**
+ * Beneficios del parque, en el orden del selector.
+ *
+ * Los metrajes salen del cuadro de bodegas del cliente. El aviso legal
+ * ("Imágenes ilustrativas. Áreas sujetas a planos finales.") los acompaña en
+ * la sección de bodegas y en el pie.
+ * @type {Benefit[]}
+ */
+export const benefits = [
+  {
+    name: 'Seguridad',
+    title: 'Seguridad y accesibilidad',
+    text: [
+      'Control de acceso, garita y vigilancia. Un área de amortiguación logística diseñada para facilitar la ',
+      'circulación eficiente',
+      ' de camiones y plataformas.',
+    ],
+  },
+  {
+    name: 'Logística',
+    title: 'Parque logístico e industrial',
+    text: [
+      'Infraestructura optimizada para almacenamiento en racks, manejo de plataformas y ',
+      'operaciones de alto volumen',
+      '. Espacios diseñados para empresas logísticas y centros de distribución.',
+    ],
+  },
+  {
+    name: 'Flexibilidad',
+    title: 'Tipos de bodegas',
+    text: [
+      'Bodegas Sells de ',
+      '335 m²',
+      ' y Logistic desde ',
+      '1,146.5 hasta 4,960 m²',
+      '. Una segunda fase en construcción, adaptable a las necesidades de cada empresa.',
+    ],
+  },
+  {
+    name: 'Eficiencia',
+    title: 'Infraestructura eficiente',
+    text: [
+      'Un ',
+      'diseño modular',
+      ' que permite unir bodegas según las necesidades operativas, con calles amplias para maniobras y áreas de parqueo.',
+    ],
+  },
+];
+
+/**
  * Texto de conectividad de la sección del entorno, aprobado por el cliente.
  *
  * Los destinos y sus tiempos ya no viven aquí: son la fuente del explorador de

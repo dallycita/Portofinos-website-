@@ -21,6 +21,7 @@ import { createHeroSection } from './sections/hero.js';
 import { createMasterplanSection } from './sections/masterplan.js';
 import { createNearbySection, setupNearby } from './sections/nearby.js';
 import { createSecuritySection } from './sections/security.js';
+import { createBenefitsSection, setupBenefits } from './sections/benefits.js';
 import { createProductLinesSection } from './sections/product-lines.js';
 import { createWarehousesSection } from './sections/warehouses.js';
 import { createContactSection } from './sections/contact.js';
@@ -87,6 +88,7 @@ function mountStructure(main) {
     createMasterplanSection({ showFront: !features.heroScrollReveal }),
     createNearbySection(),
     createSecuritySection(),
+    createBenefitsSection(),
     createProductLinesSection(),
     createWarehousesSection(),
     createContactSection()
@@ -120,6 +122,7 @@ function setupInteractions(header, hasSignature, continuousHero) {
   safeRun('panel de ficha', true, setupWarehousePanel);
   safeRun('comparador', true, setupComparator);
   safeRun('qué hay cerca', true, setupNearby);
+  safeRun('beneficios', true, setupBenefits);
 
   safeRun('revelado al scroll', features.scrollReveals, setupScrollReveals);
   safeRun('paralaje de la portada', features.parallax, setupParallax);
