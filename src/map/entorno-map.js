@@ -20,6 +20,7 @@ import { prefersReducedMotion, hasFinePointer } from '../utils/environment.js';
 import { createGreenStyle } from './green-style.js';
 import { prepareRoadReveal } from './road-reveal.js';
 import { computeWaveDelays, LABEL_REVEAL_DELAY_MS } from './pin-reveal.js';
+import { playConnectivityTour } from './connectivity-tour.js';
 
 const COMPACT_VIEWPORT = '(max-width: 48rem)';
 const START_ZOOM = 7.5;
@@ -61,16 +62,41 @@ function createPin(variant, name, delayMs = 0) {
 
 /**
  * Espera a que se vea el mapa y sincroniza los pines con el zoom de la cámara.
+ *
+ * Es la etapa 01 del recorrido: el acercamiento a la región mientras se dibujan
+ * las vías. Cuando hay recorrido de conectividad, esta función no enciende las
+ * etiquetas ni los pines: de eso se encarga el trazado dorado al alcanzarlos.
  * @param {import('maplibre-gl').Map} map
  * @param {HTMLElement} host
  * @param {[number, number]} center
  * @param {ReturnType<typeof prepareRoadReveal> | null} revealRoads
+ * @param {(() => void) | null} [startTour] - Arranca la etapa 02 al terminar el vuelo.
  */
-function playEntrance(map, host, center, revealRoads) {
+function playEntrance(map, host, center, revealRoads, startTour = null) {
+  let cancelled = false;
+
+  // `reveal` corre a mitad del vuelo (al alcanzar el zoom), así que no puede
+  // soltar el `moveend`: es el que encadena el recorrido al terminar.
   function reveal() {
     map.off('move', revealAtZoom);
-    map.off('moveend', reveal);
     host.classList.add('entorno__map--revealed');
+    if (!startTour || cancelled) {
+      map.setPaintProperty(LABELS_LAYER_ID, 'text-opacity', 1);
+    }
+  }
+
+  /** Fin del vuelo de entrada: encadena el recorrido sin corte. */
+  function finish() {
+    reveal();
+    if (!cancelled) {
+      startTour?.();
+    }
+  }
+
+  /** Un gesto del visitante manda: se abandona el recorrido automático. */
+  function cancelTour() {
+    cancelled = true;
+    host.classList.remove('entorno__map--touring');
     map.setPaintProperty(LABELS_LAYER_ID, 'text-opacity', 1);
   }
 
@@ -105,6 +131,7 @@ function playEntrance(map, host, center, revealRoads) {
   function onManualMove(event) {
     if ('originalEvent' in event) {
       stopWaiting();
+      cancelTour();
       host.classList.add('entorno__map--live');
       revealRoads?.(map);
       reveal();
@@ -118,6 +145,7 @@ function playEntrance(map, host, center, revealRoads) {
     if (prefersReducedMotion()) {
       map.easeTo({ ...target, duration: 0 });
       revealRoads?.(map);
+      cancelTour();
       reveal();
       return;
     }
@@ -125,7 +153,7 @@ function playEntrance(map, host, center, revealRoads) {
     revealZoom = START_ZOOM + (target.zoom - START_ZOOM) * REVEAL_ZOOM_PROGRESS;
     map.on('move', revealAtZoom);
     // Si un gesto interrumpe la cámara, los marcadores también quedan disponibles.
-    map.once('moveend', reveal);
+    map.once('moveend', finish);
     map.easeTo({
       ...target,
       duration: ENTRANCE_MS,
@@ -163,7 +191,7 @@ function playEntrance(map, host, center, revealRoads) {
  * que no caben, de modo que el racimo de destinos no se amontona. Solo nombra el
  * parque y sus destinos; el resto del mapa queda sin texto.
  * @param {import('maplibre-gl').Map} map - Mapa ya cargado.
- * @param {Array<{ name: string, kind: string, lngLat: [number, number] }>} places - Lugares.
+ * @param {Array<{ id: string, name: string, kind: string, lngLat: [number, number] }>} places - Lugares.
  * @returns {void}
  */
 function addPlaceLabels(map, places) {
@@ -173,11 +201,14 @@ function addPlaceLabels(map, places) {
     : ['left', [1.5, 0], 'right', [-1.5, 0], 'top', [0, 1]];
   map.addSource('entorno-lugares', {
     type: 'geojson',
+    // `promoteId` convierte el identificador del lugar en el id de la entidad,
+    // que es lo que el recorrido usa para encender su nombre al llegar.
+    promoteId: 'id',
     data: {
       type: 'FeatureCollection',
       features: places.map((place) => ({
         type: 'Feature',
-        properties: { name: place.name, kind: place.kind },
+        properties: { id: place.id, name: place.name, kind: place.kind },
         geometry: { type: 'Point', coordinates: place.lngLat },
       })),
     },
@@ -279,14 +310,22 @@ export async function createEntornoMap({ host }) {
       parkLocationIsApproximate ? ' · ubicación aproximada' : ''
     }</span>`
   );
+  const parkPin = createPin('park', 'Parque Industrial Portofino');
   new maplibregl.Marker({
-    element: createPin('park', 'Parque Industrial Portofino'),
+    element: parkPin,
     subpixelPositioning: true,
     anchor: 'bottom',
   })
     .setLngLat(park)
     .setPopup(parkPopup)
     .addTo(map);
+
+  /**
+   * Pines en el orden que el recorrido necesita: identificador, coordenada y el
+   * elemento que se enciende cuando el trazado dorado llega.
+   * @type {Array<{ id: string, coordinate: [number, number], element: HTMLElement }>}
+   */
+  const tourPins = [{ id: 'portofino', coordinate: park, element: parkPin }];
 
   // Marcadores de los destinos cercanos, revelados por oleadas desde el parque.
   const delays = computeWaveDelays(
@@ -300,20 +339,21 @@ export async function createEntornoMap({ host }) {
     const popup = new maplibregl.Popup({ offset: [0, -34], closeButton: false }).setHTML(
       `<strong>${place.name}</strong>${timeLine}`
     );
-    new maplibregl.Marker({
-      element: createPin('dest', place.name, delays[index]),
-      anchor: 'bottom',
-      subpixelPositioning: true,
-    })
-      .setLngLat([place.coordinates.longitude, place.coordinates.latitude])
+    const element = createPin('dest', place.name, delays[index]);
+    /** @type {[number, number]} */
+    const coordinate = [place.coordinates.longitude, place.coordinates.latitude];
+    new maplibregl.Marker({ element, anchor: 'bottom', subpixelPositioning: true })
+      .setLngLat(coordinate)
       .setPopup(popup)
       .addTo(map);
+    tourPins.push({ id: place.id, coordinate, element });
   });
 
   // Etiquetas de lo importante (parque + destinos cercanos), con colisiones gestionadas.
   addPlaceLabels(map, [
-    { name: 'Portofino', kind: 'park', lngLat: park },
+    { id: 'portofino', name: 'Portofino', kind: 'park', lngLat: park },
     ...nearPlaces.map((place) => ({
+      id: place.id,
       name: place.name.replace(/\s+\([^)]*\)$/, ''),
       kind: 'dest',
       lngLat: /** @type {[number, number]} */ ([
@@ -323,7 +363,28 @@ export async function createEntornoMap({ host }) {
     })),
   ]);
 
-  playEntrance(map, host, park, revealRoads);
+  // Etapa 02 en adelante: el trazado dorado y su coreografía de cámara. Se marca
+  // el contenedor desde ya para que los pines esperen al trazado en vez de
+  // entrar en oleada con el vuelo de aproximación.
+  let startTour = null;
+  if (!reducedMotion) {
+    host.classList.add('entorno__map--touring');
+    // El retardo de la oleada no aplica: cada nombre entra con su conexión.
+    map.setPaintProperty(LABELS_LAYER_ID, 'text-opacity-transition', {
+      duration: 240,
+      delay: 0,
+    });
+    startTour = () => {
+      const stopTour = playConnectivityTour(map, host, tourPins, park);
+      // Si el visitante toma el mapa, el recorrido cede el control.
+      map.once('dragstart', () => {
+        stopTour();
+        map.setPaintProperty(LABELS_LAYER_ID, 'text-opacity', 1);
+      });
+    };
+  }
+
+  playEntrance(map, host, park, revealRoads, startTour);
 
   return map;
 }

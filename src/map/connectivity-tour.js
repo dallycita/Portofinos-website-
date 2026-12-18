@@ -15,10 +15,13 @@ export const LABEL_LAYER = 'entorno-etiquetas';
 
 /** @typedef {[number, number]} Coordinate */
 /** @typedef {{ id: string, coordinate: Coordinate, element: HTMLElement }} TourPin */
-/** @typedef {{ center: Coordinate, zoom: number, pitch: number, bearing: number, left: number }} Camera */
+/** @typedef {{ top: number, right: number, bottom: number, left: number }} Padding */
+/** @typedef {{ center: Coordinate, zoom: number, pitch: number, bearing: number, pad: Padding }} Camera */
 
 const coordinates = /** @type {Coordinate[]} */ (routeData.coordinates);
-const projected = coordinates.map((coordinate) => maplibregl.MercatorCoordinate.fromLngLat(coordinate));
+const projected = coordinates.map((coordinate) =>
+  maplibregl.MercatorCoordinate.fromLngLat(coordinate)
+);
 const distances = [0];
 for (let i = 1; i < projected.length; i += 1) {
   const from = projected[i - 1];
@@ -26,14 +29,22 @@ for (let i = 1; i < projected.length; i += 1) {
   distances.push(distances[i - 1] + Math.hypot(to.x - from.x, to.y - from.y));
 }
 const length = distances[distances.length - 1];
-const stops = new Map(routeData.stops.map(({ id, index }) => [id, distances[index] / length]));
+const stops = new Map(
+  routeData.stops.map(({ id, index }) => [id, distances[index] / length])
+);
 
-const lerp = (/** @type {number} */ from, /** @type {number} */ to, /** @type {number} */ t) =>
-  from + (to - from) * t;
+const lerp = (
+  /** @type {number} */ from,
+  /** @type {number} */ to,
+  /** @type {number} */ t
+) => from + (to - from) * t;
 const clamp = (/** @type {number} */ value) => Math.max(0, Math.min(1, value));
 const ease = (/** @type {number} */ t) => t * t * (3 - 2 * t);
-const phase = (/** @type {number} */ p, /** @type {number} */ from, /** @type {number} */ to) =>
-  clamp((p - from) / (to - from));
+const phase = (
+  /** @type {number} */ p,
+  /** @type {number} */ from,
+  /** @type {number} */ to
+) => clamp((p - from) / (to - from));
 
 /** @param {Coordinate} from @param {Coordinate} to @param {number} t @returns {Coordinate} */
 function mixCoordinates(from, to, t) {
@@ -50,7 +61,11 @@ function routePoint(fraction) {
     if (distances[middle] <= distance) lower = middle;
     else upper = middle;
   }
-  return mixCoordinates(coordinates[lower], coordinates[upper], phase(distance, distances[lower], distances[upper]));
+  return mixCoordinates(
+    coordinates[lower],
+    coordinates[upper],
+    phase(distance, distances[lower], distances[upper])
+  );
 }
 
 /** @param {Camera} from @param {Camera} to @param {number} t @returns {Camera} */
@@ -60,16 +75,18 @@ function mixCamera(from, to, t) {
     zoom: lerp(from.zoom, to.zoom, t),
     pitch: lerp(from.pitch, to.pitch, t),
     bearing: lerp(from.bearing, to.bearing, t),
-    left: lerp(from.left, to.left, t),
+    pad: {
+      top: lerp(from.pad.top, to.pad.top, t),
+      right: lerp(from.pad.right, to.pad.right, t),
+      bottom: lerp(from.pad.bottom, to.pad.bottom, t),
+      left: lerp(from.pad.left, to.pad.left, t),
+    },
   };
 }
 
 /** @param {import('maplibre-gl').Map} map @param {Camera} camera */
-function applyCamera(map, { left, ...camera }) {
-  map.jumpTo({
-    ...camera,
-    padding: { left, top: 0, right: 0, bottom: 0 },
-  });
+function applyCamera(map, { pad, ...camera }) {
+  map.jumpTo({ ...camera, padding: pad });
 }
 
 /**
@@ -85,17 +102,25 @@ export function playConnectivityTour(map, host, pins, park) {
   map.addSource(ROUTE_SOURCE, {
     type: 'geojson',
     lineMetrics: true,
-    attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · <a href="https://routing.openstreetmap.de/">OSRM</a>',
-    data: { type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates } },
+    attribution:
+      '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · <a href="https://routing.openstreetmap.de/">OSRM</a>',
+    data: {
+      type: 'Feature',
+      properties: {},
+      geometry: { type: 'LineString', coordinates },
+    },
   });
 
-  map.addLayer({
-    id: ROUTE_LAYER,
-    type: 'line',
-    source: ROUTE_SOURCE,
-    layout: { 'line-cap': 'round', 'line-join': 'round' },
-    paint: { 'line-color': gold, 'line-width': 2.8, 'line-opacity': 0 },
-  }, 'etiquetas-vias-principales');
+  map.addLayer(
+    {
+      id: ROUTE_LAYER,
+      type: 'line',
+      source: ROUTE_SOURCE,
+      layout: { 'line-cap': 'round', 'line-join': 'round' },
+      paint: { 'line-color': gold, 'line-width': 2.8, 'line-opacity': 0 },
+    },
+    'etiquetas-vias-principales'
+  );
   map.setPaintProperty(ROUTE_LAYER, 'line-opacity-transition', { duration: 0, delay: 0 });
 
   const tip = document.createElement('span');
@@ -105,16 +130,26 @@ export function playConnectivityTour(map, host, pins, park) {
   marker.setLngLat(coordinates[0]).addTo(map);
 
   host.classList.add('entorno__map--touring');
-  map.setPaintProperty(LABEL_LAYER, 'text-opacity', ['coalesce', ['feature-state', 'opacity'], 0]);
+  map.setPaintProperty(LABEL_LAYER, 'text-opacity', [
+    'coalesce',
+    ['feature-state', 'opacity'],
+    0,
+  ]);
   const opacityByPin = new Map();
   const initialCenter = map.getCenter();
+  const initialPadding = map.getPadding();
   /** @type {Camera} */
   const initial = {
     center: [initialCenter.lng, initialCenter.lat],
     zoom: map.getZoom(),
     pitch: map.getPitch(),
     bearing: map.getBearing(),
-    left: map.getPadding().left,
+    pad: {
+      top: initialPadding.top,
+      right: initialPadding.right,
+      bottom: initialPadding.bottom,
+      left: initialPadding.left,
+    },
   };
   const bounds = new maplibregl.LngLatBounds();
   coordinates.forEach((point) => bounds.extend(point));
@@ -128,23 +163,49 @@ export function playConnectivityTour(map, host, pins, park) {
     const panel = host.parentElement?.querySelector('.entorno__overlay');
     compact = !wide || !panel;
     const margin = Math.min(64, host.clientWidth * 0.1);
-    left = compact ? 0 : Math.min(host.clientWidth * 0.56, (panel?.clientWidth ?? 0) + margin);
-    const fitted = map.cameraForBounds(bounds, {
-      padding: { top: 54, bottom: 64, left: compact ? margin : left, right: margin },
-      maxZoom: 12,
-    });
+    left = compact
+      ? 0
+      : Math.min(host.clientWidth * 0.56, (panel?.clientWidth ?? 0) + margin);
+    /**
+     * Los márgenes del encuadre viajan con la cámara: si se calculan aquí y
+     * luego se aplican otros, la red se descuadra y los puntos de los extremos
+     * quedan fuera de pantalla (se veía en móvil).
+     * @type {Padding}
+     */
+    const framing = {
+      top: 54,
+      bottom: 64,
+      left: compact ? margin : left,
+      right: margin,
+    };
+    const fitted = map.cameraForBounds(bounds, { padding: framing, maxZoom: 12 });
     if (fitted?.center && fitted.zoom !== undefined) {
       const center = maplibregl.LngLat.convert(fitted.center);
-      panorama = { center: [center.lng, center.lat], zoom: fitted.zoom, pitch: 0, bearing: 0, left: 0 };
+      panorama = {
+        center: [center.lng, center.lat],
+        zoom: fitted.zoom,
+        pitch: 0,
+        bearing: 0,
+        pad: framing,
+      };
     }
   }
   measure();
+
+  /** Márgenes de las etapas que siguen al trazado: solo reservan el panel. */
+  const trackingPad = () => ({ top: 0, right: 0, bottom: 0, left });
 
   /** @param {number} p @returns {Camera} */
   function track(p) {
     // Promedia varios metros del trazado para suavizar las curvas sin perder el extremo.
     const center = mixCoordinates(routePoint(p - 0.035), routePoint(p + 0.065), 0.59);
-    return { center, zoom: compact ? 11.35 : 12.05, pitch: compact ? 24 : 33, bearing: -10, left };
+    return {
+      center,
+      zoom: compact ? 11.35 : 12.05,
+      pitch: compact ? 24 : 33,
+      bearing: -10,
+      pad: trackingPad(),
+    };
   }
 
   /** @param {TourPin} pin @param {number} value */
@@ -172,7 +233,13 @@ export function playConnectivityTour(map, host, pins, park) {
     if (draw > trail) {
       trail = draw;
       // Un umbral sobre la longitud de la geometría mantiene el trazo fijo en la red vial.
-      map.setPaintProperty(ROUTE_LAYER, 'line-gradient', ['step', ['line-progress'], gold, trail, 'rgba(0,0,0,0)']);
+      map.setPaintProperty(ROUTE_LAYER, 'line-gradient', [
+        'step',
+        ['line-progress'],
+        gold,
+        trail,
+        'rgba(0,0,0,0)',
+      ]);
       marker.setLngLat(routePoint(trail));
     }
     const fade = 1 - ease(phase(progress, OVERVIEW_END, 0.99));
@@ -181,14 +248,35 @@ export function playConnectivityTour(map, host, pins, park) {
       lineOpacity = opacity;
       map.setPaintProperty(ROUTE_LAYER, 'line-opacity', opacity);
     }
-    tip.style.opacity = String(ease(phase(run, 0, 0.075)) * (1 - ease(phase(run, 0.88, 1))));
+    tip.style.opacity = String(
+      ease(phase(run, 0, 0.075)) * (1 - ease(phase(run, 0.88, 1)))
+    );
     if (progress < DRAW_END) {
-      applyCamera(map, mixCamera(initial, track(draw), ease(phase(progress, INTRO_END, INTRO_END + 0.032))));
+      applyCamera(
+        map,
+        mixCamera(
+          initial,
+          track(draw),
+          ease(phase(progress, INTRO_END, INTRO_END + 0.032))
+        )
+      );
     } else if (progress < OVERVIEW_START) {
-      applyCamera(map, mixCamera(track(1), panorama, ease(phase(progress, DRAW_END, OVERVIEW_START))));
+      applyCamera(
+        map,
+        mixCamera(track(1), panorama, ease(phase(progress, DRAW_END, OVERVIEW_START)))
+      );
     } else if (progress >= OVERVIEW_END) {
-      const final = { center: park, zoom: compact ? 15 : 15.5, pitch: compact ? 25 : 35, bearing: -12, left };
-      applyCamera(map, mixCamera(panorama, final, ease(phase(progress, OVERVIEW_END, 1))));
+      const final = {
+        center: park,
+        zoom: compact ? 15 : 15.5,
+        pitch: compact ? 25 : 35,
+        bearing: -12,
+        pad: trackingPad(),
+      };
+      applyCamera(
+        map,
+        mixCamera(panorama, final, ease(phase(progress, OVERVIEW_END, 1)))
+      );
     } else if (progress > OVERVIEW_START && progress - OVERVIEW_START < 0.02) {
       applyCamera(map, panorama);
     }

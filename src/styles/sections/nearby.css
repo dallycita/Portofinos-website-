@@ -376,3 +376,42 @@ a.entorno__legend-item:focus-visible {
     background: linear-gradient(to bottom, var(--color-green-deep), transparent 72px);
   }
 }
+
+/* --- Recorrido de conectividad (línea dorada) --- */
+
+/* Durante el recorrido los pines no entran en oleada: cada uno aparece cuando
+   el trazado alcanza su ubicación, con opacidad y una escala muy contenida.
+   Sin rebotes ni pulsaciones: la variable la escribe `connectivity-tour.js`. */
+.entorno__map--touring .entorno-pin__dot {
+  animation: none;
+  opacity: var(--tour-opacity, 0);
+  transform: translateY(calc(4px * (1 - var(--tour-opacity, 0))))
+    scale(calc(0.88 + 0.12 * var(--tour-opacity, 0)));
+  transition:
+    opacity 240ms var(--ease-standard),
+    transform 240ms var(--ease-standard);
+}
+
+/* El anillo del parque pertenece a la entrada por oleada, no al recorrido. */
+.entorno__map--touring .entorno-pin--park::before {
+  animation: none;
+}
+
+/* Extremo activo del trazado: un punto pequeño y discreto, nunca un destello. */
+.entorno__route-tip {
+  display: block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background-color: var(--color-champagne);
+  box-shadow: 0 0 0 3px rgba(200, 176, 138, 0.22);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .entorno__map--touring .entorno-pin__dot {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
