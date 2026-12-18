@@ -716,19 +716,13 @@ button.entorno__legend-item {
   }
 }
 
-.entorno-times__origin,
-.entorno-times__label {
+.entorno-times__origin {
   margin: 0;
   font-size: var(--text-xs);
-  font-weight: var(--weight-label);
+  font-weight: var(--weight-regular);
   letter-spacing: var(--tracking-label);
   text-transform: uppercase;
-  color: var(--color-champagne);
-}
-
-.entorno-times__origin {
   color: var(--color-white);
-  font-weight: var(--weight-regular);
 }
 
 .entorno-times__headline {
