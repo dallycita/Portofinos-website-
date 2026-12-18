@@ -2,6 +2,16 @@
 
 import maplibregl from 'maplibre-gl';
 import routeData from '../data/map/entorno-conectividad.json';
+import {
+  applyCamera,
+  createRoutePath,
+  ease,
+  easeOut,
+  mixCamera,
+  mixCoordinates,
+  phase,
+  readCamera,
+} from './camera-path.js';
 
 export const INTRO_MS = 3600;
 /** Duración total del recorrido. El trazado necesita aire para no atropellarse. */
@@ -32,91 +42,29 @@ const FOLLOW_TAU_MS = 240;
 /** Holgura para el cuerpo y el nombre del pin, que sobresalen de su punto. */
 const MARKER_ROOM = 46;
 
-/** @typedef {[number, number]} Coordinate */
+/** @typedef {import('./camera-path.js').Coordinate} Coordinate */
+/** @typedef {import('./camera-path.js').Padding} Padding */
+/** @typedef {import('./camera-path.js').Camera} Camera */
 /** @typedef {{ id: string, coordinate: Coordinate, element: HTMLElement }} TourPin */
-/** @typedef {{ top: number, right: number, bottom: number, left: number }} Padding */
-/** @typedef {{ center: Coordinate, zoom: number, pitch: number, bearing: number, pad: Padding }} Camera */
 
 const coordinates = /** @type {Coordinate[]} */ (routeData.coordinates);
-const projected = coordinates.map((coordinate) =>
-  maplibregl.MercatorCoordinate.fromLngLat(coordinate)
-);
-const distances = [0];
-for (let i = 1; i < projected.length; i += 1) {
-  const from = projected[i - 1];
-  const to = projected[i];
-  distances.push(distances[i - 1] + Math.hypot(to.x - from.x, to.y - from.y));
-}
-const length = distances[distances.length - 1];
+const path = createRoutePath(coordinates);
+const routePoint = path.pointAt;
 const stops = new Map(
-  routeData.stops.map(({ id, index }) => [id, distances[index] / length])
+  routeData.stops.map(({ id, index }) => [id, path.distances[index] / path.length])
 );
-
-const lerp = (
-  /** @type {number} */ from,
-  /** @type {number} */ to,
-  /** @type {number} */ t
-) => from + (to - from) * t;
-const clamp = (/** @type {number} */ value) => Math.max(0, Math.min(1, value));
-const ease = (/** @type {number} */ t) => t * t * (3 - 2 * t);
-/** Arranca decidida y frena al llegar: el cierre sobre Portofino no se arrastra. */
-const easeOut = (/** @type {number} */ t) => 1 - (1 - t) ** 3;
-const phase = (
-  /** @type {number} */ p,
-  /** @type {number} */ from,
-  /** @type {number} */ to
-) => clamp((p - from) / (to - from));
-
-/** @param {Coordinate} from @param {Coordinate} to @param {number} t @returns {Coordinate} */
-function mixCoordinates(from, to, t) {
-  return [lerp(from[0], to[0], t), lerp(from[1], to[1], t)];
-}
-
-/** @param {number} fraction */
-function routePoint(fraction) {
-  const distance = clamp(fraction) * length;
-  let lower = 0;
-  let upper = distances.length - 1;
-  while (upper - lower > 1) {
-    const middle = Math.floor((lower + upper) / 2);
-    if (distances[middle] <= distance) lower = middle;
-    else upper = middle;
-  }
-  return mixCoordinates(
-    coordinates[lower],
-    coordinates[upper],
-    phase(distance, distances[lower], distances[upper])
-  );
-}
-
-/** @param {Camera} from @param {Camera} to @param {number} t @returns {Camera} */
-function mixCamera(from, to, t) {
-  return {
-    center: mixCoordinates(from.center, to.center, t),
-    zoom: lerp(from.zoom, to.zoom, t),
-    pitch: lerp(from.pitch, to.pitch, t),
-    bearing: lerp(from.bearing, to.bearing, t),
-    pad: {
-      top: lerp(from.pad.top, to.pad.top, t),
-      right: lerp(from.pad.right, to.pad.right, t),
-      bottom: lerp(from.pad.bottom, to.pad.bottom, t),
-      left: lerp(from.pad.left, to.pad.left, t),
-    },
-  };
-}
-
-/** @param {import('maplibre-gl').Map} map @param {Camera} camera */
-function applyCamera(map, { pad, ...camera }) {
-  map.jumpTo({ ...camera, padding: pad });
-}
 
 /**
  * Continúa el acercamiento nativo. El progreso total reserva el 30 % para el
  * encuadre regional y el extremo del trazo solo existe en la etapa de dibujo.
- * @param {import('maplibre-gl').Map} map
- * @param {HTMLElement} host
- * @param {TourPin[]} pins
- * @param {Coordinate} park
+ * @param {import('maplibre-gl').Map} map - Mapa ya cargado.
+ * @param {HTMLElement} host - Contenedor del mapa.
+ * @param {TourPin[]} pins - Marcadores que el trazado va encendiendo.
+ * @param {Coordinate} park - Coordenada del parque.
+ * @returns {{ stop: () => void, settle: () => void }} `stop` desmonta el
+ *   recorrido; `settle` lo lleva de un salto a su composición final, que es lo
+ *   que hace falta cuando el visitante abre el explorador de tiempos antes de
+ *   que el recorrido termine.
  */
 export function playConnectivityTour(map, host, pins, park) {
   // Dorado de marca (`--color-amber`): el champán se apagaba sobre el verde del
@@ -174,21 +122,7 @@ export function playConnectivityTour(map, host, pins, park) {
     0,
   ]);
   const opacityByPin = new Map();
-  const initialCenter = map.getCenter();
-  const initialPadding = map.getPadding();
-  /** @type {Camera} */
-  const initial = {
-    center: [initialCenter.lng, initialCenter.lat],
-    zoom: map.getZoom(),
-    pitch: map.getPitch(),
-    bearing: map.getBearing(),
-    pad: {
-      top: initialPadding.top,
-      right: initialPadding.right,
-      bottom: initialPadding.bottom,
-      left: initialPadding.left,
-    },
-  };
+  const initial = readCamera(map);
   // Encuadre centrado en Portofino: por cada punto se añade también su reflejo
   // respecto al parque. La caja resultante contiene toda la red y su centro es
   // el propio parque, así el cierre es un acercamiento recto sobre el punto y
@@ -375,14 +309,26 @@ export function playConnectivityTour(map, host, pins, park) {
   map.on('resize', resize);
   frameId = requestAnimationFrame(tick);
 
-  return () => {
-    stopped = true;
-    cancelAnimationFrame(frameId);
-    map.off('resize', resize);
-    marker.remove();
-    host.classList.remove('entorno__map--touring');
-    map.removeLayer(ROUTE_LAYER);
-    map.removeLayer(ROUTE_GLOW_LAYER);
-    map.removeSource(ROUTE_SOURCE);
+  return {
+    stop() {
+      if (stopped && !map.getLayer(ROUTE_LAYER)) return;
+      stopped = true;
+      cancelAnimationFrame(frameId);
+      map.off('resize', resize);
+      marker.remove();
+      host.classList.remove('entorno__map--touring');
+      map.removeLayer(ROUTE_LAYER);
+      map.removeLayer(ROUTE_GLOW_LAYER);
+      map.removeSource(ROUTE_SOURCE);
+    },
+    // Un último fotograma con el reloj ya vencido deja exactamente la misma
+    // composición final que si el recorrido hubiera corrido entero: no se
+    // reescribe su coreografía, se adelanta.
+    settle() {
+      if (stopped) return;
+      cancelAnimationFrame(frameId);
+      stopped = true;
+      tick(start + DURATION_MS * 2);
+    },
   };
 }

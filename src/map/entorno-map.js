@@ -21,6 +21,7 @@ import { createGreenStyle } from './green-style.js';
 import { prepareRoadReveal } from './road-reveal.js';
 import { computeWaveDelays, LABEL_REVEAL_DELAY_MS } from './pin-reveal.js';
 import { playConnectivityTour } from './connectivity-tour.js';
+import { createPin } from './place-pin.js';
 
 const COMPACT_VIEWPORT = '(max-width: 48rem)';
 const START_ZOOM = 7.5;
@@ -31,36 +32,6 @@ const LABELS_LAYER_ID = 'entorno-etiquetas';
 const NEAR_RADIUS_DEG = 0.3;
 /** Tamaño del tiempo de viaje frente al nombre del destino: acompaña, no compite. */
 const TIME_FONT_SCALE = 0.78;
-
-/**
- * Silueta del marcador en forma de gota (pin), como en la referencia.
- * El cuerpo toma el color del CSS con `currentColor`; el hueco central va en el
- * verde profundo del mapa para que el pin se lea sobre cualquier fondo.
- */
-const PIN_SVG = `<svg viewBox="0 0 24 32" focusable="false" aria-hidden="true"><path fill="currentColor" d="M12 0C5.37 0 0 5.37 0 12c0 8.5 12 20 12 20s12-11.5 12-20C24 5.37 18.63 0 12 0Z"/><circle cx="12" cy="12" r="4.4" fill="#09291f"/></svg>`;
-
-/**
- * Crea un marcador con su punto interior animable.
- *
- * MapLibre controla la posición del elemento raíz con `transform: translate`, así
- * que la animación de escala/opacidad vive en un punto interior (`__dot`) para no
- * pelear con ese transform.
- * @param {string} variant - Sufijo de variante ('park' | 'dest').
- * @param {string} name - Nombre accesible del lugar.
- * @param {number} [delayMs] - Retardo de aparición en ms (oleada geográfica).
- * @returns {HTMLDivElement} Elemento raíz del marcador.
- */
-function createPin(variant, name, delayMs = 0) {
-  const pin = document.createElement('div');
-  pin.className = `entorno-pin entorno-pin--${variant}`;
-  pin.setAttribute('aria-label', name);
-  const shape = document.createElement('span');
-  shape.className = 'entorno-pin__dot';
-  pin.style.setProperty('--reveal-delay', `${delayMs}ms`);
-  shape.innerHTML = PIN_SVG;
-  pin.append(shape);
-  return pin;
-}
 
 /**
  * Espera a que se vea el mapa y sincroniza los pines con el zoom de la cámara.
@@ -407,6 +378,8 @@ export async function createEntornoMap({ host }) {
   // Etapa 02 en adelante: el trazado dorado y su coreografía de cámara. Se marca
   // el contenedor desde ya para que los pines esperen al trazado en vez de
   // entrar en oleada con el vuelo de aproximación.
+  /** @type {{ stop: () => void, settle: () => void } | null} */
+  let tour = null;
   let startTour = null;
   if (!reducedMotion) {
     host.classList.add('entorno__map--touring');
@@ -416,10 +389,11 @@ export async function createEntornoMap({ host }) {
       delay: 0,
     });
     startTour = () => {
-      const stopTour = playConnectivityTour(map, host, tourPins, park);
+      tour = playConnectivityTour(map, host, tourPins, park);
       // Si el visitante toma el mapa, el recorrido cede el control.
       map.once('dragstart', () => {
-        stopTour();
+        tour?.stop();
+        tour = null;
         map.setPaintProperty(LABELS_LAYER_ID, 'text-opacity', 1);
       });
     };
