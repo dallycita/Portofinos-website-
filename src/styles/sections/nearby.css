@@ -80,26 +80,107 @@
   right: var(--space-md);
 }
 
-.entorno__map .maplibregl-ctrl-group button {
-  transition: background-color var(--duration-fast) var(--ease-standard);
+.entorno__map .entorno-navigation.maplibregl-ctrl-group {
+  --navigation-duration: 450ms;
+
+  display: grid;
+  gap: 1px;
+  overflow: hidden;
+  background: var(--color-green);
+  box-shadow: none;
 }
 
-/* El símbolo crece al acercar y se recoge al alejar: el gesto dice lo que
-   hace el botón. El icono no cambia de forma ni de color. */
-.entorno__map .maplibregl-ctrl-group button .maplibregl-ctrl-icon {
-  transition: transform var(--duration-base) var(--ease-standard);
+.entorno__map .entorno-navigation button {
+  position: relative;
+  isolation: isolate;
+  width: 29px;
+  height: 29px;
+  border: 0;
+  border-radius: 0;
+  background: var(--color-white);
+  color: var(--color-green);
+  box-shadow: none;
 }
 
-.entorno__map .maplibregl-ctrl-zoom-in:hover .maplibregl-ctrl-icon {
-  transform: scale(1.12);
+.entorno__map .entorno-navigation button:not(:disabled):hover {
+  background: var(--color-white);
 }
 
-.entorno__map .maplibregl-ctrl-zoom-out:hover .maplibregl-ctrl-icon {
-  transform: scale(0.88);
+.entorno__map .entorno-navigation.maplibregl-ctrl-group button:focus {
+  border-radius: 0;
+  box-shadow: none;
 }
 
-.entorno__map .maplibregl-ctrl-compass:hover .maplibregl-ctrl-icon {
-  transform: rotate(-8deg);
+.entorno__map .entorno-navigation button:focus-visible {
+  z-index: 1;
+  outline: 2px solid var(--color-green);
+  outline-offset: -3px;
+}
+
+.entorno-navigation button::before {
+  position: absolute;
+  inset: 0;
+  background: var(--color-gold-brand);
+  clip-path: inset(0 var(--navigation-edge, 100%) 0 0);
+  transition: clip-path var(--navigation-duration) var(--ease-reveal);
+  pointer-events: none;
+  content: '';
+}
+
+.entorno__map .entorno-navigation.maplibregl-ctrl-group button .maplibregl-ctrl-icon {
+  position: relative;
+  background-image: none;
+}
+
+/* MapLibre aplica el rumbo y la inclinación al span. El glifo interior
+   conserva ese movimiento y añade el gesto de puntero por separado. */
+.entorno-navigation .maplibregl-ctrl-icon::before {
+  position: absolute;
+  inset: 5px;
+  background: currentColor;
+  mask: var(--navigation-glyph) center / contain no-repeat;
+  transform: var(--navigation-motion, none);
+  transition: transform var(--navigation-duration) var(--ease-reveal);
+  content: '';
+}
+
+.entorno-navigation .maplibregl-ctrl-zoom-in {
+  --navigation-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M4 10h12M10 4v12' stroke='black' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+  --navigation-hover-motion: scale(1.15);
+}
+
+.entorno-navigation .maplibregl-ctrl-zoom-out {
+  --navigation-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M4 10h12' stroke='black' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+  --navigation-hover-motion: scale(0.85);
+}
+
+.entorno-navigation .maplibregl-ctrl-compass {
+  --navigation-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 2.5 14.5 9h-9z'/%3E%3Cpath d='M5.5 11h9L10 17.5z' fill='none' stroke='black' stroke-width='1.25' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --navigation-hover-motion: rotate(-8deg);
+}
+
+.entorno-navigation button:not(:disabled):is(:focus-visible, [data-pressed]) {
+  --navigation-edge: 0%;
+  --navigation-motion: var(--navigation-hover-motion);
+}
+
+.entorno-navigation button[data-pressed] {
+  --navigation-duration: 0ms;
+}
+
+@media (hover: hover) {
+  .entorno-navigation button:not(:disabled):hover {
+    --navigation-edge: 0%;
+    --navigation-motion: var(--navigation-hover-motion);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .entorno-navigation button::before,
+  .entorno-navigation .maplibregl-ctrl-icon::before {
+    transition: none;
+    transform: none;
+  }
 }
 
 .entorno__map-note {

@@ -23,6 +23,7 @@ import { computeWaveDelays, LABEL_REVEAL_DELAY_MS } from './pin-reveal.js';
 import { playConnectivityTour } from './connectivity-tour.js';
 import { createRouteExplorer } from './route-explorer.js';
 import { createPin } from './place-pin.js';
+import { enableNavigationFeedback } from './navigation-feedback.js';
 
 const COMPACT_VIEWPORT = '(max-width: 48rem)';
 const START_ZOOM = 7.5;
@@ -311,6 +312,7 @@ export async function createEntornoMap({ host }) {
   }
 
   map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-right');
+  enableNavigationFeedback(host);
 
   await map.once('load');
 
