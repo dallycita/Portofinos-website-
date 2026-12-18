@@ -1,0 +1,19 @@
+/* Ventana del isotipo en el arte maestro de 1600 × 392 px, con origen (0, 36).
+   El recorte rodea la P por el espacio transparente entre ella y la primera O. */
+.brand-symbol {
+  position: absolute;
+  top: calc(-36 / 272 * 100%);
+  left: 0;
+  width: calc(1600 / 352 * 100%);
+  max-width: none;
+  height: auto;
+  clip-path: polygon(0 0, 22.15% 0, 22.15% 36.25%, 17% 36.25%, 17% 100%, 0 100%);
+}
+
+.brand-symbol--standalone {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  clip-path: none;
+}
