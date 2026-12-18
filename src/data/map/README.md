@@ -1,27 +1,53 @@
-# Datos del mapa de entorno ("Qué hay cerca")
+# Datos del mapa del entorno
 
-Esta carpeta guardará las **calles reales de OpenStreetMap** exportadas una sola
-vez a GeoJSON simplificado, para dibujar el mapa 3D de entorno con líneas finas
-(sin consultar ninguna API en vivo). Ver `docs/BRIEF.md` §4.3.
+Geometrías viales **reales** de OpenStreetMap, descargadas una sola vez y
+guardadas aquí. En el navegador no se consulta ninguna API: el sitio solo lee
+estos archivos.
 
-## Qué falta (pendiente de datos)
+## `entorno-conectividad.json`
 
-El mapa 3D de entorno aún no se renderiza porque faltan datos reales que **no se
-deben inventar**:
+La red dorada del recorrido general (Quetzaltenango → aeropuerto → Portofino →
+Salcajá → Cuatro Caminos). Incluye los índices de cada parada dentro de la
+polilínea, que es lo que usa `map/connectivity-tour.js` para encender cada
+marcador cuando el trazo llega.
 
-- **Coordenadas** del parque y de cada destino (`src/data/nearby-places.js`,
-  campo `coordinates`, hoy `null`).
-- **GeoJSON de calles** del área (este directorio), p. ej. `streets.geojson`,
-  tipo `FeatureCollection` de `LineString` con las vías principales y la
-  Libramiento de Salcajá (Autopista Los Altos en las vistas) marcado.
+## `tiempos-rutas.json`
 
-Mientras tanto, la sección "Qué hay cerca" funciona con su **lista accesible**
-de destinos (la fuente de verdad) y muestra un marcador en lugar del mapa.
+Las ocho rutas del explorador de tiempos: desde Portofino hasta cada destino
+aprobado. Se regenera con:
 
-## Cómo exportar el GeoJSON (cuando se tengan las coordenadas)
+```sh
+node scripts/build-travel-routes.mjs
+```
 
-1. En <https://overpass-turbo.eu> consultar las vías del área alrededor del parque.
-2. Exportar a GeoJSON y simplificar (p. ej. con mapshaper) para reducir el peso.
-3. Guardar aquí como `streets.geojson`.
-4. Incluir la atribución obligatoria "© OpenStreetMap contributors" (ya presente
-   en la esquina de la sección).
+El script pide la ruta a OSRM (`routing.openstreetmap.de`, datos de
+OpenStreetMap), la simplifica con Douglas-Peucker (~13 m de tolerancia) y
+escribe el archivo. Las coordenadas de los destinos están verificadas en
+Nominatim y viven dentro del script, no se inventan.
+
+### Tiempos: los publicados no son los del motor
+
+Los tiempos que se muestran son los **comerciales que entregó el cliente**
+(`src/data/travel-times.js`), no los que calcula OSRM. El motor solo aporta la
+geometría de la carretera. La diferencia es sistemática —el cliente estima con
+holgura— y conviene revisarla antes de publicar:
+
+| Destino               |    km |    OSRM |  Publicado |
+| --------------------- | ----: | ------: | ---------: |
+| Quetzaltenango centro |  10.6 |   9 min |     20 min |
+| Cuatro Caminos (CA-1) |   8.7 |   9 min |     15 min |
+| Totonicapán           |  15.0 |  17 min |     30 min |
+| San Marcos            |  59.5 |  45 min | 1 h 20 min |
+| Retalhuleu            |  61.6 |  62 min | 1 h 15 min |
+| Huehuetenango         |  81.4 |  60 min | 1 h 30 min |
+| Frontera (Tecún Umán) | 103.3 |  90 min | 2 h 30 min |
+| Ciudad de Guatemala   | 190.3 | 164 min | 3 h 30 min |
+
+OSRM calcula con tráfico libre, así que es esperable que quede por debajo. El
+aviso «Tiempos aproximados. Pueden variar según las condiciones de
+circulación.» acompaña siempre a estas cifras.
+
+## Atribución
+
+Obligatoria y ya presente en la esquina del mapa:
+«© OpenStreetMap · OSRM | OpenFreeMap © OpenMapTiles».

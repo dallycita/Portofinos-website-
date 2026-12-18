@@ -31,8 +31,11 @@ export default [
     },
   },
   {
-    files: ['*.config.js'],
+    // Configuración y utilidades que se ejecutan en Node, no en el navegador.
+    files: ['*.config.js', 'scripts/**/*.mjs'],
     languageOptions: {
+      ecmaVersion: 2022,
+      sourceType: 'module',
       globals: {
         ...globals.node,
       },

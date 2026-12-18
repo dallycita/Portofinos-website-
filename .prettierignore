@@ -2,3 +2,6 @@ dist
 node_modules
 public/models
 *.glb
+
+# Geometrias descargadas de OpenStreetMap/OSRM: se guardan compactas a proposito.
+src/data/map/*.json
