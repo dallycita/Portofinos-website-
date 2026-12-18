@@ -18,14 +18,15 @@ import { isWebglAvailable } from '../utils/webgl.js';
 import { features } from '../config/features.js';
 
 /**
- * Entradas de la leyenda del mapa. La primera nombra el marcador del parque; la
- * segunda es la puerta al recorrido 3D, que ya no se impone al bajar por la
- * portada: se entra solo si se quiere ver.
+ * Fichas sobre el mapa. La primera avisa que los tiempos escritos junto a cada
+ * destino son aproximados y en vehículo; la segunda es la puerta al recorrido
+ * del parque, que ya no se impone al bajar por la portada: se entra solo si se
+ * quiere ver dónde queda cada bodega.
  * @type {Array<{ variant: string, label: string, href?: string }>}
  */
 const LEGEND_ITEMS = [
-  { variant: 'park', label: 'Portofino' },
-  { variant: 'dest', label: 'Ver bodegas en 3D', href: 'experiencia-3d/' },
+  { variant: 'info', label: 'Tiempos aproximados en vehículo' },
+  { variant: 'link', label: 'Ver dónde queda cada bodega', href: 'experiencia-3d/' },
 ];
 
 /**

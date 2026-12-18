@@ -185,24 +185,24 @@ a.entorno__legend-item:focus-visible {
   border-radius: 50%;
 }
 
-/* Portofino: ficha blanca, punto verde translúcido, texto verde. */
-.entorno__legend-item--park {
+/* Aviso de tiempos: ficha blanca, punto verde translúcido, texto verde. */
+.entorno__legend-item--info {
   background-color: var(--color-white);
   color: var(--color-green);
 }
 
-.entorno__legend-item--park .entorno__legend-dot {
+.entorno__legend-item--info .entorno__legend-dot {
   background-color: rgba(16, 61, 47, 0.55);
 }
 
-/* Entrada al 3D: ficha transparente, punto y texto en blanco. */
-.entorno__legend-item--dest {
+/* Entrada al recorrido: ficha transparente, punto y texto en blanco. */
+.entorno__legend-item--link {
   background-color: transparent;
   border: 1px solid rgba(255, 255, 255, 0.4);
   color: var(--color-white);
 }
 
-.entorno__legend-item--dest .entorno__legend-dot {
+.entorno__legend-item--link .entorno__legend-dot {
   background-color: var(--color-white);
 }
 

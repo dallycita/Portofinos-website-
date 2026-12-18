@@ -29,6 +29,8 @@ const REVEAL_ZOOM_PROGRESS = 0.86;
 const LABELS_LAYER_ID = 'entorno-etiquetas';
 /** Radio (en grados) alrededor del parque para considerar un destino «cercano». */
 const NEAR_RADIUS_DEG = 0.3;
+/** Tamaño del tiempo de viaje frente al nombre del destino: acompaña, no compite. */
+const TIME_FONT_SCALE = 0.78;
 
 /**
  * Silueta del marcador en forma de gota (pin), como en la referencia.
@@ -184,14 +186,33 @@ function playEntrance(map, host, center, revealRoads, startTour = null) {
 }
 
 /**
+ * Adapta un tiempo de viaje al mapa quitándole el signo «≈».
+ *
+ * La tipografía de las teselas no trae ese glifo y lo dibuja como «=», que diría
+ * justo lo contrario. La ficha «Tiempos aproximados en vehículo» ya advierte que
+ * son estimados, así que en el mapa basta la cifra.
+ * @param {string} time - Tiempo tal como vive en `data/` (por ejemplo `≈ 15 min`).
+ * @returns {string} Tiempo sin el signo (por ejemplo `15 min`).
+ * @example
+ * toMapTime('≈ 15 min'); // '15 min'
+ */
+function toMapTime(time) {
+  return time.replace('≈', '').trim();
+}
+
+/**
  * Añade una capa de etiquetas con los nombres de los lugares importantes.
  *
  * Es una capa `symbol` de MapLibre (no etiquetas en el DOM) para aprovechar su
  * detección de colisiones: coloca cada nombre alrededor de su punto y oculta los
  * que no caben, de modo que el racimo de destinos no se amontona. Solo nombra el
  * parque y sus destinos; el resto del mapa queda sin texto.
+ *
+ * Bajo el nombre del destino va su tiempo aproximado en vehículo, en una
+ * segunda línea más pequeña. Los destinos cuyo tiempo el cliente aún no
+ * confirma se quedan solo con el nombre: no se inventa un tiempo.
  * @param {import('maplibre-gl').Map} map - Mapa ya cargado.
- * @param {Array<{ id: string, name: string, kind: string, lngLat: [number, number] }>} places - Lugares.
+ * @param {Array<{ id: string, name: string, kind: string, time: string, lngLat: [number, number] }>} places - Lugares.
  * @returns {void}
  */
 function addPlaceLabels(map, places) {
@@ -208,7 +229,12 @@ function addPlaceLabels(map, places) {
       type: 'FeatureCollection',
       features: places.map((place) => ({
         type: 'Feature',
-        properties: { id: place.id, name: place.name, kind: place.kind },
+        properties: {
+          id: place.id,
+          name: place.name,
+          kind: place.kind,
+          time: place.time,
+        },
         geometry: { type: 'Point', coordinates: place.lngLat },
       })),
     },
@@ -218,7 +244,20 @@ function addPlaceLabels(map, places) {
     type: 'symbol',
     source: 'entorno-lugares',
     layout: {
-      'text-field': ['get', 'name'],
+      'text-field': [
+        'case',
+        ['==', ['get', 'time'], ''],
+        ['format', ['get', 'name'], {}],
+        [
+          'format',
+          ['get', 'name'],
+          {},
+          '\n',
+          {},
+          ['get', 'time'],
+          { 'font-scale': TIME_FONT_SCALE },
+        ],
+      ],
       'text-font': ['Noto Sans Regular'],
       'text-size': 12,
       'text-max-width': compact ? 7 : 10,
@@ -351,11 +390,13 @@ export async function createEntornoMap({ host }) {
 
   // Etiquetas de lo importante (parque + destinos cercanos), con colisiones gestionadas.
   addPlaceLabels(map, [
-    { id: 'portofino', name: 'Portofino', kind: 'park', lngLat: park },
+    { id: 'portofino', name: 'Portofino', kind: 'park', time: '', lngLat: park },
     ...nearPlaces.map((place) => ({
       id: place.id,
       name: place.name.replace(/\s+\([^)]*\)$/, ''),
       kind: 'dest',
+      // Sin tiempo confirmado la etiqueta se queda solo con el nombre.
+      time: isPending(place.carTime) ? '' : toMapTime(place.carTime),
       lngLat: /** @type {[number, number]} */ ([
         place.coordinates.longitude,
         place.coordinates.latitude,
