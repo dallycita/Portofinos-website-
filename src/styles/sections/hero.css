@@ -17,8 +17,8 @@
    cabecera flotante). El resto del sitio conserva el ámbar de marca. */
 .hero,
 .site-header {
-  --color-amber: #b49c6e;
-  --color-amber-strong: #9e8961;
+  --color-amber: var(--color-gold-brand);
+  --color-amber-strong: var(--color-gold-brand-strong);
 }
 
 .hero__media {

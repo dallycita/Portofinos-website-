@@ -29,6 +29,11 @@
   /* Derivados de la paleta para estados (hover, velos). No son colores nuevos:
      son el ámbar un paso más profundo y un velo tenue de champán. */
   --color-amber-strong: #c0912f; /* Ámbar en hover de botón primario */
+  /* Dorado bronceado de la marca: el de la portada y la cabecera. No es un
+     color nuevo, es el que ya vivía suelto en `sections/hero.css`; se nombra
+     aquí para que las secciones que lo necesitan no lo copien. */
+  --color-gold-brand: #b49c6e;
+  --color-gold-brand-strong: #9e8961;
   --overlay-champagne: rgba(200, 176, 138, 0.14); /* Velo de champán en hover */
   --overlay-amber: rgba(212, 162, 60, 0.12); /* Relleno tenue para resaltar disponible */
   --overlay-scrim: rgba(9, 41, 31, 0.5); /* Velo verde profundo tras diálogos */

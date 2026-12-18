@@ -87,6 +87,11 @@
 
 /* --- Panel de contenido (izquierda, sobre el mapa) --- */
 .entorno__overlay {
+  /* Mismo dorado bronceado que la portada y la cabecera: el ámbar global es
+     más amarillo y desentonaba con el resto del sitio. Solo afecta al panel;
+     el mapa conserva el suyo. */
+  --color-amber: var(--color-gold-brand);
+  --color-amber-strong: var(--color-gold-brand-strong);
   grid-area: 1 / 1;
   z-index: 2;
   align-self: stretch;
