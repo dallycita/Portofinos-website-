@@ -163,7 +163,8 @@ function createViewImage(view, width, height) {
   });
 }
 
-export function createMasterplanSection() {
+/** @param {{ showFront?: boolean }} [options] */
+export function createMasterplanSection({ showFront = true } = {}) {
   const { frameLeft, frameWidth, frameHeight, width, height } = MASTERPLAN_IMAGE;
   const image = createViewImage('aereo', width, height);
   const video = createElement('video', {
@@ -180,11 +181,15 @@ export function createMasterplanSection() {
   });
   video.muted = true;
 
-  const front = createElement('div', {
-    className: 'masterplan__front',
-    attrs: { 'aria-hidden': 'true' },
-    children: [createViewImage('frente', 1488, 1057)],
-  });
+  const front = showFront
+    ? [
+        createElement('div', {
+          className: 'masterplan__front',
+          attrs: { 'aria-hidden': 'true' },
+          children: [createViewImage('frente', 1488, 1057)],
+        }),
+      ]
+    : [];
 
   const labels = MASTERPLAN_PHASES.map(
     ({ name, status, label: defaultLabel, staticLabel }) => {
@@ -265,7 +270,7 @@ export function createMasterplanSection() {
     children: [
       createElement('div', {
         className: 'masterplan__stage',
-        children: [scene, front, chapters, caption, progress],
+        children: [scene, ...front, chapters, caption, progress],
       }),
     ],
   });

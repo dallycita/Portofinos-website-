@@ -81,8 +81,6 @@ export function setupMasterplanScroll() {
   if (
     !section ||
     !(stage instanceof HTMLElement) ||
-    !front ||
-    !frontImage ||
     !(video instanceof HTMLVideoElement) ||
     !(leadersSvg instanceof SVGSVGElement) ||
     !(plane instanceof HTMLElement) ||
@@ -245,27 +243,29 @@ export function setupMasterplanScroll() {
         { scaleX: 1, duration: 1, ease: 'none' },
         0
       );
-      timeline.fromTo(
-        front,
-        { '--front-edge': '110%' },
-        {
-          '--front-edge': '-9%',
-          duration: 0.19,
-          ease: 'sine.inOut',
-        },
-        0.115
-      );
-      timeline.fromTo(
-        frontImage,
-        { scale: 1.07, yPercent: 0 },
-        {
-          scale: 1,
-          yPercent: -8,
-          duration: 0.24,
-          ease: 'sine.inOut',
-        },
-        0.075
-      );
+      if (front && frontImage) {
+        timeline.fromTo(
+          front,
+          { '--front-edge': '110%' },
+          {
+            '--front-edge': '-9%',
+            duration: 0.19,
+            ease: 'sine.inOut',
+          },
+          0.115
+        );
+        timeline.fromTo(
+          frontImage,
+          { scale: 1.07, yPercent: 0 },
+          {
+            scale: 1,
+            yPercent: -8,
+            duration: 0.24,
+            ease: 'sine.inOut',
+          },
+          0.075
+        );
+      }
       for (const state of [
         MASTERPLAN_CAMERA.overview,
         MASTERPLAN_CAMERA.phaseOne,

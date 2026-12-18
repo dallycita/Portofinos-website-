@@ -3,16 +3,13 @@
 /**
  * hero-background.js — Reproduce el recorrido de portada al levantar el telón.
  *
- * El primer fotograma se carga como imagen. El navegador pide la toma solo
+ * El primer fotograma se carga como póster. El navegador pide la toma solo
  * cuando puede mostrarla y la pausa al salir de la portada o cambiar de pestaña.
  *
  * @module animations/hero-background
  */
 
 import { PRELOADER_DONE_EVENT, PRELOADING_CLASS } from '../components/preloader.js';
-
-/** Fracción de la portada que debe verse para reproducir la toma. */
-const VISIBLE_FRACTION = 0.05;
 
 /**
  * Arranca el fondo de portada cuando se puede ver y admite movimiento.
@@ -21,14 +18,12 @@ const VISIBLE_FRACTION = 0.05;
  * setupHeroBackground();
  */
 export function setupHeroBackground() {
-  const hero = document.querySelector('.hero');
-  const video = hero?.querySelector('.hero__video');
-  const playback = hero?.querySelector('.hero__playback');
+  const video = document.querySelector('.hero__video');
+  const playback = document.querySelector('.hero__playback');
   if (
     !(video instanceof HTMLVideoElement) ||
     !(playback instanceof HTMLButtonElement) ||
-    !video.dataset.src ||
-    !hero
+    !video.dataset.src
   ) {
     return;
   }
@@ -77,14 +72,12 @@ export function setupHeroBackground() {
   };
 
   video.addEventListener('playing', () => {
-    video.classList.add('hero__video--playing');
     updatePlaybackControl();
     playback.hidden = false;
   });
   video.addEventListener('pause', updatePlaybackControl);
   video.addEventListener('ended', updatePlaybackControl);
   video.addEventListener('error', () => {
-    video.classList.remove('hero__video--playing');
     playback.hidden = true;
   });
 
@@ -94,14 +87,11 @@ export function setupHeroBackground() {
     syncPlayback();
   });
 
-  const observer = new IntersectionObserver(
-    ([entry]) => {
-      isVisible = entry.isIntersecting && entry.intersectionRatio >= VISIBLE_FRACTION;
-      syncPlayback();
-    },
-    { threshold: VISIBLE_FRACTION }
-  );
-  observer.observe(hero);
+  const observer = new IntersectionObserver(([entry]) => {
+    isVisible = entry.isIntersecting;
+    syncPlayback();
+  });
+  observer.observe(video);
   reducedMotion.addEventListener('change', syncPlayback);
   document.addEventListener('visibilitychange', syncPlayback);
   if (document.body.classList.contains(PRELOADING_CLASS)) {

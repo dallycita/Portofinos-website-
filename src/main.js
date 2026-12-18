@@ -84,7 +84,7 @@ function mountStructure(main) {
   document.body.prepend(header);
   main.append(
     createHeroSection(),
-    createMasterplanSection(),
+    createMasterplanSection({ showFront: !features.heroScrollReveal }),
     createNearbySection(),
     createSecuritySection(),
     createProductLinesSection(),
@@ -99,7 +99,7 @@ function mountStructure(main) {
  * Activa cada interacción respetando su bandera en `config/features.js`.
  * @param {HTMLElement} header - Encabezado montado.
  * @param {boolean} hasSignature - La firma ya coordina la entrada de portada.
- * @param {boolean} continuousHero - El recorrido usa una sola composición animada por scroll.
+ * @param {boolean} continuousHero - La capa audiovisual permanece anclada dentro de la portada.
  * @returns {void}
  */
 function setupInteractions(header, hasSignature, continuousHero) {
@@ -182,10 +182,7 @@ function initSite() {
   }
 
   const header = mountStructure(main);
-  const continuousHero =
-    features.heroScrollReveal &&
-    features.heroBackgroundVideo &&
-    Boolean(query('.hero__video'));
+  const continuousHero = features.heroScrollReveal;
   let hasSignature = false;
   safeRun('intro de marca', features.introReveal && !continuousHero, () => {
     hasSignature = setupIntroReveal(header);

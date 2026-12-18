@@ -28,48 +28,47 @@
   pointer-events: none;
 }
 
-/* El degradado vive en el tramo de salida, por debajo del contenido. */
+/* La segunda fila solo da recorrido al mismo fondo; no contiene otra escena. */
 .hero--cinematic {
-  --hero-tail: 16svh;
-  --hero-media-travel: 9svh;
-  padding-bottom: var(--hero-tail);
+  --hero-hold: clamp(6rem, 19svh, 12rem);
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto calc(100lvh + var(--hero-hold));
+  isolation: isolate;
+  overflow: clip;
 }
 
-.hero--cinematic::after {
+.hero--cinematic .hero__media {
+  position: sticky;
+  inset: 0 auto auto;
+  grid-area: 1 / 1 / 3 / 2;
+  align-self: start;
+  height: 100lvh;
+}
+
+.hero--cinematic .hero__media::after {
   position: absolute;
   inset: auto 0 0;
-  z-index: 0;
-  height: var(--hero-tail);
+  height: clamp(6rem, 21svh, 14rem);
   content: '';
   background: linear-gradient(
     to top,
-    rgb(0 0 0 / 0.31),
-    rgb(0 0 0 / 0.12) 48%,
+    rgb(0 0 0 / 0.12),
+    rgb(0 0 0 / 0.05) 42%,
     transparent
   );
   pointer-events: none;
 }
 
-.hero--cinematic .hero__coords {
-  bottom: calc(var(--hero-tail) + var(--space-3xl) + var(--space-md));
+.hero__foreground {
+  position: relative;
+  z-index: 1;
+  width: 100%;
 }
 
-.hero--cinematic .hero__playback {
-  bottom: calc(var(--hero-tail) + var(--space-xl));
-}
-
-.hero--cinematic .hero__media {
-  /* El recorrido nunca excede el margen extra del video. */
-  bottom: calc(-1 * var(--hero-media-travel));
-}
-
-.hero--cinematic:not(.hero--commercial) .hero__coords {
-  visibility: hidden;
-}
-
-.hero--cinematic:not(.hero--commercial) .hero__playback:not(:focus-visible) {
-  opacity: 0;
-  pointer-events: none;
+.hero--cinematic .hero__foreground {
+  grid-area: 1 / 1;
 }
 
 /* Coordenadas: detalle editorial discreto en el costado derecho, abajo. */
@@ -142,10 +141,6 @@
   object-position: 64% 50%;
 }
 
-.hero__video {
-  opacity: 0;
-}
-
 .hero__playback {
   position: absolute;
   right: var(--gutter);
@@ -166,21 +161,12 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .hero__video--playing {
-    opacity: 1;
-  }
-
   .hero__playback:not([hidden]) {
     display: grid;
   }
 }
 
 @media (max-width: 48rem) {
-  .hero--cinematic {
-    --hero-tail: 14svh;
-    --hero-media-travel: 5.5svh;
-  }
-
   .hero__image,
   .hero__video {
     object-position: 67% 50%;

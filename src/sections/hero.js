@@ -3,8 +3,7 @@
 /**
  * hero.js — Sección de portada (primera pantalla).
  *
- * Monta la imagen de respaldo y el recorrido detrás del titular y del
- * panel con las acciones. Si no hay imagen, usa el fondo verde de marca.
+ * Monta un solo recurso audiovisual detrás del titular y la ficha comercial.
  *
  * @module sections/hero
  */
@@ -15,43 +14,42 @@ import { buildFloorPlanMarkup } from '../components/floor-plan-svg.js';
 import { hero } from '../data/site-content.js';
 
 /**
- * Crea la capa de medio. La imagen carga primero y comparte encuadre con la toma.
+ * Crea la capa audiovisual. El primer fotograma sirve de póster del propio video.
  * @returns {HTMLDivElement} Contenedor del fondo de portada.
  */
 function createMedia() {
   const media = createElement('div', { className: 'hero__media' });
 
-  // Solo se inserta la foto si el cliente ya la entregó; nunca una inventada.
-  if (hero.image) {
-    const image = createElement('img', {
-      className: 'hero__image',
+  if (hero.video) {
+    const video = createElement('video', {
+      className: 'hero__video',
       attrs: {
-        src: hero.image,
-        alt: hero.imageAlt,
-        fetchpriority: 'high',
-        decoding: 'async',
+        'data-src': hero.video,
+        'aria-label': hero.imageAlt,
+        ...(hero.image ? { poster: hero.image } : {}),
+        id: 'hero-video',
+        autoplay: '',
+        loop: '',
+        muted: '',
+        playsinline: '',
+        preload: 'none',
       },
     });
-    media.append(image);
-
-    if (hero.video) {
-      const video = createElement('video', {
-        className: 'hero__video',
+    video.defaultMuted = true;
+    video.muted = true;
+    media.append(video);
+  } else if (hero.image) {
+    media.append(
+      createElement('img', {
+        className: 'hero__image',
         attrs: {
-          'aria-hidden': 'true',
-          'data-src': hero.video,
-          id: 'hero-video',
-          autoplay: '',
-          loop: '',
-          muted: '',
-          playsinline: '',
-          preload: 'none',
+          src: hero.image,
+          alt: hero.imageAlt,
+          fetchpriority: 'high',
+          decoding: 'async',
         },
-      });
-      video.defaultMuted = true;
-      video.muted = true;
-      media.append(video);
-    }
+      })
+    );
   }
 
   return media;
@@ -124,7 +122,7 @@ export function createHeroSection() {
 
   // Sin foto, el plano del parque en champán tenue llena la pantalla como motivo
   // de marca (detalle), en vez de dejar un vacío. Con foto, no se dibuja.
-  if (!hero.image) {
+  if (!hero.image && !hero.video) {
     const decor = createElement('div', {
       className: 'hero__decor',
       attrs: { 'aria-hidden': 'true' },
@@ -133,10 +131,13 @@ export function createHeroSection() {
     children.push(decor);
   }
 
-  children.push(inner);
+  const foreground = createElement('div', {
+    className: 'hero__foreground',
+    children: [inner],
+  });
 
-  if (hero.image && hero.video) {
-    children.push(
+  if (hero.video) {
+    foreground.append(
       createElement('button', {
         className: 'hero__playback',
         attrs: { 'aria-controls': 'hero-video', type: 'button', hidden: '' },
@@ -153,7 +154,8 @@ export function createHeroSection() {
       createElement('span', { text: '91.46° O' }),
     ],
   });
-  children.push(coords);
+  foreground.append(coords);
+  children.push(foreground);
 
   return createElement('section', {
     className: 'hero',
