@@ -5,8 +5,8 @@
  *
  * Al estilo de la referencia (Agrobex): el mapa interactivo (MapLibre) ocupa toda
  * la franja al fondo y, encima a la izquierda, un panel con el titular, el texto y
- * una leyenda de marcadores. El mapa se activa de forma diferida solo con WebGL y
- * sin movimiento reducido; si no carga, queda el fondo verde y el panel legible.
+ * una leyenda de marcadores. El mapa se activa de forma diferida con WebGL;
+ * si no carga, queda el fondo verde y el panel legible.
  * Los textos salen de `data/`. Los tiempos por destino se omiten por ahora.
  *
  * @module sections/nearby
@@ -15,18 +15,17 @@
 import { createElement, query } from '../utils/dom.js';
 import { connectivity } from '../data/site-content.js';
 import { isWebglAvailable } from '../utils/webgl.js';
-import { prefersReducedMotion } from '../utils/environment.js';
 import { features } from '../config/features.js';
 
 /**
- * Entradas de la leyenda de marcadores (color del punto + nombre). La de Portofino
- * es además un enlace al recorrido 3D a pantalla completa, donde se explora el mapa
- * con detalle; por eso aquí basta con la conectividad.
+ * Entradas de la leyenda del mapa. La primera nombra el marcador del parque; la
+ * segunda es la puerta al recorrido 3D, que ya no se impone al bajar por la
+ * portada: se entra solo si se quiere ver.
  * @type {Array<{ variant: string, label: string, href?: string }>}
  */
 const LEGEND_ITEMS = [
-  { variant: 'park', label: 'Portofino', href: 'experiencia-3d/' },
-  { variant: 'dest', label: 'Destinos del occidente' },
+  { variant: 'park', label: 'Portofino' },
+  { variant: 'dest', label: 'Ver bodegas en 3D', href: 'experiencia-3d/' },
 ];
 
 /**
@@ -65,7 +64,7 @@ export function createNearbySection() {
     className: 'entorno__map',
     attrs: {
       'data-entorno-map': '',
-      role: 'img',
+      role: 'region',
       'aria-label': 'Mapa del entorno del parque',
     },
     children: [fallbackNote],
@@ -110,7 +109,7 @@ export function createNearbySection() {
 
 /**
  * Activa el mapa interactivo (carga diferida) cuando la sección se acerca, solo
- * con WebGL y sin movimiento reducido. Si no, se conserva el fondo y el panel.
+ * con WebGL. Si no, se conserva el fondo y el panel.
  * @returns {void}
  * @example
  * setupNearby();
@@ -121,28 +120,33 @@ export function setupNearby() {
     return;
   }
 
-  if (!features.nearbyMap3d || prefersReducedMotion() || !isWebglAvailable()) {
+  if (!features.nearbyMap3d || !isWebglAvailable()) {
     host.classList.add('entorno__map--static');
     return;
   }
 
-  let started = false;
+  const loadMap = () => {
+    import('../map/entorno-map.js')
+      .then(({ createEntornoMap }) => createEntornoMap({ host }))
+      .catch((error) => {
+        console.error('No se pudo iniciar el mapa del entorno:', error);
+        host.classList.add('entorno__map--static');
+      });
+  };
+
+  if (typeof IntersectionObserver === 'undefined') {
+    loadMap();
+    return;
+  }
+
   const observer = new IntersectionObserver(
     (entries) => {
-      if (!entries.some((entry) => entry.isIntersecting) || started) {
-        return;
+      if (entries.some((entry) => entry.isIntersecting)) {
+        observer.disconnect();
+        loadMap();
       }
-      started = true;
-      observer.disconnect();
-      import('../map/entorno-map.js')
-        .then(({ createEntornoMap }) => createEntornoMap({ host }))
-        .then(() => host.classList.add('entorno__map--live'))
-        .catch((error) => {
-          console.error('No se pudo iniciar el mapa del entorno:', error);
-          host.classList.add('entorno__map--static');
-        });
     },
-    { rootMargin: '300px' }
+    { rootMargin: '600px' }
   );
   observer.observe(host);
 }

@@ -3,11 +3,8 @@
 /**
  * hero.js — Sección de portada (primera pantalla).
  *
- * Construye la portada aprobada: foto a pantalla completa (`object-fit: cover`,
- * con un zoom lento muy sutil tipo Ken Burns) y, superpuesto, un panel verde
- * sólido con línea superior champán, etiqueta, titular, texto y dos botones.
- * Si aún no hay foto (`hero.image === null`), el panel se apoya sobre el verde
- * de marca, que se ve intencional. Todo el contenido viene de `data/`.
+ * Monta la imagen de respaldo y el recorrido detrás del titular y del
+ * panel con las acciones. Si no hay imagen, usa el fondo verde de marca.
  *
  * @module sections/hero
  */
@@ -18,8 +15,8 @@ import { buildFloorPlanMarkup } from '../components/floor-plan-svg.js';
 import { hero } from '../data/site-content.js';
 
 /**
- * Crea la capa de medio (foto o verde de marca) de la portada.
- * @returns {HTMLDivElement} Contenedor de la imagen de fondo.
+ * Crea la capa de medio. La imagen carga primero y comparte encuadre con la toma.
+ * @returns {HTMLDivElement} Contenedor del fondo de portada.
  */
 function createMedia() {
   const media = createElement('div', { className: 'hero__media' });
@@ -36,6 +33,25 @@ function createMedia() {
       },
     });
     media.append(image);
+
+    if (hero.video) {
+      const video = createElement('video', {
+        className: 'hero__video',
+        attrs: {
+          'aria-hidden': 'true',
+          'data-src': hero.video,
+          id: 'hero-video',
+          autoplay: '',
+          loop: '',
+          muted: '',
+          playsinline: '',
+          preload: 'none',
+        },
+      });
+      video.defaultMuted = true;
+      video.muted = true;
+      media.append(video);
+    }
   }
 
   return media;
@@ -103,6 +119,7 @@ export function createHeroSection() {
     children: [createContent()],
   });
 
+  /** @type {HTMLElement[]} */
   const children = [createMedia()];
 
   // Sin foto, el plano del parque en champán tenue llena la pantalla como motivo
@@ -117,6 +134,15 @@ export function createHeroSection() {
   }
 
   children.push(inner);
+
+  if (hero.image && hero.video) {
+    children.push(
+      createElement('button', {
+        className: 'hero__playback',
+        attrs: { 'aria-controls': 'hero-video', type: 'button', hidden: '' },
+      })
+    );
+  }
 
   // Coordenadas como detalle editorial (aproximadas, decorativas).
   const coords = createElement('div', {

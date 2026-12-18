@@ -23,7 +23,7 @@ gsap.registerPlugin(DrawSVGPlugin);
 
 /**
  * Evento que anuncia que el telón ya se retiró y la portada está a la vista.
- * Solo se emite si el preloader llegó a mostrarse.
+ * Lo comparten la firma de marca y el preloader alternativo.
  * @type {string}
  */
 export const PRELOADER_DONE_EVENT = 'portofino:preloader-done';

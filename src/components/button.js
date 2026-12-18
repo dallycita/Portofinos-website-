@@ -9,7 +9,7 @@
  *
  * El interior va en capas para poder animarse: un relleno que barre de abajo
  * arriba y dos filas de letras (la visible y su relevo) dentro de una máscara,
- * de modo que al pasar el cursor el rótulo se cambia letra por letra. Esas capas
+ * de modo que al interactuar el rótulo se releva como una sola línea. Esas capas
  * son decorativas (`aria-hidden`); el nombre accesible lo da una copia del texto
  * fuera de pantalla, para que ningún lector de pantalla deletree el rótulo.
  *
@@ -19,7 +19,7 @@
 import { createElement } from '../utils/dom.js';
 
 /**
- * Crea una fila de letras, cada una con su índice para escalonar el relevo.
+ * Conserva el ancho de la fila original mientras se desplaza el rótulo completo.
  * @param {string} label - Texto del botón.
  * @param {string} [modifier] - Modificador BEM de la fila (p. ej. 'ghost').
  * @returns {HTMLElement} Fila de letras.
@@ -30,11 +30,10 @@ function createLetterRow(label, modifier) {
     : 'button__letters';
   return createElement('span', {
     className,
-    children: Array.from(label, (character, index) =>
+    children: Array.from(label, (character) =>
       createElement('span', {
         className: 'button__letter',
         text: character,
-        attrs: { style: `--letter-index: ${index}` },
       })
     ),
   });

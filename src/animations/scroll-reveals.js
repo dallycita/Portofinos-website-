@@ -24,11 +24,8 @@ import { DURATIONS, EASES, prefersReducedMotion } from './motion-tokens.js';
  */
 const REVEAL_SELECTOR = [
   '.stats__item',
-  '.nearby__layout',
+  '.entorno__overlay',
   '.security-card',
-  '.documents__item',
-  '.ideal-list__item',
-  '.backing__point',
   '.contact-form',
   '.contact__details',
 ].join(', ');

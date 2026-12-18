@@ -1,16 +1,10 @@
 // @ts-check
 
 /**
- * magnetic-buttons.js — Atracción sutil de los botones de acción al cursor.
+ * magnetic-buttons.js — Seguimiento discreto del puntero en los botones.
  *
- * Mientras el cursor está sobre un botón, el botón se desplaza muy poco hacia el
- * puntero y vuelve a su sitio al salir. El rótulo lo sigue con un poco más de
- * recorrido: esa diferencia es la que da sensación de profundidad, como si el
- * texto flotara sobre la pieza. Al pulsar, el botón se hunde apenas.
- *
- * Solo en dispositivos con puntero fino y sin preferencia de movimiento
- * reducido. El movimiento es pequeño a propósito: suma elegancia sin restar
- * seriedad.
+ * El magnetismo escribe un desplazamiento independiente del hundido y de las
+ * animaciones de entrada. El centro de referencia sigue siendo el de reposo.
  *
  * @module animations/magnetic-buttons
  */
@@ -18,97 +12,77 @@
 import { gsap } from 'gsap';
 import { allowsPointerMotion } from '../utils/environment.js';
 
-/** Selector de los botones con efecto magnético. */
-const MAGNETIC_SELECTOR = '.button';
+/** Desplazamiento máximo del botón en cada eje, en píxeles. */
+const MAX_OFFSET = 2.5;
 
-/** Desplazamiento máximo del botón, en píxeles. */
-const MAX_OFFSET = 6;
-
-/** Fracción del desplazamiento del cursor que sigue el botón. */
-const STRENGTH = 0.3;
-
-/** Recorrido extra del rótulo respecto al botón: da la sensación de capas. */
-const LABEL_LEAD = 0.45;
-
-/** Escala del botón mientras está pulsado. */
-const PRESSED_SCALE = 0.975;
-
-/** Duración del seguimiento del cursor, en segundos. */
-const FOLLOW_DURATION = 0.4;
-
-/** Duración de la respuesta al pulsar, en segundos. */
-const PRESS_DURATION = 0.22;
-
-/** Curva del seguimiento: sale rápido y se asienta sin rebote. */
-const FOLLOW_EASE = 'power3.out';
+/** Proporción del recorrido del puntero que sigue el botón. */
+const STRENGTH = 0.07;
 
 /**
- * Da comportamiento magnético a un botón.
- * @param {HTMLElement} button - Botón de acción.
+ * Da seguimiento al puntero a un botón de acción.
+ * @param {HTMLElement} button - Botón que acaba de recibir el puntero.
  * @returns {void}
  */
 function makeMagnetic(button) {
-  const label = button.querySelector('.button__label');
-  const follow = { duration: FOLLOW_DURATION, ease: FOLLOW_EASE };
+  const offset = { x: 0, y: 0 };
+  const follow = {
+    duration: 0.4,
+    ease: 'power3.out',
+    onUpdate: () => {
+      button.style.setProperty('--button-magnet-position', `${offset.x}px ${offset.y}px`);
+    },
+  };
+  const moveX = gsap.quickTo(offset, 'x', follow);
+  const moveY = gsap.quickTo(offset, 'y', follow);
+  const clampOffset = gsap.utils.clamp(-MAX_OFFSET, MAX_OFFSET);
 
-  const moveX = gsap.quickTo(button, 'x', follow);
-  const moveY = gsap.quickTo(button, 'y', follow);
-  const moveLabelX = label ? gsap.quickTo(label, 'x', follow) : null;
-  const moveLabelY = label ? gsap.quickTo(label, 'y', follow) : null;
-
-  /**
-   * Coloca el botón y su rótulo según un desplazamiento ya acotado.
-   * @param {number} offsetX - Desplazamiento horizontal, en píxeles.
-   * @param {number} offsetY - Desplazamiento vertical, en píxeles.
-   * @returns {void}
-   */
-  function place(offsetX, offsetY) {
-    moveX(offsetX);
-    moveY(offsetY);
-    moveLabelX?.(offsetX * LABEL_LEAD);
-    moveLabelY?.(offsetY * LABEL_LEAD);
-  }
+  const reset = () => {
+    moveX(0);
+    moveY(0);
+  };
 
   button.addEventListener('pointermove', (event) => {
+    if (
+      event.pointerType !== 'mouse' ||
+      button.matches(':disabled, [aria-disabled="true"]')
+    ) {
+      return;
+    }
     const rect = button.getBoundingClientRect();
-    const offsetX = (event.clientX - (rect.left + rect.width / 2)) * STRENGTH;
-    const offsetY = (event.clientY - (rect.top + rect.height / 2)) * STRENGTH;
-    place(
-      gsap.utils.clamp(-MAX_OFFSET, MAX_OFFSET, offsetX),
-      gsap.utils.clamp(-MAX_OFFSET, MAX_OFFSET, offsetY)
-    );
+    const centerX = rect.left + rect.width / 2 - offset.x;
+    const centerY = rect.top + rect.height / 2 - offset.y;
+    moveX(clampOffset((event.clientX - centerX) * STRENGTH));
+    moveY(clampOffset((event.clientY - centerY) * STRENGTH));
   });
-
-  button.addEventListener('pointerleave', () => {
-    place(0, 0);
-    gsap.to(button, { scale: 1, duration: PRESS_DURATION, ease: FOLLOW_EASE });
-  });
-
-  button.addEventListener('pointerdown', () => {
-    gsap.to(button, {
-      scale: PRESSED_SCALE,
-      duration: PRESS_DURATION,
-      ease: FOLLOW_EASE,
-    });
-  });
-
-  button.addEventListener('pointerup', () => {
-    gsap.to(button, { scale: 1, duration: PRESS_DURATION, ease: FOLLOW_EASE });
-  });
+  button.addEventListener('pointerleave', reset);
+  button.addEventListener('pointercancel', reset);
 }
 
 /**
- * Activa el efecto magnético en los botones de acción presentes.
+ * Activa el magnetismo cuando un botón recibe el puntero, incluidos los
+ * botones que aparecen después, como las acciones de las fichas de bodega.
  * @returns {void}
  * @example
  * setupMagneticButtons();
  */
 export function setupMagneticButtons() {
-  if (!allowsPointerMotion()) {
-    return;
-  }
-  const buttons = /** @type {HTMLElement[]} */ (
-    Array.from(document.querySelectorAll(MAGNETIC_SELECTOR))
-  );
-  buttons.forEach(makeMagnetic);
+  const initialized = new WeakSet();
+
+  document.addEventListener('pointerover', (event) => {
+    if (event.pointerType !== 'mouse' || !(event.target instanceof Element)) {
+      return;
+    }
+
+    const button = event.target.closest('.button');
+    if (
+      !(button instanceof HTMLElement) ||
+      initialized.has(button) ||
+      !allowsPointerMotion()
+    ) {
+      return;
+    }
+
+    initialized.add(button);
+    makeMagnetic(button);
+  });
 }

@@ -23,6 +23,8 @@
   --color-ink: #262d2a; /* Texto principal */
   --color-ink-soft: #4a524f; /* Texto secundario */
   --color-white: #ffffff;
+  --color-button-green: #142b22;
+  --color-button-ivory: #faf9f6;
 
   /* Derivados de la paleta para estados (hover, velos). No son colores nuevos:
      son el ámbar un paso más profundo y un velo tenue de champán. */

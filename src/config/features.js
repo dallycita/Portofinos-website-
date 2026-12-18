@@ -17,14 +17,13 @@
  * @property {boolean} smoothScroll - Scroll suave con Lenis.
  * @property {boolean} toneTransitions - Interpolación del fondo entre tonos por sección.
  * @property {boolean} heroIntro - Entrada cinematográfica de la portada al cargar.
+ * @property {boolean} heroBackgroundVideo - Toma de fondo del patio al entrar en portada.
+ * @property {boolean} heroScrollReveal - Portada continua con video y navegación coordinados por scroll.
+ * @property {boolean} parallax - Paralaje sutil de la foto de portada.
  * @property {boolean} splitHeadings - Titulares que suben desde una máscara (SplitText).
- * @property {boolean} missionReveal - Entrada escalonada de la sección de misión.
  * @property {boolean} productLinesReveal - Entrada escalonada de las líneas de producto.
  * @property {boolean} warehousesReveal - Entrada en cascada del catálogo de bodegas.
  * @property {boolean} warehousesCarousel - Arrastre horizontal del catálogo de bodegas.
- * @property {boolean} galleryScenes - Secuencia a pantalla completa de la galería.
- * @property {boolean} textFill - La cita de marca se llena palabra por palabra al bajar.
- * @property {boolean} rulesReveal - Las líneas de la retícula se trazan al entrar en pantalla.
  * @property {boolean} animatedCounters - Cifras que cuentan hacia su valor.
  * @property {boolean} magneticButtons - Botones de acción con atracción sutil al cursor.
  * @property {boolean} chapterProgress - Indicador de progreso por capítulos.
@@ -32,15 +31,12 @@
  * @property {boolean} fullscreenMenu - Menú a pantalla completa con enlaces numerados.
  * @property {boolean} warehouseTilt - Inclinación sutil de las tarjetas de bodega.
  * @property {boolean} scrollReveals - Revelado de bloques al entrar en pantalla.
- * @property {boolean} mediaReveal - Revelado cinematográfico (barrido) de imágenes.
- * @property {boolean} parallax - Paralaje sutil de la foto de portada al hacer scroll.
  * @property {boolean} floorPlanDraw - Dibujo del plano SVG al entrar en pantalla.
  * @property {boolean} map3d - Mapa 3D del parque.
  * @property {boolean} customCursor - Cursor personalizado.
  * @property {boolean} preloader - Preloader breve de primera visita.
- * @property {boolean} introReveal - Intro de marca: el logo se arma con partículas.
+ * @property {boolean} introReveal - Firma arquitectónica con la P compartida con el menú.
  * @property {boolean} horizontalGallery - Galería horizontal de bodegas.
- * @property {boolean} idealFloatingImage - Medio flotante en la lista "Ideal para".
  * @property {boolean} flipFichas - La ficha se expande desde la tarjeta (GSAP Flip).
  * @property {boolean} scrollJourney3d - Recorrido 3D guiado por scroll.
  * @property {boolean} nearbyMap3d - Mapa 3D "Qué hay cerca" (aún no implementado).
@@ -54,14 +50,13 @@ export const features = {
   smoothScroll: true,
   toneTransitions: true,
   heroIntro: true,
+  heroBackgroundVideo: true,
+  heroScrollReveal: true,
+  parallax: true,
   splitHeadings: true,
-  missionReveal: true,
   productLinesReveal: true,
   warehousesReveal: true,
   warehousesCarousel: true,
-  galleryScenes: true,
-  textFill: true,
-  rulesReveal: true,
   animatedCounters: true,
   magneticButtons: true,
   // Desactivado: la referencia no lleva navegación numerada lateral en la portada.
@@ -70,8 +65,6 @@ export const features = {
   fullscreenMenu: true,
   warehouseTilt: true,
   scrollReveals: true,
-  mediaReveal: true,
-  parallax: true,
   floorPlanDraw: true,
   // En la portada, el recorrido guiado es la única escena 3D (una sola carga).
   // El mapa libre vivirá en /experiencia-3d; por eso map3d queda apagado aquí.
@@ -85,7 +78,6 @@ export const features = {
   // Desactivada: el catálogo de bodegas se mueve en horizontal por sí mismo
   // (ver warehousesCarousel), no fijando la sección al scroll vertical.
   horizontalGallery: false,
-  idealFloatingImage: true,
   flipFichas: true,
   nearbyMap3d: true,
 };

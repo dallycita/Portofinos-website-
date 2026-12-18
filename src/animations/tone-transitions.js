@@ -25,11 +25,9 @@ gsap.registerPlugin(ScrollTrigger);
  * @type {Array<{ selector: string, tone: string }>}
  */
 const TONE_SEQUENCE = [
-  { selector: '.brand-statement', tone: '--color-surface' },
   { selector: '#conectividad', tone: '--color-white' },
   { selector: '#seguridad', tone: '--tone-warm' },
   { selector: '#bodegas', tone: '--tone-cool' },
-  { selector: '#ideal-para', tone: '--tone-warm' },
   { selector: '#contacto', tone: '--color-white' },
 ];
 

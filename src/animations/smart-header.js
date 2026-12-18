@@ -41,9 +41,10 @@ export function setupSmartHeader(header) {
     const isScrollingDown = currentY > lastScrollY;
     // No ocultar con el menú abierto ni cerca del tope de la página.
     const menuOpen = document.querySelector('.site-menu--open') !== null;
-    if (currentY > HIDE_AFTER && isScrollingDown && !menuOpen) {
+    const keepVisible = menuOpen || header.classList.contains('site-header--over-hero');
+    if (currentY > HIDE_AFTER && isScrollingDown && !keepVisible) {
       header.classList.add('site-header--hidden');
-    } else if (!isScrollingDown) {
+    } else if (keepVisible || !isScrollingDown) {
       header.classList.remove('site-header--hidden');
     }
 

@@ -18,19 +18,11 @@ import { features } from './config/features.js';
 import { createSiteHeader } from './components/site-header.js';
 import { createSiteFooter } from './components/site-footer.js';
 import { createHeroSection } from './sections/hero.js';
-import { createBrandStatementSection } from './sections/brand-statement.js';
-import {
-  createScrollJourneySection,
-  setupScrollJourney,
-} from './sections/scroll-journey.js';
+import { createMasterplanSection } from './sections/masterplan.js';
 import { createNearbySection, setupNearby } from './sections/nearby.js';
 import { createSecuritySection } from './sections/security.js';
 import { createProductLinesSection } from './sections/product-lines.js';
 import { createWarehousesSection } from './sections/warehouses.js';
-import { createDocumentsSection } from './sections/documents.js';
-import { createGallerySection } from './sections/gallery.js';
-import { createIdealSection } from './sections/ideal.js';
-import { createBackingSection } from './sections/backing.js';
 import { createContactSection } from './sections/contact.js';
 import { setupWarehousePanel } from './components/warehouse-panel.js';
 import { setupComparator } from './components/comparator.js';
@@ -40,13 +32,14 @@ import { setupIntroReveal } from './components/intro-reveal.js';
 import { setupSmartHeader } from './animations/smart-header.js';
 import { setupCustomCursor } from './animations/custom-cursor.js';
 import { setupHeroIntro } from './animations/hero-intro.js';
+import { setupHeroBackground } from './animations/hero-background.js';
+import { setupHeroScrollReveal } from './animations/hero-scroll-reveal.js';
+import { setupMasterplanScroll } from './animations/masterplan-scroll.js';
 import { getActiveLenis, setupSmoothScroll } from './animations/smooth-scroll.js';
 import { setupToneTransitions } from './animations/tone-transitions.js';
 import { setupScrollReveals } from './animations/scroll-reveals.js';
-import { setupMediaReveal } from './animations/media-reveal.js';
 import { setupParallax } from './animations/parallax.js';
 import { setupSplitHeadings } from './animations/split-headings.js';
-import { setupMissionReveal } from './animations/mission-reveal.js';
 import { setupProductLinesReveal } from './animations/product-lines-reveal.js';
 import { setupWarehousesReveal } from './animations/warehouses-reveal.js';
 import { setupWarehousesCarousel } from './animations/warehouses-carousel.js';
@@ -54,10 +47,6 @@ import { setupCounters } from './animations/counters.js';
 import { setupMagneticButtons } from './animations/magnetic-buttons.js';
 import { setupCardTilt } from './animations/card-tilt.js';
 import { setupHorizontalGallery } from './animations/horizontal-gallery.js';
-import { setupGalleryScenes } from './animations/gallery-scenes.js';
-import { setupTextFill } from './animations/text-fill.js';
-import { setupRulesReveal } from './animations/rules-reveal.js';
-import { setupFloatingMedia } from './animations/floating-media.js';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { query } from './utils/dom.js';
 
@@ -82,12 +71,11 @@ function safeRun(label, enabled, run) {
 }
 
 /**
- * Monta el menú, las secciones y el pie en el orden narrativo (inspirado en la
- * orden de interfaz del cliente (dic. 2026): portada · proyecto (cifras +
- * frase) · información estratégica · beneficios y seguridad · tipos de bodega ·
- * fichas por bodega · ideal para · respaldo · recorrido 3D · galería ·
- * documentos · contacto. Primero dónde está y por qué conviene, luego qué se
- * ofrece, y al final cómo verlo y pedir la visita.
+ * Monta el menú, las secciones y el pie en el orden narrativo: portada ·
+ * desarrollo · ubicación · seguridad · tipos de bodega · fichas por bodega ·
+ * contacto. Primero dónde está y por qué conviene, luego qué se ofrece, y al
+ * final cómo pedir la visita. El recorrido 3D ya no se impone al bajar: vive en
+ * su propia página y se entra desde el mapa.
  * @param {HTMLElement} main - Contenedor principal `<main>`.
  * @returns {HTMLElement} El encabezado montado (para las interacciones de barra).
  */
@@ -96,16 +84,11 @@ function mountStructure(main) {
   document.body.prepend(header);
   main.append(
     createHeroSection(),
-    createBrandStatementSection(),
+    createMasterplanSection(),
     createNearbySection(),
     createSecuritySection(),
     createProductLinesSection(),
     createWarehousesSection(),
-    createIdealSection(),
-    createBackingSection(),
-    createScrollJourneySection(),
-    createGallerySection(),
-    createDocumentsSection(),
     createContactSection()
   );
   document.body.append(createSiteFooter());
@@ -115,11 +98,19 @@ function mountStructure(main) {
 /**
  * Activa cada interacción respetando su bandera en `config/features.js`.
  * @param {HTMLElement} header - Encabezado montado.
+ * @param {boolean} hasSignature - La firma ya coordina la entrada de portada.
+ * @param {boolean} continuousHero - El recorrido usa una sola composición animada por scroll.
  * @returns {void}
  */
-function setupInteractions(header) {
+function setupInteractions(header, hasSignature, continuousHero) {
   // El scroll suave primero: otras animaciones se acompasan a él.
   safeRun('scroll suave', features.smoothScroll, setupSmoothScroll);
+  // Fija la portada antes de que los demás efectos midan sus posiciones.
+  safeRun('recorrido cinematográfico de portada', continuousHero, () =>
+    setupHeroScrollReveal(header)
+  );
+  safeRun('recorrido del desarrollo', true, setupMasterplanScroll);
+  safeRun('toma de fondo de portada', features.heroBackgroundVideo, setupHeroBackground);
   safeRun('cursor personalizado', features.customCursor, setupCustomCursor);
   safeRun('transiciones de tono', features.toneTransitions, setupToneTransitions);
   safeRun('menú inteligente', features.smartHeader, () => setupSmartHeader(header));
@@ -131,12 +122,13 @@ function setupInteractions(header) {
   safeRun('qué hay cerca', true, setupNearby);
 
   safeRun('revelado al scroll', features.scrollReveals, setupScrollReveals);
-  safeRun('revelado de imágenes', features.mediaReveal, setupMediaReveal);
-  safeRun('paralaje de portada', features.parallax, setupParallax);
+  safeRun('paralaje de la portada', features.parallax, setupParallax);
   safeRun('titulares SplitText', features.splitHeadings, setupSplitHeadings);
-  // Tras SplitText (que anima el titular): la portada entra como una secuencia.
-  safeRun('entrada de portada', features.heroIntro, setupHeroIntro);
-  safeRun('entrada de misión', features.missionReveal, setupMissionReveal);
+  safeRun(
+    'entrada de portada',
+    features.heroIntro && !hasSignature && !continuousHero,
+    setupHeroIntro
+  );
   safeRun(
     'entrada de líneas de producto',
     features.productLinesReveal,
@@ -148,16 +140,11 @@ function setupInteractions(header) {
   safeRun('botones magnéticos', features.magneticButtons, setupMagneticButtons);
   safeRun('tilt de tarjetas', features.warehouseTilt, setupCardTilt);
   safeRun('galería horizontal', features.horizontalGallery, setupHorizontalGallery);
-  safeRun('secuencia de galería', features.galleryScenes, setupGalleryScenes);
-  safeRun('llenado de la cita', features.textFill, setupTextFill);
-  safeRun('trazado de líneas', features.rulesReveal, setupRulesReveal);
-  safeRun('medio flotante', features.idealFloatingImage, setupFloatingMedia);
-  safeRun('recorrido 3D', features.scrollJourney3d, setupScrollJourney);
 }
 
 /**
  * Recalcula las medidas de ScrollTrigger cuando las fuentes terminan de cargar,
- * para que los `pin` (recorrido, galería) partan de dimensiones correctas.
+ * para que los bloques fijados partan de dimensiones correctas.
  * @returns {void}
  */
 function refreshScrollOnFontsReady() {
@@ -194,14 +181,21 @@ function initSite() {
     throw new Error('No se encontró el contenedor principal #contenido.');
   }
 
-  // El telón de entrada (primera visita) se levanta antes de montar; el sitio
-  // se construye debajo y nunca queda bloqueado. La intro de marca y el
-  // preloader son alternativas: nunca deben verse los dos.
-  safeRun('intro de marca', features.introReveal, setupIntroReveal);
-  safeRun('preloader', features.preloader && !features.introReveal, setupPreloader);
-
   const header = mountStructure(main);
-  setupInteractions(header);
+  const continuousHero =
+    features.heroScrollReveal &&
+    features.heroBackgroundVideo &&
+    Boolean(query('.hero__video'));
+  let hasSignature = false;
+  safeRun('intro de marca', features.introReveal && !continuousHero, () => {
+    hasSignature = setupIntroReveal(header);
+  });
+  safeRun(
+    'preloader',
+    features.preloader && !features.introReveal && !continuousHero,
+    setupPreloader
+  );
+  setupInteractions(header, hasSignature, continuousHero);
   forceStartAtTop();
   refreshScrollOnFontsReady();
 }

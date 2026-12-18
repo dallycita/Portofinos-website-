@@ -162,3 +162,8 @@ body.has-open-panel {
 .warehouse-panel__actions .button {
   width: 100%;
 }
+
+.warehouse-panel__compare {
+  --button-rest-ink: var(--color-button-green);
+  --button-hover-edge: var(--color-button-green);
+}

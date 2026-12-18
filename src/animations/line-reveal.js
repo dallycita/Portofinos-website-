@@ -87,6 +87,7 @@ function splitLeadAndAccent(heading, lines, accentSelector) {
  * @param {HTMLElement} heading - Titular a preparar.
  * @param {string} accentSelector - Selector de la palabra protagonista.
  * @param {string} [maskClassName='split-mask'] - Clase de la máscara.
+ * @param {boolean} [splitCharacters=false] - Divide también las letras para una salida escalonada.
  * @returns {MaskedLines} Grupos de líneas listos para revelarse.
  * @example
  * const grupos = prepareMaskedLines(titulo, '.hero__title-accent');
@@ -94,9 +95,18 @@ function splitLeadAndAccent(heading, lines, accentSelector) {
 export function prepareMaskedLines(
   heading,
   accentSelector,
-  maskClassName = 'split-mask'
+  maskClassName = 'split-mask',
+  splitCharacters = false
 ) {
-  const split = new SplitText(heading, { type: 'lines', linesClass: 'split-line' });
+  const split = new SplitText(heading, {
+    type: splitCharacters ? 'lines,words,chars' : 'lines',
+    linesClass: 'split-line',
+    charsClass: 'split-char',
+    propIndex: splitCharacters,
+  });
+  if (splitCharacters) {
+    heading.style.setProperty('--split-char-count', String(split.chars.length));
+  }
   wrapLinesInMasks(split.lines, maskClassName);
   gsap.set(split.lines, { yPercent: HIDDEN_Y_PERCENT });
   return splitLeadAndAccent(heading, split.lines, accentSelector);

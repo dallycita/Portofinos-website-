@@ -1,306 +1,307 @@
 // @ts-check
 
 /**
- * intro-reveal.js — Intro de marca: el logo se arma con partículas doradas.
+ * intro-reveal.js — Firma arquitectónica de Portofino.
  *
- * Sustituye al preloader anterior. Al entrar al sitio se levanta un telón verde
- * a pantalla completa; de él emergen partículas doradas que se concentran y van
- * construyendo el logo de Portofino. Cuando la figura está armada, un reflejo
- * la recorre de izquierda a derecha, el relevo pasa a la imagen nítida del logo
- * y todo se va con un zoom y una dispersión suave que descubre la portada.
- *
- * Reglas que respeta, sin excepción:
- * - Solo una vez por sesión (`sessionStorage`).
- * - Con `prefers-reduced-motion` no se muestra nada: la portada aparece directa.
- * - Sin WebGL, tampoco: el telón nunca se queda atascado tapando el sitio.
- * - Nunca bloquea. El sitio se monta debajo y hay un tope de tiempo que retira
- *   el telón pase lo que pase.
- *
- * Al retirarse avisa con `PRELOADER_DONE_EVENT`, el mismo evento que ya espera
- * la entrada de la portada (ver `animations/hero-intro`).
+ * Construye el logotipo bajo dos máscaras. La P de la navegación ocupa primero su
+ * lugar en el arte maestro y viaja directamente de allí a su posición en la barra
+ * mientras sube el telón. El nombre se completa al llegar la P y la portada entra
+ * en la misma línea de tiempo.
  *
  * @module components/intro-reveal
  */
 
 import { gsap } from 'gsap';
-import { prefersReducedMotion } from '../utils/environment.js';
-import { isWebglAvailable } from '../utils/webgl.js';
+import { CustomEase } from 'gsap/CustomEase';
+import { addHeroIntro, whenHeroFontsReady } from '../animations/hero-intro.js';
+import { features } from '../config/features.js';
+import { createElement } from '../utils/dom.js';
+import { popPageInert, pushPageInert } from '../utils/page-inert.js';
+import { BRAND_LOGO_SOURCE } from './brand-symbol.js';
 import { PRELOADER_DONE_EVENT, PRELOADING_CLASS } from './preloader.js';
 
-/** Clave de sesión: la intro de marca se ve una sola vez por visita. */
-const SESSION_KEY = 'portofino:intro-revealed';
+gsap.registerPlugin(CustomEase);
 
-/** Texto alternativo del logo, para quien no ve la animación. */
-const LOGO_ALT = 'Portofino · Parques Logísticos';
+const SIGNATURE_EASE = CustomEase.create('portofino-signature', '0.76,0,0.24,1');
 
-/** Ruta del logo nítido que releva a las partículas. */
-const LOGO_SOURCE = '/images/logo-portofino.webp';
+/** Clave que se puede borrar durante desarrollo para repetir la firma. */
+const SESSION_KEY = 'portofino:signature-intro';
 
-/** Ancho del logo: proporción del ancho de la ventana, con tope en píxeles. */
-const LOGO_WIDTH_RATIO = 0.56;
+/** Tope que incluye la descarga de recursos y la secuencia completa, en ms. */
+const SAFETY_TIMEOUT_MS = 5200;
 
-/** Ancho máximo del logo en pantalla, en píxeles. */
-const LOGO_MAX_WIDTH = 760;
-
-/** Ancho mínimo del logo en pantalla, en píxeles. */
-const LOGO_MIN_WIDTH = 260;
-
-/** Partículas en pantallas de escritorio. */
-const PARTICLES_DESKTOP = 14000;
-
-/** Partículas en pantallas pequeñas: menos carga, misma lectura. */
-const PARTICLES_MOBILE = 6500;
-
-/** Ancho a partir del cual se considera escritorio, en píxeles. */
-const DESKTOP_BREAKPOINT = 820;
-
-/** Tope de seguridad: el telón se retira pase lo que pase, en milisegundos. */
-const SAFETY_TIMEOUT_MS = 6000;
+/** Inicio y fin de cada fase de la línea de tiempo, en segundos. */
+const TIMING = {
+  symbol: [0, 0.65],
+  wordmark: [0.15, 0.9],
+  ruleIn: [0.2, 0.9],
+  // El logotipo queda completo durante 0.85 s antes de la reducción.
+  ruleOut: [1.78, 2.2],
+  reduction: [1.75, 2.4],
+  flight: [2.25, 3.4],
+  curtain: [2.25, 3.4],
+  background: [2.2, 3.6],
+  title: 2.7,
+  panel: 2.9,
+  brandNameDuration: 0.24,
+  brandKickerDelay: 0.08,
+};
 
 /**
- * Decide el ancho con que se dibuja el logo en esta pantalla.
- * @returns {number} Ancho del logo, en píxeles CSS.
- */
-function measureLogoWidth() {
-  const ideal = window.innerWidth * LOGO_WIDTH_RATIO;
-  return Math.max(LOGO_MIN_WIDTH, Math.min(LOGO_MAX_WIDTH, ideal));
-}
-
-/**
- * Decide cuántas partículas sembrar según el tamaño de la pantalla.
- * @returns {number} Número de partículas.
- */
-function measureParticleCount() {
-  return window.innerWidth >= DESKTOP_BREAKPOINT ? PARTICLES_DESKTOP : PARTICLES_MOBILE;
-}
-
-/**
- * Lee si la intro ya se mostró en esta sesión.
- * @returns {boolean} `true` si ya se vio.
+ * Consulta la marca de sesión. Sin almacenamiento, se omite la introducción
+ * para que no se repita en cada visita.
+ * @returns {boolean} Si la firma debe omitirse.
  */
 function alreadySeen() {
   try {
     return sessionStorage.getItem(SESSION_KEY) === '1';
   } catch {
-    // Sin sessionStorage la intro podría repetirse; no es crítico.
+    return true;
+  }
+}
+
+/**
+ * Construye el telón y los soportes de las dos partes del logotipo.
+ * @returns {{
+ *   overlay: HTMLDivElement, curtain: HTMLDivElement, origin: HTMLSpanElement,
+ *   flight: HTMLDivElement, wordmark: HTMLImageElement, wordmarkMask: HTMLDivElement,
+ *   rule: HTMLSpanElement
+ * }} Piezas de la introducción.
+ */
+function createSignature() {
+  const curtain = createElement('div', { className: 'intro-reveal__curtain' });
+  const wordmark = createElement('img', {
+    className: 'intro-reveal__wordmark',
+    attrs: { src: BRAND_LOGO_SOURCE, alt: '' },
+  });
+  const wordmarkMask = createElement('div', {
+    className: 'intro-reveal__wordmark-mask',
+    children: [wordmark],
+  });
+  const origin = createElement('span', { className: 'intro-reveal__origin' });
+  const rule = createElement('span', { className: 'intro-reveal__rule' });
+  const stage = createElement('div', {
+    className: 'intro-reveal__stage',
+    children: [wordmarkMask, origin, rule],
+  });
+  const flight = createElement('div', { className: 'intro-reveal__flight' });
+  const overlay = createElement('div', {
+    className: 'intro-reveal',
+    attrs: { 'aria-hidden': 'true', 'data-lenis-prevent': '' },
+    children: [curtain, stage, flight],
+  });
+  return { overlay, curtain, origin, flight, wordmark, wordmarkMask, rule };
+}
+
+/**
+ * Integra la firma en la primera visita de la sesión.
+ * @param {HTMLElement} header - Cabecera ya montada, con la posición real de la P.
+ * @returns {boolean} Si la firma tomó el control de la entrada de portada.
+ * @example
+ * const header = document.querySelector('header');
+ * if (header) setupIntroReveal(header);
+ */
+export function setupIntroReveal(header) {
+  const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const destination = header.querySelector('.site-header__brand-mark');
+  const symbol = destination?.querySelector('.brand-symbol');
+  const brandName = header.querySelector('.site-header__brand-name');
+  const brandKicker = header.querySelector('.site-header__brand-kicker');
+  const heroMedia = document.querySelector('.hero__media');
+  if (
+    motion.matches ||
+    alreadySeen() ||
+    !destination ||
+    !brandName ||
+    !brandKicker ||
+    !(symbol instanceof HTMLImageElement)
+  ) {
     return false;
   }
-}
 
-/**
- * Marca la intro como vista en esta sesión.
- * @returns {void}
- */
-function markSeen() {
-  try {
-    sessionStorage.setItem(SESSION_KEY, '1');
-  } catch {
-    // Sin sessionStorage no se puede recordar; se deja pasar.
-  }
-}
-
-/**
- * Construye el telón: lienzo de partículas, logo nítido y halo de luz.
- * @param {number} logoWidth - Ancho del logo, en píxeles CSS.
- * @returns {{ overlay: HTMLElement, canvas: HTMLCanvasElement, logo: HTMLImageElement }}
- *   Elementos del telón, ya insertados en el documento.
- */
-function buildOverlay(logoWidth) {
-  const canvas = document.createElement('canvas');
-  canvas.className = 'intro-reveal__canvas';
-  canvas.setAttribute('aria-hidden', 'true');
-
-  const logo = document.createElement('img');
-  logo.className = 'intro-reveal__logo';
-  logo.src = LOGO_SOURCE;
-  logo.alt = LOGO_ALT;
-  logo.decoding = 'async';
-  logo.style.width = `${logoWidth}px`;
-
-  const glow = document.createElement('span');
-  glow.className = 'intro-reveal__glow';
-  glow.setAttribute('aria-hidden', 'true');
-
-  const overlay = document.createElement('div');
-  overlay.className = 'intro-reveal';
-  overlay.setAttribute('role', 'presentation');
-  overlay.append(glow, canvas, logo);
-
+  const { overlay, curtain, origin, flight, wordmark, wordmarkMask, rule } =
+    createSignature();
   document.body.append(overlay);
   document.body.classList.add(PRELOADING_CLASS);
+  document.documentElement.classList.add('has-signature-intro');
+  pushPageInert();
 
-  return { overlay, canvas, logo };
-}
-
-/**
- * Monta la secuencia de animación sobre la nube de partículas ya cargada.
- *
- * La línea de tiempo encadena las fases de la intro: concentración, armado del
- * logo, reflejo, relevo al logo nítido y salida con zoom y dispersión.
- * @param {object} params - Piezas de la intro.
- * @param {import('../three/intro/logo-particles.js').LogoParticles} params.particles - Nube.
- * @param {HTMLElement} params.overlay - Telón.
- * @param {HTMLImageElement} params.logo - Logo nítido.
- * @param {() => void} params.finish - Qué hacer al terminar.
- * @returns {gsap.core.Timeline} Línea de tiempo en marcha.
- */
-function buildSequence({ particles, overlay, logo, finish }) {
-  const { uniforms } = particles;
-
-  const timeline = gsap.timeline({ onComplete: finish });
-
-  // 1. El telón entra: fondo verde con su luz ambiental.
-  timeline.fromTo(
-    overlay,
-    { opacity: 0 },
-    { opacity: 1, duration: 0.35, ease: 'power2.out' },
-    0
-  );
-
-  // 2. El polvo dorado aparece en suspensión antes de empezar a viajar.
-  timeline.to(uniforms.uAppear, { value: 1, duration: 0.5, ease: 'power2.out' }, 0.1);
-
-  // 3. Las partículas se concentran y arman el logo, de izquierda a derecha.
-  timeline.to(
-    uniforms.uProgress,
-    { value: 1, duration: 2.0, ease: 'power1.inOut' },
-    0.35
-  );
-
-  // 4. El reflejo recorre el logo ya armado.
-  timeline.fromTo(
-    uniforms.uShine,
-    { value: -1.4 },
-    { value: 1.4, duration: 0.9, ease: 'sine.inOut' },
-    1.85
-  );
-
-  // 5. Relevo: las partículas ceden y entra el logo nítido, en el mismo sitio.
-  timeline.to(uniforms.uOpacity, { value: 0, duration: 0.5, ease: 'power2.in' }, 2.5);
-  timeline.fromTo(
-    logo,
-    { opacity: 0, scale: 1.015 },
-    { opacity: 1, scale: 1, duration: 0.55, ease: 'power2.out' },
-    2.45
-  );
-
-  // 6. Salida: zoom corto, dispersión de las partículas que quedan y telón fuera.
-  timeline.to(uniforms.uDisperse, { value: 1, duration: 0.8, ease: 'power2.in' }, 3.0);
-  timeline.to(logo, { scale: 1.45, opacity: 0, duration: 0.8, ease: 'power3.in' }, 3.1);
-  timeline.to(overlay, { opacity: 0, duration: 0.55, ease: 'power2.inOut' }, 3.35);
-
-  return timeline;
-}
-
-/**
- * Muestra la intro de marca, si corresponde.
- *
- * Es asíncrona porque la escena WebGL y la silueta del logo se cargan bajo
- * demanda: así la portada no paga su peso cuando la intro no se va a ver.
- * @returns {void}
- * @example
- * setupIntroReveal();
- */
-export function setupIntroReveal() {
-  if (alreadySeen() || prefersReducedMotion() || !isWebglAvailable()) {
-    return;
-  }
-
-  const logoWidth = measureLogoWidth();
-  const { overlay, canvas, logo } = buildOverlay(logoWidth);
-
-  let removed = false;
-  /** @type {(() => void) | null} */
-  let cleanup = null;
+  const context = gsap.context(() => {}, overlay);
+  const listeners = new AbortController();
+  let finished = false;
 
   /**
-   * Retira el telón y devuelve el sitio al usuario (una sola vez).
+   * Devuelve la misma P a su soporte y libera la página en el mismo fotograma.
    * @returns {void}
    */
-  function remove() {
-    if (removed) {
+  const finish = () => {
+    if (finished) {
       return;
     }
-    removed = true;
-    cleanup?.();
-    document.body.classList.remove(PRELOADING_CLASS);
-    overlay.remove();
-    markSeen();
-    document.dispatchEvent(new CustomEvent(PRELOADER_DONE_EVENT));
-  }
-
-  // Red de seguridad: si algo falla a media carga, el sitio no queda tapado.
-  const safety = window.setTimeout(remove, SAFETY_TIMEOUT_MS);
-
-  /**
-   * Finaliza la intro: limpia el temporizador y retira el telón.
-   * @returns {void}
-   */
-  function finish() {
+    finished = true;
     window.clearTimeout(safety);
-    remove();
-  }
+    listeners.abort();
+    context.revert();
+    destination.append(symbol);
+    overlay.remove();
+    document.documentElement.classList.remove('has-signature-intro');
+    document.body.classList.remove(PRELOADING_CLASS);
+    popPageInert();
+    try {
+      sessionStorage.setItem(SESSION_KEY, '1');
+    } catch {
+      // La página se puede usar aunque el navegador restrinja sessionStorage.
+    }
+    document.dispatchEvent(new CustomEvent(PRELOADER_DONE_EVENT));
+  };
 
-  Promise.all([
-    import('../three/intro/intro-scene.js'),
-    import('../three/intro/logo-particles.js'),
-  ])
-    .then(async ([{ createIntroScene }, { createLogoParticles }]) => {
-      if (removed) {
+  const safety = window.setTimeout(finish, SAFETY_TIMEOUT_MS);
+  const options = { signal: listeners.signal };
+  motion.addEventListener('change', finish, options);
+  window.addEventListener('resize', finish, options);
+  window.addEventListener('pagehide', finish, options);
+  document.addEventListener(
+    'keydown',
+    (event) => {
+      if (event.key === 'Escape') {
+        finish();
+      }
+    },
+    options
+  );
+
+  Promise.all([symbol.decode(), wordmark.decode(), whenHeroFontsReady()])
+    .then(() => {
+      if (finished) {
+        return;
+      }
+      const from = origin.getBoundingClientRect();
+      const to = destination.getBoundingClientRect();
+      if (!from.width || !to.width) {
+        finish();
         return;
       }
 
-      const introScene = createIntroScene(canvas);
-      const particles = await createLogoParticles({
-        logoWidth,
-        particleCount: measureParticleCount(),
-        pixelRatio: introScene.pixelRatio,
+      flight.append(symbol);
+      context.add(() => {
+        gsap.set(flight, { x: from.left, y: from.top, width: from.width });
+        gsap.set([brandName, brandKicker], { opacity: 0, y: 3 });
+        const timeline = gsap.timeline({ onComplete: finish, paused: true });
+
+        timeline
+          .addLabel('revelado', TIMING.symbol[0])
+          .addLabel('logotipo', TIMING.wordmark[0])
+          .addLabel('linea', TIMING.ruleIn[0])
+          .addLabel('reduccion', TIMING.reduction[0])
+          .addLabel('traslado', TIMING.flight[0])
+          .addLabel('cortina', TIMING.curtain[0])
+          .addLabel('fondo', TIMING.background[0])
+          .addLabel('portada', TIMING.title)
+          .addLabel('ficha', TIMING.panel)
+          .addLabel('completar marca', TIMING.flight[1])
+          .fromTo(
+            flight,
+            { opacity: 0, y: from.top + 5 },
+            {
+              opacity: 1,
+              y: from.top,
+              duration: TIMING.symbol[1] - TIMING.symbol[0],
+              ease: 'power2.out',
+            },
+            'revelado'
+          )
+          .fromTo(
+            wordmarkMask,
+            { clipPath: 'inset(0 100% 0 0)' },
+            {
+              clipPath: 'inset(0 0% 0 0)',
+              duration: TIMING.wordmark[1] - TIMING.wordmark[0],
+              ease: SIGNATURE_EASE,
+            },
+            'logotipo'
+          )
+          .fromTo(
+            rule,
+            { clipPath: 'inset(0 100% 0 0)' },
+            {
+              clipPath: 'inset(0 0% 0 0)',
+              duration: TIMING.ruleIn[1] - TIMING.ruleIn[0],
+              ease: SIGNATURE_EASE,
+            },
+            'linea'
+          )
+          .to(
+            rule,
+            {
+              clipPath: 'inset(0 0 0 100%)',
+              duration: TIMING.ruleOut[1] - TIMING.ruleOut[0],
+              ease: 'power2.inOut',
+            },
+            TIMING.ruleOut[0]
+          )
+          .to(
+            wordmarkMask,
+            {
+              clipPath: 'inset(0 100% 0 0)',
+              duration: TIMING.reduction[1] - TIMING.reduction[0],
+              ease: SIGNATURE_EASE,
+            },
+            'reduccion'
+          )
+          .to(
+            flight,
+            {
+              x: to.left,
+              y: to.top,
+              scale: to.width / from.width,
+              duration: TIMING.flight[1] - TIMING.flight[0],
+              ease: SIGNATURE_EASE,
+            },
+            'traslado'
+          )
+          .fromTo(
+            curtain,
+            { clipPath: 'inset(0 0 0% 0)' },
+            {
+              clipPath: 'inset(0 0 100% 0)',
+              duration: TIMING.curtain[1] - TIMING.curtain[0],
+              ease: SIGNATURE_EASE,
+            },
+            'cortina'
+          )
+          // La P se integra en la palabra en cuanto termina su recorrido.
+          .call(() => destination.append(symbol), [], 'completar marca')
+          .to(
+            [brandName, brandKicker],
+            {
+              opacity: 1,
+              y: 0,
+              duration: TIMING.brandNameDuration,
+              stagger: TIMING.brandKickerDelay,
+              ease: 'power2.out',
+            },
+            'completar marca'
+          );
+
+        if (heroMedia) {
+          timeline.fromTo(
+            heroMedia,
+            { scale: 1.035 },
+            {
+              scale: 1,
+              duration: TIMING.background[1] - TIMING.background[0],
+              ease: 'power2.out',
+            },
+            'fondo'
+          );
+        }
+        if (features.heroIntro) {
+          addHeroIntro(timeline, timeline.labels.portada, 1.4, timeline.labels.ficha);
+        }
+        timeline.play();
       });
-
-      if (removed) {
-        particles.dispose();
-        introScene.dispose();
-        return;
-      }
-
-      introScene.scene.add(particles.object);
-
-      const clock = new (await import('three')).Clock();
-      let frameId = 0;
-
-      /**
-       * Un fotograma: adelanta el reloj del shader y dibuja.
-       * @returns {void}
-       */
-      function renderFrame() {
-        particles.uniforms.uTime.value = clock.getElapsedTime();
-        introScene.render();
-        frameId = requestAnimationFrame(renderFrame);
-      }
-
-      /**
-       * Reajusta el lienzo si la ventana cambia a media intro.
-       * @returns {void}
-       */
-      function handleResize() {
-        introScene.resize();
-      }
-
-      window.addEventListener('resize', handleResize);
-      frameId = requestAnimationFrame(renderFrame);
-
-      const sequence = buildSequence({ particles, overlay, logo, finish });
-
-      cleanup = () => {
-        sequence.kill();
-        cancelAnimationFrame(frameId);
-        window.removeEventListener('resize', handleResize);
-        particles.dispose();
-        introScene.dispose();
-      };
     })
-    .catch(() => {
-      // Si la intro no puede cargarse, el sitio se muestra sin ella.
-      finish();
-    });
+    .catch(finish);
+
+  return true;
 }

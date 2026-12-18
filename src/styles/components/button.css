@@ -1,15 +1,14 @@
 /*
- * button.css — Botón/enlace de acción.
- * Variantes: primary (relleno ámbar) y secondary (borde champán sobre verde).
- *
- * El botón va en capas: un relleno que barre de abajo arriba al entrar el cursor
- * y sale por arriba al salir, y dos filas de letras dentro de una máscara que se
- * relevan una a una. El escalonado se hace con `transition-delay` calculado
- * desde el índice de cada letra: sin JavaScript, y por eso el gesto se deshace
- * igual de bien al retirar el cursor.
+ * Portofino Luxury Motion. El relleno y las dos filas usan el mismo estado
+ * para invertir el contraste sin desplazar la caja ni cambiar sus medidas.
+ * La fila inicial conserva el ancho del rótulo cuando sube bajo la máscara.
+ * El relleno de los botones con rótulo simple usa el mismo barrido.
  */
 
 .button {
+  --button-roll: 0;
+  --button-motion: 650ms cubic-bezier(0.76, 0, 0.24, 1);
+
   position: relative;
   display: inline-flex;
   align-items: center;
@@ -20,38 +19,73 @@
   font-weight: var(--weight-button);
   font-size: var(--text-base);
   line-height: 1;
-  border: 2px solid transparent;
+  border: 2px solid var(--button-edge, var(--button-rest-edge, transparent));
   border-radius: var(--radius-md);
-  /* Recorta el relleno a las esquinas redondeadas. El anillo de foco se dibuja
-     fuera del elemento, así que no lo toca. */
   overflow: hidden;
   isolation: isolate;
+  /* GSAP normaliza estas dos propiedades al preparar el transform de entrada. */
+  translate: var(--button-magnet-position, none) !important;
+  scale: var(--button-press-scale, 1) !important;
+  color: var(--button-rest-ink);
   transition:
-    background-color var(--duration-base) var(--ease-standard),
-    border-color var(--duration-base) var(--ease-standard),
-    color var(--duration-base) var(--ease-standard);
+    border-color var(--button-motion),
+    color var(--button-motion),
+    scale 160ms var(--ease-standard);
 }
 
-/* --- Relleno: entra desde abajo, sale por arriba --- */
+.button:where(:focus-visible, :active):not(:disabled, [aria-disabled='true']) {
+  --button-roll: 1;
+  --button-edge: var(--button-hover-edge);
+  color: var(--button-hover-ink);
+}
 
-/* El origen no se anima: al quitar el cursor vuelve a `top` de golpe y el
-   relleno se retira hacia arriba, en vez de deshacer el camino de ida. */
-.button__fill {
+@media (hover: hover) and (pointer: fine) {
+  .button:hover:not(:disabled, [aria-disabled='true']) {
+    --button-roll: 1;
+    --button-edge: var(--button-hover-edge);
+    color: var(--button-hover-ink);
+  }
+}
+
+.button:active:not(:disabled, [aria-disabled='true']) {
+  --button-press-scale: 0.98;
+}
+
+.button__fill,
+.button:not(:has(.button__fill))::before {
+  content: '';
   position: absolute;
   inset: 0;
   z-index: -1;
-  transform: scaleY(0);
-  transform-origin: top;
-  transition: transform var(--duration-base) var(--ease-emphasized);
-}
-
-.button:hover .button__fill,
-.button:focus-visible .button__fill {
-  transform: scaleY(1);
+  pointer-events: none;
+  background: linear-gradient(
+      105deg,
+      transparent 36%,
+      rgb(255 255 255 / 14%) 50%,
+      transparent 64%
+    )
+    calc(100% - 100% * var(--button-roll)) 50% / 260% 100% var(--button-hover-fill);
+  transform: scaleY(var(--button-roll));
   transform-origin: bottom;
+  transition:
+    transform var(--button-motion),
+    background-position var(--button-motion);
 }
 
-/* --- Rótulo: las letras se relevan una a una --- */
+.button::after {
+  content: '';
+  position: absolute;
+  inset-inline: 35%;
+  bottom: 0.25rem;
+  height: 1px;
+  background-color: var(--button-hover-ink);
+  opacity: calc(var(--button-roll) * 0.38);
+  pointer-events: none;
+  transform: scaleX(var(--button-roll));
+  transition:
+    transform var(--button-motion),
+    opacity var(--button-motion);
+}
 
 .button__label {
   position: relative;
@@ -61,88 +95,49 @@
 
 .button__letters {
   display: flex;
+  color: var(--button-rest-ink);
+  transform: translateY(calc(-100% * var(--button-roll)));
+  transition: transform var(--button-motion);
 }
 
-/* El relevo espera debajo, exactamente sobre la fila visible. */
 .button__letters--ghost {
   position: absolute;
   inset: 0;
+  color: var(--button-hover-ink);
+  transform: translateY(calc(100% - 100% * var(--button-roll)));
 }
 
 .button__letter {
   display: inline-block;
-  /* Conserva los espacios del rótulo, que si no se colapsarían. */
   white-space: pre;
-  transition: transform var(--duration-base) var(--ease-emphasized);
-  transition-delay: calc(var(--letter-index) * 18ms);
 }
 
-.button__letters--ghost .button__letter {
-  transform: translateY(105%);
-}
-
-.button:hover .button__letters .button__letter,
-.button:focus-visible .button__letters .button__letter {
-  transform: translateY(-105%);
-}
-
-.button:hover .button__letters--ghost .button__letter,
-.button:focus-visible .button__letters--ghost .button__letter {
-  transform: translateY(0);
-}
-
-/* Respuesta al pulsar. Cuando el botón es magnético, GSAP escribe la
-   transformación en línea y se encarga él del hundido. */
-.button:active {
-  transform: scale(0.98);
-}
-
-/* Principal: relleno ámbar con texto oscuro (único uso del ámbar: acción). */
 .button--primary {
+  --button-rest-edge: var(--color-amber);
+  --button-rest-ink: var(--color-button-green);
+  --button-hover-edge: var(--color-button-green);
+  --button-hover-fill: var(--color-button-green);
+  --button-hover-ink: var(--color-amber);
   background-color: var(--color-amber);
-  color: var(--color-amber-ink);
-  border-color: var(--color-amber);
 }
 
-.button--primary .button__fill {
-  background-color: var(--color-amber-strong);
-}
-
-.button--primary:hover,
-.button--primary:focus-visible {
-  border-color: var(--color-amber-strong);
-}
-
-/* Secundaria: borde champán sobre fondo verde (vive dentro de bloques verdes).
-   Al pasar el cursor se invierte a blanco sólido con texto verde. No se rellena
-   de champán: junto al ámbar del botón principal los dos tonos se confundían y
-   se perdía la jerarquía entre acción principal y secundaria. */
 .button--secondary {
+  --button-rest-edge: var(--color-champagne);
+  --button-rest-ink: var(--color-white);
+  --button-hover-edge: var(--color-white);
+  --button-hover-fill: var(--color-button-ivory);
+  --button-hover-ink: var(--color-button-green);
   background-color: transparent;
-  color: var(--color-white);
-  border-color: var(--color-champagne);
 }
-
-.button--secondary .button__fill {
-  background-color: var(--color-white);
-}
-
-.button--secondary:hover,
-.button--secondary:focus-visible {
-  color: var(--color-green-deep);
-}
-
-/* --- Sin movimiento: el cambio es de color, inmediato y sin desplazamientos --- */
 
 @media (prefers-reduced-motion: reduce) {
-  .button,
-  .button__fill,
-  .button__letter {
-    transition-duration: 0.01ms;
-    transition-delay: 0ms;
+  .button {
+    --button-motion: 0ms;
+    transition: none;
+    translate: none !important;
   }
 
-  .button:active {
-    transform: none;
+  .button:active:not(:disabled, [aria-disabled='true']) {
+    --button-press-scale: 1;
   }
 }

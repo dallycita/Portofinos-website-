@@ -23,32 +23,52 @@
 
 .hero__media {
   position: absolute;
-  /* Desplazada hacia arriba: recorta parte del cielo y agranda la bodega. El
-     alto extra deja margen para el paralaje sin descubrir bordes. */
-  inset: -9% 0 auto 0;
-  height: 132%;
+  inset: 0;
   z-index: 0;
+  pointer-events: none;
 }
 
-/* Overlay verde-negro MODERADO (~30%): refuerza el texto arriba-izquierda y
-   abajo, pero deja el camión y la entrada de la bodega luminosos y legibles.
-   Capa de overlay (z-index 1) por encima de la foto (z-index 0). */
-.hero__media::after {
-  content: '';
+/* El degradado vive en el tramo de salida, por debajo del contenido. */
+.hero--cinematic {
+  --hero-tail: 16svh;
+  --hero-media-travel: 9svh;
+  padding-bottom: var(--hero-tail);
+}
+
+.hero--cinematic::after {
   position: absolute;
-  inset: 0;
-  z-index: 1;
-  background:
-    /* Esquina superior izquierda: contraste para el titular blanco sobre cielo. */
-    linear-gradient(
-      135deg,
-      var(--overlay-scrim) 0%,
-      rgba(9, 41, 31, 0.12) 34%,
-      transparent 58%
-    ),
-    /* Pie: funde con la banda de cifras y asienta la ficha. */
-    linear-gradient(to top, var(--overlay-scrim) 0%, transparent 46%),
-    /* Velo verde uniforme y moderado sobre toda la foto. */ var(--overlay-green-soft);
+  inset: auto 0 0;
+  z-index: 0;
+  height: var(--hero-tail);
+  content: '';
+  background: linear-gradient(
+    to top,
+    rgb(0 0 0 / 0.31),
+    rgb(0 0 0 / 0.12) 48%,
+    transparent
+  );
+  pointer-events: none;
+}
+
+.hero--cinematic .hero__coords {
+  bottom: calc(var(--hero-tail) + var(--space-3xl) + var(--space-md));
+}
+
+.hero--cinematic .hero__playback {
+  bottom: calc(var(--hero-tail) + var(--space-xl));
+}
+
+.hero--cinematic .hero__media {
+  /* El recorrido nunca excede el margen extra del video. */
+  bottom: calc(-1 * var(--hero-media-travel));
+}
+
+.hero--cinematic:not(.hero--commercial) .hero__coords {
+  visibility: hidden;
+}
+
+.hero--cinematic:not(.hero--commercial) .hero__playback:not(:focus-visible) {
+  opacity: 0;
   pointer-events: none;
 }
 
@@ -112,24 +132,63 @@
   }
 }
 
-.hero__image {
+.hero__image,
+.hero__video {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  /* Encuadre: el peso de la imagen se corre a la izquierda para que el camión
-     y la entrada queden a la DERECHA de la ficha (inferior izquierda) y se vean
-     claramente, no tapados. */
-  object-position: 4% 50%;
-  /* Zoom lento muy sutil (Ken Burns, máx. 1.06): un solo gesto por imagen. */
-  animation: hero-ken-burns 22s var(--ease-standard) forwards;
+  object-position: 64% 50%;
 }
 
-@keyframes hero-ken-burns {
-  from {
-    transform: scale(1);
+.hero__video {
+  opacity: 0;
+}
+
+.hero__playback {
+  position: absolute;
+  right: var(--gutter);
+  bottom: var(--space-xl);
+  z-index: 2;
+  display: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--line-champagne-soft);
+  border-radius: 50%;
+  background: var(--surface-glass);
+  color: var(--color-white);
+  font-size: var(--text-lg);
+  line-height: 1;
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero__video--playing {
+    opacity: 1;
   }
-  to {
-    transform: scale(1.06);
+
+  .hero__playback:not([hidden]) {
+    display: grid;
+  }
+}
+
+@media (max-width: 48rem) {
+  .hero--cinematic {
+    --hero-tail: 14svh;
+    --hero-media-travel: 5.5svh;
+  }
+
+  .hero__image,
+  .hero__video {
+    object-position: 67% 50%;
+  }
+
+  .hero__playback {
+    top: calc(var(--space-3xl) + var(--space-sm));
+    bottom: auto;
   }
 }
 
@@ -155,6 +214,10 @@
   /* Margen izquierdo del contenido: 4% de la pantalla. */
   padding-inline: 4%;
   max-width: none;
+}
+
+.hero__content--preparing {
+  visibility: hidden;
 }
 
 /* Titular enorme: grotesca pesada; el acento en serif itálica va en su propia
@@ -336,5 +399,30 @@
     max-width: none;
     min-width: 0;
     padding: var(--space-md) var(--space-lg);
+  }
+}
+
+@media (max-width: 40rem) {
+  .hero--cinematic .hero__playback {
+    top: calc(var(--header-height) + var(--space-2xl) + var(--space-sm));
+    bottom: auto;
+  }
+}
+
+@media (max-width: 40rem) and (max-height: 42rem) {
+  .hero--cinematic .hero__content {
+    padding-top: max(8.75rem, calc(var(--header-height) + var(--space-2xl)));
+  }
+}
+
+@media (min-width: 48.001rem) and (max-width: 70rem) and (max-height: 50rem) {
+  .hero--cinematic .hero__panel {
+    width: min(60%, 35rem);
+  }
+}
+
+@media (min-width: 48.001rem) and (max-height: 46rem) {
+  .hero--cinematic .hero__inner {
+    min-height: 46rem;
   }
 }

@@ -14,9 +14,10 @@
  */
 
 import { applyButtonLayers } from './button.js';
+import { createBrandSymbol } from './brand-symbol.js';
 import { createElement } from '../utils/dom.js';
-import { chapters, languages, topBar, hero, contact } from '../data/site-content.js';
-import { scrollToTarget } from '../animations/smooth-scroll.js';
+import { chapters, languages, topBar, contact } from '../data/site-content.js';
+import { getActiveLenis, scrollToTarget } from '../animations/smooth-scroll.js';
 import { pushPageInert, popPageInert } from '../utils/page-inert.js';
 import { isPending } from '../data/warehouses.js';
 
@@ -42,17 +43,35 @@ const FOCUSABLE_SELECTOR =
 function createBrand() {
   const name = createElement('span', {
     className: 'site-header__brand-name',
-    text: 'Portofino',
+    text: 'ortofino',
   });
   const kicker = createElement('span', {
     className: 'site-header__brand-kicker',
     text: 'Parque Industrial y Logístico',
   });
-  return createElement('a', {
+  const brand = createElement('a', {
     className: 'site-header__brand',
-    attrs: { href: '#inicio', 'aria-label': hero.eyebrow },
-    children: [name, kicker],
+    attrs: { href: '#inicio', 'aria-label': 'Portofino — Inicio' },
+    children: [
+      createElement('span', {
+        className: 'site-header__brand-mark',
+        children: [createBrandSymbol()],
+      }),
+      createElement('span', {
+        className: 'site-header__brand-text',
+        children: [name, kicker],
+      }),
+    ],
   });
+  brand.addEventListener('click', (event) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    // La coordenada del hero fijado es la del viewport, no su comienzo en el documento.
+    event.preventDefault();
+    const lenis = getActiveLenis();
+    if (lenis) lenis.scrollTo(0);
+    else window.scrollTo({ top: 0 });
+  });
+  return brand;
 }
 
 /**
@@ -202,7 +221,12 @@ export function createSiteHeader() {
 
   const menu = createElement('nav', {
     className: 'site-menu',
-    attrs: { id: MENU_ID, 'aria-label': 'Menú principal', 'aria-hidden': 'true' },
+    attrs: {
+      id: MENU_ID,
+      'aria-label': 'Menú principal',
+      'aria-hidden': 'true',
+      inert: '',
+    },
     children: [
       createElement('div', {
         className: 'site-menu__inner container',
@@ -227,6 +251,7 @@ export function createSiteHeader() {
   function openMenu() {
     lastFocusedElement = /** @type {HTMLElement | null} */ (document.activeElement);
     menu.classList.add('site-menu--open');
+    menu.inert = false;
     menu.setAttribute('aria-hidden', 'false');
     menuToggle.setAttribute('aria-expanded', 'true');
     pushPageInert();
@@ -242,12 +267,13 @@ export function createSiteHeader() {
       return;
     }
     menu.classList.remove('site-menu--open');
-    menu.setAttribute('aria-hidden', 'true');
     menuToggle.setAttribute('aria-expanded', 'false');
     popPageInert();
     if (lastFocusedElement) {
       lastFocusedElement.focus();
     }
+    menu.inert = true;
+    menu.setAttribute('aria-hidden', 'true');
   }
 
   closeButton.addEventListener('click', closeMenu);
@@ -293,14 +319,24 @@ export function createSiteHeader() {
 
   const menuToggle = createElement('button', {
     className: 'site-header__menu-toggle',
-    attrs: { type: 'button', 'aria-expanded': 'false', 'aria-controls': MENU_ID },
+    attrs: {
+      type: 'button',
+      'aria-expanded': 'false',
+      'aria-controls': MENU_ID,
+      'aria-label': topBar.menuOpen,
+    },
   });
   const menuIcon = createElement('span', {
     className: 'site-header__menu-icon',
     attrs: { 'aria-hidden': 'true' },
   });
   menuIcon.innerHTML = MENU_ICON;
-  menuToggle.append(topBar.menuOpen, menuIcon);
+  const menuLabel = createElement('span', {
+    className: 'site-header__menu-label',
+    text: topBar.menuOpen,
+    attrs: { 'aria-hidden': 'true' },
+  });
+  menuToggle.append(menuLabel, menuIcon);
   menuToggle.addEventListener('click', openMenu);
 
   // Orden como en la referencia: primero el menú, y el botón de acción al extremo.

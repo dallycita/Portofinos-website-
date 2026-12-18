@@ -37,8 +37,6 @@ export const navItems = [
   { label: 'Ubicación', targetId: 'que-hay-cerca' },
   { label: 'Seguridad', targetId: 'seguridad' },
   { label: 'Bodegas', targetId: 'bodegas' },
-  { label: 'Recorrido', targetId: 'recorrido' },
-  { label: 'Galería', targetId: 'galeria' },
   { label: 'Contacto', targetId: 'contacto' },
 ];
 
@@ -51,15 +49,14 @@ export const navItems = [
  */
 
 /**
- * Capítulos numerados 01–05, en orden de recorrido (ver BRIEF §4.2).
+ * Capítulos numerados 01–04, en orden de recorrido (ver BRIEF §4.2).
  * @type {Chapter[]}
  */
 export const chapters = [
   { number: '01', label: 'Ubicación', targetId: 'que-hay-cerca' },
   { number: '02', label: 'Seguridad', targetId: 'seguridad' },
   { number: '03', label: 'Bodegas', targetId: 'bodegas' },
-  { number: '04', label: 'Recorrido', targetId: 'recorrido' },
-  { number: '05', label: 'Visita', targetId: 'contacto' },
+  { number: '04', label: 'Visita', targetId: 'contacto' },
 ];
 
 /**
@@ -129,28 +126,10 @@ export const journeyStages = [
 ];
 
 /**
- * Sección de misión: foto del parque, cita de marca a dos tonos y cifras clave
- * (al estilo de la referencia). Todo el texto es confirmado.
- * @type {{ eyebrow: string, label: string, text: string, textAccent: string, supporting: string, image: string, imageAlt: string }}
- */
-export const brandStatement = {
-  eyebrow: 'Parque Industrial Portofino',
-  label: 'Misión',
-  text: 'Un parque pensado para operaciones que no pueden detenerse: conectado a la autopista, cerrado y vigilado,',
-  textAccent: 'listo para crecer.',
-  supporting:
-    'Conexión directa a la CA-1, patio de maniobras amplio, control de acceso perimetral y 5.00 m de altura libre. Cada detalle está pensado para que la operación fluya desde el primer metro.',
-  image: '/images/mision-parque.webp',
-  imageAlt:
-    'Patio de maniobras del Parque Industrial Portofino con tráileres en los andenes de carga y las bodegas numeradas al fondo.',
-};
-
-/**
  * Contenido de la portada (primera pantalla).
- * `image` es la ruta de la foto de portada en `public/images`. Mientras el
- * cliente no entregue la foto se deja en `null`: el panel se apoya sobre el
- * verde de marca. NUNCA se pone una foto inventada.
- * @type {{ eyebrow: string, eyebrowAlt: string, title: string, titleAccent: string, lead: string, primaryCta: string, secondaryCta: string, image: string | null, imageAlt: string }}
+ * `image` muestra el primer fotograma del recorrido y sirve de respaldo estático.
+ * `video` mantiene la toma frontal del showroom en bucle.
+ * @type {{ eyebrow: string, eyebrowAlt: string, title: string, titleAccent: string, lead: string, primaryCta: string, secondaryCta: string, image: string | null, imageAlt: string, video: string | null }}
  */
 export const hero = {
   eyebrow: 'Parque Industrial · Fase 2',
@@ -160,9 +139,10 @@ export const hero = {
   lead: 'Bodegas Logistic en renta sobre el Km 192.5 de la Autopista Los Altos, con conexión directa a la Interamericana (CA-1) y control de acceso perimetral.',
   primaryCta: 'Ver bodegas',
   secondaryCta: 'Agendar visita',
-  image: '/images/hero-parque.webp',
+  image: `${import.meta.env.BASE_URL}images/hero-recorrido-portofino.webp`,
   imageAlt:
-    'Bodega del Parque Industrial Portofino con portón numerado y un tráiler cargando contenedor en el patio de maniobras, bajo cielo despejado.',
+    'Showroom Castelli Cerámicas frente a la vía de acceso al Parque Industrial Portofino.',
+  video: `${import.meta.env.BASE_URL}videos/hero-portofino-castelli.mp4`,
 };
 
 /**
@@ -288,39 +268,6 @@ export const securityFeatures = [
 ];
 
 /**
- * Perfil de empresa para la sección "Ideal para".
- * @typedef {object} IdealProfile
- * @property {string} title - Tipo de empresa o uso.
- * @property {string} description - Por qué Portofino le conviene.
- * @property {string} image - Render asociado (se muestra flotante al pasar el cursor).
- */
-
-/**
- * Perfiles objetivo del parque.
- * @type {IdealProfile[]}
- */
-export const idealProfiles = [
-  {
-    title: 'Operaciones de distribución',
-    description:
-      'Empresas que mueven producto a diario y necesitan entrada y salida rápidas a la autopista.',
-    image: '/images/galeria-bodega-02-operacion.webp',
-  },
-  {
-    title: 'Multinacionales con estándares de seguridad',
-    description:
-      'Compañías que exigen control de acceso y perímetro definido para auditar su cadena de suministro.',
-    image: '/images/galeria-calle-servicio.webp',
-  },
-  {
-    title: 'Manufactura y almacenamiento regional',
-    description:
-      'Operaciones que atienden el occidente del país desde un punto conectado a Quetzaltenango y Cuatro Caminos.',
-    image: '/images/galeria-bodega-01-parqueo.webp',
-  },
-];
-
-/**
  * Datos de conectividad. Tiempos en vehículo aproximados (verificar).
  * @type {{ description: string, routes: Array<{ destination: string, time: string }> }}
  */
@@ -335,47 +282,6 @@ export const connectivity = {
     { destination: 'Ciudad de Guatemala', time: '≈ 3 h 30 min' },
   ],
 };
-
-/**
- * Sección de respaldo: la fase existente ya en operación.
- * Los puntos son características confirmadas de la fase existente (memoria de
- * visualización): frente comercial, sala de ventas e infraestructura probada.
- * @type {{ title: string, titleAccent: string, description: string, points: string[] }}
- */
-export const backing = {
-  title: 'Respaldo de una fase ya en',
-  titleAccent: 'operación',
-  description:
-    'La Fase 2 se desarrolla sobre un parque con una fase anterior en funcionamiento, con infraestructura y operación probadas.',
-  points: [
-    'Frente comercial sobre la vía',
-    'Sala de ventas en el acceso',
-    'Infraestructura y operación probadas',
-  ],
-};
-
-/**
- * Un documento descargable del proyecto.
- * @typedef {object} ProjectDocument
- * @property {string} title - Nombre del documento.
- * @property {string | null} url - Ruta del archivo, o `null` si aún no existe.
- */
-
-/**
- * Documentos del proyecto (no por bodega). Las fichas técnicas por bodega se
- * generan a partir de `warehouses`. Son los documentos que el proveedor está
- * preparando (memoria de visualización §08). Todos sin archivo todavía
- * (`url: null`): para una multinacional, poder descargarlos genera confianza,
- * pero no se inventan.
- * @type {ProjectDocument[]}
- */
-export const projectDocuments = [
-  { title: 'Plano de localización', url: null },
-  { title: 'Plano de ubicación (planta de conjunto acotada)', url: null },
-  { title: 'Planta por bodega con cotas', url: null },
-  { title: 'Vistas interiores', url: null },
-  { title: 'Recorrido virtual', url: null },
-];
 
 /**
  * Datos de contacto del parque (confirmados por el cliente, dic. 2026).

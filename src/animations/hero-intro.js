@@ -11,9 +11,8 @@
  * El titular se divide en líneas solo cuando la tipografía definitiva ya está
  * cargada: las fuentes llegan con `display: swap`, y dividir antes mediría las
  * líneas con la tipografía de respaldo. Mientras tanto el titular se mantiene
- * oculto, nunca con la fuente equivocada a la vista. Y en la primera visita
- * espera a que el preloader se retire: la entrada se ve, no se gasta detrás
- * del telón.
+ * oculto. En la primera visita, la firma incorpora esta misma entrada a su
+ * línea de tiempo. Fuera de la firma, la portada puede entrar por su cuenta.
  *
  * Con `prefers-reduced-motion` no se anima: todo se ve de inmediato.
  *
@@ -25,6 +24,7 @@ import { DURATIONS, EASES } from './motion-tokens.js';
 import { prepareMaskedLines, revealMaskedLines } from './line-reveal.js';
 import { PRELOADER_DONE_EVENT, PRELOADING_CLASS } from '../components/preloader.js';
 import { prefersReducedMotion } from '../utils/environment.js';
+import { features } from '../config/features.js';
 
 /** Itálica de cierre del titular: entra después que el resto. */
 const ACCENT_SELECTOR = '.hero__title-accent';
@@ -59,13 +59,17 @@ const ACTION_START = PANEL_START + 0.3;
 /**
  * Espera a que la tipografía esté lista, sin colgarse si tarda demasiado.
  * @returns {Promise<void>} Se resuelve con las fuentes listas o al vencer la espera.
+ * @example
+ * await whenHeroFontsReady();
  */
-function whenFontsReady() {
-  const fontsReady = document.fonts.ready.then(() => undefined);
-  const deadline = new Promise((resolve) => {
-    window.setTimeout(resolve, FONT_WAIT_MS);
+export function whenHeroFontsReady() {
+  return new Promise((resolve) => {
+    const deadline = window.setTimeout(resolve, FONT_WAIT_MS);
+    document.fonts.ready.then(() => {
+      window.clearTimeout(deadline);
+      resolve(undefined);
+    });
   });
-  return /** @type {Promise<void>} */ (Promise.race([fontsReady, deadline]));
 }
 
 /**
@@ -79,79 +83,91 @@ function whenCurtainUp() {
     return Promise.resolve();
   }
   return new Promise((resolve) => {
-    document.addEventListener(PRELOADER_DONE_EVENT, () => resolve(), { once: true });
-    // Red de seguridad: si el preloader fallara, la portada entra igual.
-    window.setTimeout(resolve, CURTAIN_WAIT_MS);
+    const resume = () => {
+      window.clearTimeout(deadline);
+      document.removeEventListener(PRELOADER_DONE_EVENT, resume);
+      resolve(undefined);
+    };
+    const deadline = window.setTimeout(resume, CURTAIN_WAIT_MS);
+    document.addEventListener(PRELOADER_DONE_EVENT, resume, { once: true });
   });
 }
 
 /**
- * Reproduce la entrada de la portada.
+ * Añade el titular, la ficha y los botones a una línea de tiempo existente.
+ * @param {gsap.core.Timeline} timeline - Secuencia que recibe la entrada.
+ * @param {number} [start=0] - Inicio de la entrada del titular, en segundos.
+ * @param {number} [pace=1] - Velocidad relativa de la entrada.
+ * @param {number} [panelStart=start + PANEL_START] - Inicio de la ficha en la secuencia.
+ * @returns {void}
+ * @example
+ * addHeroIntro(timeline, 2.1, 1.3, 2.3);
+ */
+export function addHeroIntro(
+  timeline,
+  start = 0,
+  pace = 1,
+  panelStart = start + PANEL_START
+) {
+  const title = /** @type {HTMLElement | null} */ (
+    document.querySelector('.hero__title')
+  );
+  const panel = document.querySelector('.hero__panel');
+  const actions = Array.from(document.querySelectorAll(ACTION_SELECTOR));
+
+  if (title) {
+    const groups = prepareMaskedLines(
+      title,
+      ACCENT_SELECTOR,
+      HERO_MASK_CLASS,
+      features.heroScrollReveal
+    );
+    gsap.set(title, { visibility: 'hidden' });
+    timeline.set(title, { clearProps: 'visibility' }, start);
+    const lines = gsap.timeline();
+    revealMaskedLines(lines, groups);
+    timeline.add(lines.timeScale(pace), start);
+  }
+
+  if (panel) {
+    gsap.set(panel, { autoAlpha: 0, y: PANEL_OFFSET_Y });
+    timeline.to(
+      panel,
+      { autoAlpha: 1, y: 0, duration: DURATIONS.slow / pace, ease: EASES.reveal },
+      panelStart
+    );
+  }
+
+  if (actions.length > 0) {
+    gsap.set(actions, { autoAlpha: 0, y: ACTION_OFFSET_Y });
+    timeline.to(
+      actions,
+      {
+        autoAlpha: 1,
+        y: 0,
+        duration: DURATIONS.base / pace,
+        ease: EASES.reveal,
+        stagger: ACTION_STAGGER / pace,
+      },
+      panelStart + (ACTION_START - PANEL_START) / pace
+    );
+  }
+}
+
+/**
+ * Reproduce la entrada de portada cuando la firma de marca no se monta.
  * @returns {void}
  * @example
  * setupHeroIntro();
  */
 export function setupHeroIntro() {
-  if (prefersReducedMotion()) {
+  const content = document.querySelector('.hero__content');
+  if (!content || prefersReducedMotion()) {
     return;
   }
-  const title = /** @type {HTMLElement | null} */ (
-    document.querySelector('.hero__title')
-  );
-  const panel = document.querySelector('.hero__panel');
-  if (!title && !panel) {
-    return;
-  }
-  const actions = Array.from(document.querySelectorAll(ACTION_SELECTOR));
-
-  // Estado inicial sincrónico: nada parpadea mientras se espera la tipografía.
-  if (title) {
-    gsap.set(title, { autoAlpha: 0 });
-  }
-  if (panel) {
-    gsap.set(panel, { autoAlpha: 0, y: PANEL_OFFSET_Y });
-  }
-  // Los botones entran después de la ficha, uno tras otro: cierran la secuencia
-  // y señalan dónde seguir.
-  if (actions.length > 0) {
-    gsap.set(actions, { autoAlpha: 0, y: ACTION_OFFSET_Y });
-  }
-
-  Promise.all([whenFontsReady(), whenCurtainUp()]).then(() => {
-    const timeline = gsap.timeline();
-
-    if (title) {
-      const groups = prepareMaskedLines(title, ACCENT_SELECTOR, HERO_MASK_CLASS);
-      // Las líneas ya están escondidas bajo su máscara: el titular puede verse.
-      gsap.set(title, { autoAlpha: 1 });
-      revealMaskedLines(timeline, groups, 0);
-    }
-
-    if (panel) {
-      timeline.to(
-        panel,
-        {
-          autoAlpha: 1,
-          y: 0,
-          duration: DURATIONS.slow,
-          ease: EASES.reveal,
-        },
-        PANEL_START
-      );
-    }
-
-    if (actions.length > 0) {
-      timeline.to(
-        actions,
-        {
-          autoAlpha: 1,
-          y: 0,
-          duration: DURATIONS.base,
-          ease: EASES.reveal,
-          stagger: ACTION_STAGGER,
-        },
-        ACTION_START
-      );
-    }
-  });
+  content.classList.add('hero__content--preparing');
+  Promise.all([whenHeroFontsReady(), whenCurtainUp()])
+    .then(() => addHeroIntro(gsap.timeline()))
+    .catch((error) => console.error('No se pudo animar la entrada de portada:', error))
+    .finally(() => content.classList.remove('hero__content--preparing'));
 }

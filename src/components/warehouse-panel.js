@@ -14,7 +14,7 @@
 import { gsap } from 'gsap';
 import { Flip } from 'gsap/Flip';
 import { createElement } from '../utils/dom.js';
-import { createButton } from './button.js';
+import { applyButtonLayers, createButton } from './button.js';
 import { createPendingTag } from './pending-tag.js';
 import { formatSquareMeters } from '../utils/format.js';
 import { findWarehouseById, isPending } from '../data/warehouses.js';
@@ -201,9 +201,10 @@ export function setupWarehousePanel() {
     }
     const inComparison = selectionStore.isInComparison(warehouseId);
     const canAdd = selectionStore.canAddComparison();
-    compareButton.textContent = inComparison
-      ? 'Quitar del comparador'
-      : 'Agregar al comparador';
+    applyButtonLayers(
+      compareButton,
+      inComparison ? 'Quitar del comparador' : 'Agregar al comparador'
+    );
     compareButton.setAttribute('aria-pressed', String(inComparison));
     compareButton.disabled = !inComparison && !canAdd;
   }
