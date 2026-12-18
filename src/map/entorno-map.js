@@ -21,6 +21,7 @@ import { createGreenStyle } from './green-style.js';
 import { prepareRoadReveal } from './road-reveal.js';
 import { computeWaveDelays, LABEL_REVEAL_DELAY_MS } from './pin-reveal.js';
 import { playConnectivityTour } from './connectivity-tour.js';
+import { createRouteExplorer } from './route-explorer.js';
 import { createPin } from './place-pin.js';
 
 const COMPACT_VIEWPORT = '(max-width: 48rem)';
@@ -266,9 +267,11 @@ function addPlaceLabels(map, places) {
  * Inicializa el mapa interactivo del entorno dentro de `host`.
  * @param {object} options - Opciones.
  * @param {HTMLElement} options.host - Contenedor del mapa.
- * @returns {Promise<import('maplibre-gl').Map>} El mapa ya cargado.
+ * @returns {Promise<{ map: import('maplibre-gl').Map, showRoute: (id: string) => void, hideRoute: () => void }>}
+ *   El mapa ya cargado y los mandos del explorador de tiempos.
  * @example
- * await createEntornoMap({ host });
+ * const { showRoute } = await createEntornoMap({ host });
+ * showRoute('totonicapan');
  */
 export async function createEntornoMap({ host }) {
   /** @type {[number, number]} */
@@ -380,6 +383,7 @@ export async function createEntornoMap({ host }) {
   // entrar en oleada con el vuelo de aproximación.
   /** @type {{ stop: () => void, settle: () => void } | null} */
   let tour = null;
+  let exploring = false;
   let startTour = null;
   if (!reducedMotion) {
     host.classList.add('entorno__map--touring');
@@ -389,6 +393,9 @@ export async function createEntornoMap({ host }) {
       delay: 0,
     });
     startTour = () => {
+      // Si el visitante ya abrió el explorador, el recorrido general no arranca
+      // detrás de él: serían dos animaciones peleando por la misma cámara.
+      if (exploring) return;
       tour = playConnectivityTour(map, host, tourPins, park);
       // Si el visitante toma el mapa, el recorrido cede el control.
       map.once('dragstart', () => {
@@ -401,5 +408,40 @@ export async function createEntornoMap({ host }) {
 
   playEntrance(map, host, park, revealRoads, startTour);
 
-  return map;
+  const explorer = createRouteExplorer({ map, host, park, generalPins: tourPins });
+
+  return {
+    map,
+    /**
+     * Abre el explorador sobre un destino. Antes deja el recorrido general en
+     * su composición final: no se reinicia ni se destruye, se adelanta.
+     * @param {string} id - Identificador del destino.
+     * @returns {void}
+     */
+    showRoute(id) {
+      if (!exploring) {
+        exploring = true;
+        map.stop();
+        if (tour) {
+          tour.settle();
+        } else {
+          // El recorrido no llegó a correr (movimiento reducido o apertura muy
+          // temprana): el mapa se queda con todos sus nombres y marcadores.
+          map.setPaintProperty(LABELS_LAYER_ID, 'text-opacity', 1);
+          for (const pin of tourPins) {
+            pin.element.style.setProperty('--tour-opacity', '1');
+          }
+        }
+      }
+      explorer.show(id);
+    },
+    /**
+     * Cierra el explorador y recupera la composición general.
+     * @returns {void}
+     */
+    hideRoute() {
+      exploring = false;
+      explorer.hide();
+    },
+  };
 }
