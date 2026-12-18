@@ -37,7 +37,7 @@ import { features } from '../config/features.js';
  */
 const LEGEND_ITEMS = [
   { variant: 'info', label: 'Tiempos aproximados en vehículo', action: 'times' },
-  { variant: 'link', label: 'Ver dónde queda cada bodega', href: 'experiencia-3d/' },
+  { variant: 'link', label: 'Ubicación de Portofino', href: 'experiencia-3d/' },
 ];
 
 /**
@@ -399,20 +399,34 @@ function setupTravelTimes() {
     mapHandle?.showRoute(id);
   }
 
-  function open() {
+  /**
+   * Abre el explorador.
+   * @param {boolean} moveFocus - `true` para llevar el foco al control de
+   *   regreso. Solo con teclado: con el ratón, mover el foco dibujaría un
+   *   recuadro alrededor de «Volver» que nadie pidió ver.
+   * @returns {void}
+   */
+  function open(moveFocus) {
     overlay?.classList.add('entorno__overlay--times');
     select(DEFAULT_TRAVEL_DESTINATION_ID);
-    if (backButton) focusWhenVisible(backButton);
+    if (moveFocus && backButton) focusWhenVisible(backButton);
   }
 
-  function close() {
+  /**
+   * Cierra el explorador y recupera la presentación.
+   * @param {boolean} moveFocus - `true` para devolver el foco a la ficha.
+   * @returns {void}
+   */
+  function close(moveFocus) {
     overlay?.classList.remove('entorno__overlay--times');
     mapHandle?.hideRoute();
-    if (openButton) focusWhenVisible(openButton);
+    if (moveFocus && openButton) focusWhenVisible(openButton);
   }
 
-  openButton.addEventListener('click', open);
-  backButton.addEventListener('click', close);
+  // `detail` vale 0 cuando el botón se activó con Enter o la barra espaciadora:
+  // es la forma estándar de distinguir el teclado del ratón en un clic.
+  openButton.addEventListener('click', (event) => open(event.detail === 0));
+  backButton.addEventListener('click', (event) => close(event.detail === 0));
   for (const option of options) {
     option.addEventListener('click', () =>
       select(option.dataset.travelDestination ?? '')
@@ -420,7 +434,7 @@ function setupTravelTimes() {
   }
   overlay.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && overlay.classList.contains('entorno__overlay--times')) {
-      close();
+      close(true);
     }
   });
 

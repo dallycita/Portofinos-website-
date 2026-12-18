@@ -71,6 +71,37 @@
   outline: none;
 }
 
+/* --- Controles del mapa ---
+   Viven dentro del contenedor del mapa, así que ninguna animación de cámara
+   los mueve. Solo se bajan para que la barra del menú, que flota sobre la
+   sección, no les caiga encima. */
+.entorno__map .maplibregl-ctrl-top-right {
+  top: clamp(8rem, 7rem + 3vh, 9.5rem);
+  right: var(--space-md);
+}
+
+.entorno__map .maplibregl-ctrl-group button {
+  transition: background-color var(--duration-fast) var(--ease-standard);
+}
+
+/* El símbolo crece al acercar y se recoge al alejar: el gesto dice lo que
+   hace el botón. El icono no cambia de forma ni de color. */
+.entorno__map .maplibregl-ctrl-group button .maplibregl-ctrl-icon {
+  transition: transform var(--duration-base) var(--ease-standard);
+}
+
+.entorno__map .maplibregl-ctrl-zoom-in:hover .maplibregl-ctrl-icon {
+  transform: scale(1.12);
+}
+
+.entorno__map .maplibregl-ctrl-zoom-out:hover .maplibregl-ctrl-icon {
+  transform: scale(0.88);
+}
+
+.entorno__map .maplibregl-ctrl-compass:hover .maplibregl-ctrl-icon {
+  transform: rotate(-8deg);
+}
+
 .entorno__map-note {
   position: absolute;
   inset: auto var(--gutter) var(--space-lg) var(--gutter);
@@ -498,6 +529,12 @@ button.entorno__legend-item {
     min-height: clamp(22rem, 52svh, 32rem);
   }
 
+  /* En móvil el mapa va debajo del panel: la barra del menú ya no le cae
+     encima y los controles recuperan su esquina. */
+  .entorno__map .maplibregl-ctrl-top-right {
+    top: var(--space-md);
+  }
+
   .entorno::before {
     background: linear-gradient(to bottom, var(--color-green-deep), transparent 72px);
   }
@@ -650,20 +687,16 @@ button.entorno__legend-item {
   color: rgba(255, 255, 255, 0.6);
 }
 
-/* --- Selector de destinos: diagrama de conectividad, sin tarjetas --- */
+/* --- Selector de destinos: diagrama de conectividad, sin tarjetas ---
+   Sin reglas horizontales: los destinos se separan con aire. Las únicas
+   líneas de la lista son las proporcionales al viaje. */
 .entorno-times__list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
   margin: 0;
   padding: 0;
   list-style: none;
-  border-top: 1px solid rgba(255, 255, 255, 0.14);
-}
-
-.entorno-times__row {
-  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
-}
-
-.entorno-times__row:has(.entorno-times__option--active) {
-  border-bottom-color: rgba(255, 255, 255, 0.38);
 }
 
 /* Toda la fila es el control: nombre y tiempo arriba, su línea debajo y la
