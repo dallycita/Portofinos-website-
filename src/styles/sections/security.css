@@ -1,5 +1,5 @@
 /*
- * security.css — Seguridad y operación: recorrido vertical sobre foto fija.
+ * security.css — Ventajas estratégicas: recorrido vertical sobre foto fija.
  *
  * Tres capas: el telón (foto + velo) queda a la vista con `position: sticky`
  * mientras dura la sección, el titular se fija a la derecha, y las tarjetas
@@ -13,8 +13,7 @@
   /* Aire antes de la primera tarjeta y después de la última. */
   --security-lead-in: 18vh;
   --security-lead-out: 20vh;
-  /* Separación entre tarjetas: lo justo para que se lean como una serie, no
-     como tres bloques sueltos. La siguiente ya asoma cuando sale la anterior. */
+  /* La siguiente tarjeta ya asoma cuando sale la anterior. */
   --security-card-gap: 15vh;
   /* Ancho de la tarjeta: apaisada, no una columna estrecha y alta. */
   --security-card-width: 32rem;
@@ -201,7 +200,7 @@
 .security-card__icon {
   display: block;
   width: 3rem;
-  color: var(--color-champagne);
+  color: var(--color-gold-brand);
 }
 
 .security-card__icon svg {

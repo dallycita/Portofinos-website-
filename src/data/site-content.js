@@ -234,7 +234,7 @@ export const productLines = [
 ];
 
 /**
- * Un punto de infraestructura de seguridad y operación.
+ * Una ventaja estratégica del entorno de Portofino.
  * @typedef {object} SecurityFeature
  * @property {string} title - Nombre de la característica.
  * @property {string} description - Explicación breve orientada al cliente.
@@ -243,27 +243,33 @@ export const productLines = [
  */
 
 /**
- * Infraestructura de seguridad y operación (datos confirmados del brief §3).
+ * Ventajas estratégicas de ubicación, talento y conectividad.
  * @type {SecurityFeature[]}
  */
 export const securityFeatures = [
   {
-    title: 'Parque cerrado',
-    icon: 'enclosure',
+    title: 'Entorno industrial en crecimiento',
+    icon: 'factory',
     description:
-      'El complejo opera como un recinto cerrado, separado de las zonas residenciales del entorno.',
+      'Zona con alta proyección de expansión, que se consolida como el nuevo núcleo industrial del occidente.',
   },
   {
-    title: 'Control de acceso en garita',
-    icon: 'gate',
+    title: 'Fuerza laboral calificada',
+    icon: 'people',
     description:
-      'Un solo ingreso sobre la autopista: cada vehículo y visitante pasa por un punto de control antes de entrar.',
+      'Ubicación privilegiada con acceso inmediato a la fuerza laboral de todo el occidente.',
   },
   {
-    title: 'Perímetro y parqueo controlados',
-    icon: 'perimeter',
+    title: 'Accesibilidad óptima',
+    icon: 'truck',
     description:
-      'El estacionamiento de visitantes y personal queda dentro del área controlada del parque.',
+      'Acceso directo para transporte pesado, con visibilidad en ambas direcciones de la autopista.',
+  },
+  {
+    title: 'Mercado regional',
+    icon: 'network',
+    description:
+      'Punto de distribución hacia Quetzaltenango, San Marcos, Totonicapán, Huehuetenango, Sololá, Retalhuleu y la frontera con México.',
   },
 ];
 

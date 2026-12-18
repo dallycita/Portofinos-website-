@@ -1,7 +1,7 @@
 // @ts-check
 
 /**
- * security.js — Sección "Seguridad y operación", como recorrido vertical.
+ * security.js — Sección «Ventajas estratégicas», como recorrido vertical.
  *
  * Composición en tres capas, al estilo de la referencia: una fotografía que se
  * mantiene a la vista mientras se recorre la sección, el titular fijo a la
@@ -18,8 +18,7 @@
  * largo con la etiqueta al extremo, titular contenido) para no repetir el
  * mismo bloque de encabezado que abre todas las demás secciones.
  *
- * Es uno de los dos argumentos principales del sitio (seguridad), por lo que
- * abre el cuerpo de la página. Lee los datos de `data/site-content.js`.
+ * Las ventajas estratégicas se leen de `data/site-content.js`.
  *
  * @module sections/security
  */
@@ -35,7 +34,7 @@ const BACKDROP_IMAGE = '/images/galeria-calle-servicio.webp';
 const TITLE_ID = 'seguridad-title';
 
 /**
- * Crea una tarjeta de característica de seguridad.
+ * Crea una tarjeta de ventaja estratégica.
  *
  * Al desfilar una tras otra las características sí se leen como recorrido, así
  * que cada una lleva su número de orden (decorativo: el orden ya lo da el `ol`)
@@ -92,25 +91,25 @@ function createSecurityHeader() {
         className: 'security__eyebrow-rule',
         attrs: { 'aria-hidden': 'true' },
       }),
-      createElement('span', { text: 'Seguridad' }),
+      createElement('span', { text: 'Ventajas estratégicas' }),
     ],
   });
 
   const title = createElement('h2', {
     className: 'security__title',
     attrs: { id: TITLE_ID },
-    text: 'Un perímetro pensado para operar ',
+    text: 'Un entorno que impulsa ',
   });
   title.append(
     createElement('em', {
       className: 'security__title-accent',
-      text: 'sin sobresaltos',
+      text: 'tu crecimiento.',
     })
   );
 
   const lead = createElement('p', {
     className: 'security__lead',
-    text: 'El parque opera como un recinto cerrado y controlado: un solo ingreso sobre la autopista, garita de control y perímetro definido.',
+    text: 'Ubicación, talento y conectividad en un entorno industrial con alta proyección de desarrollo.',
   });
 
   return createElement('header', {
@@ -120,7 +119,7 @@ function createSecurityHeader() {
 }
 
 /**
- * Crea la sección de seguridad y operación.
+ * Crea la sección de ventajas estratégicas.
  * @returns {HTMLElement} Elemento `<section>`.
  * @example
  * document.querySelector('#contenido')?.append(createSecuritySection());

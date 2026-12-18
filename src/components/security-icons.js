@@ -1,11 +1,10 @@
 // @ts-check
 
 /**
- * security-icons.js — Iconos de línea de las características de seguridad.
+ * security-icons.js — Iconos delineados de las ventajas estratégicas.
  *
- * Cada icono es un trazo sencillo que dibuja lo que nombra la tarjeta (recinto
- * cerrado, garita de control, perímetro con parqueo). Se dibujan con
- * `currentColor` y sin relleno, para que hereden el color de la tarjeta.
+ * Se dibujan con `currentColor` y sin relleno para heredar el color del icono
+ * de la tarjeta.
  *
  * Son decorativos: el nombre de la característica ya está en el título, así que
  * el `<svg>` se marca con `aria-hidden` y no se anuncia dos veces.
@@ -21,47 +20,42 @@ const ICON_VIEWBOX = '0 0 24 24';
  * @type {Record<string, string>}
  */
 const ICON_PATHS = {
-  // Recinto cerrado: un perímetro continuo con las bodegas dentro.
-  enclosure: `
-    <rect x="2.75" y="4.75" width="18.5" height="14.5" rx="1.5" />
-    <path d="M6.25 16.25v-4.1l3-2.1 3 2.1v4.1" />
-    <path d="M14.75 16.25v-3.1h3.75v3.1" />
+  factory: `
+    <path d="M3 20v-8l6-3v3l6-3v3h2V4h3l1 8v8z" />
+    <path d="M6 16h2m3 0h2m3 0h2" />
   `,
-  // Garita de control: caseta a un costado y brazo de barrera sobre la vía.
-  gate: `
-    <path d="M2.75 19.25h18.5" />
-    <rect x="3.25" y="9.75" width="5.5" height="6.5" rx="1" />
-    <path d="M6 9.75V7.5" />
-    <path d="M10.75 16.25v-5" />
-    <path d="M10.75 11.75h9.5" />
-    <path d="M13.75 11.75v2M16.75 11.75v2" />
+  people: `
+    <circle cx="12" cy="7.5" r="2.5" />
+    <circle cx="5" cy="9.5" r="2" />
+    <circle cx="19" cy="9.5" r="2" />
+    <path d="M7 19v-1a5 5 0 0 1 10 0v1M2 18v-1a3 3 0 0 1 3-3m17 4v-1a3 3 0 0 0-3-3" />
   `,
-  // Perímetro controlado con las plazas de parqueo adentro.
-  perimeter: `
-    <rect
-      x="2.75"
-      y="4.75"
-      width="18.5"
-      height="14.5"
-      rx="1.5"
-      stroke-dasharray="2.8 2.4"
-    />
-    <path d="M6.75 10.75h10.5" />
-    <path d="M7.5 10.75v4.75M12 10.75v4.75M16.5 10.75v4.75" />
+  truck: `
+    <path d="M5 17H3V6h12v11M9 17h7m4 0h1v-5l-3-3h-3m0 3h6" />
+    <circle cx="7" cy="17" r="2" />
+    <circle cx="18" cy="17" r="2" />
+  `,
+  network: `
+    <path d="m6.4 6.4 4.2 4.2m2.8 2.8 4.2 4.2m0-11.2-4.2 4.2m-2.8 2.8-4.2 4.2" />
+    <circle cx="5" cy="5" r="2" />
+    <circle cx="19" cy="5" r="2" />
+    <circle cx="12" cy="12" r="2" />
+    <circle cx="5" cy="19" r="2" />
+    <circle cx="19" cy="19" r="2" />
   `,
 };
 
 /**
  * Nombres de icono disponibles.
- * @typedef {'enclosure' | 'gate' | 'perimeter'} SecurityIconName
+ * @typedef {'factory' | 'people' | 'truck' | 'network'} SecurityIconName
  */
 
 /**
- * Crea el icono de una característica de seguridad.
+ * Crea el icono de una ventaja estratégica.
  * @param {SecurityIconName | string} name - Nombre del icono (ver `ICON_PATHS`).
  * @returns {SVGSVGElement | null} El icono, o `null` si el nombre no existe.
  * @example
- * const icono = createSecurityIcon('gate');
+ * const icono = createSecurityIcon('factory');
  */
 export function createSecurityIcon(name) {
   const paths = ICON_PATHS[name];
