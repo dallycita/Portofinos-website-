@@ -4,14 +4,21 @@ import maplibregl from 'maplibre-gl';
 import routeData from '../data/map/entorno-conectividad.json';
 
 export const INTRO_MS = 3600;
-const INTRO_END = 0.2;
-const DRAW_END = 0.4;
-const OVERVIEW_START = 0.55;
+/** Duración total del recorrido. El trazado necesita aire para no atropellarse. */
+const DURATION_MS = 20000;
+const INTRO_END = INTRO_MS / DURATION_MS;
+/** Trazado largo (≈ 6.4 s) y cierre corto: llegar a Portofino no debe hacerse esperar. */
+const DRAW_END = 0.5;
+const OVERVIEW_START = 0.62;
 const OVERVIEW_END = 0.85;
-const DURATION_MS = INTRO_MS / INTRO_END;
 const ROUTE_SOURCE = 'entorno-conectividad';
 const ROUTE_LAYER = 'entorno-conectividad-dorada';
+/** Halo bajo la línea: da luminosidad al dorado sin recurrir a un neón. */
+const ROUTE_GLOW_LAYER = 'entorno-conectividad-halo';
 export const LABEL_LAYER = 'entorno-etiquetas';
+
+/** Constante de tiempo del amortiguado de cámara, en ms. */
+const FOLLOW_TAU_MS = 240;
 
 /** @typedef {[number, number]} Coordinate */
 /** @typedef {{ id: string, coordinate: Coordinate, element: HTMLElement }} TourPin */
@@ -40,6 +47,8 @@ const lerp = (
 ) => from + (to - from) * t;
 const clamp = (/** @type {number} */ value) => Math.max(0, Math.min(1, value));
 const ease = (/** @type {number} */ t) => t * t * (3 - 2 * t);
+/** Arranca decidida y frena al llegar: el cierre sobre Portofino no se arrastra. */
+const easeOut = (/** @type {number} */ t) => 1 - (1 - t) ** 3;
 const phase = (
   /** @type {number} */ p,
   /** @type {number} */ from,
@@ -98,7 +107,9 @@ function applyCamera(map, { pad, ...camera }) {
  * @param {Coordinate} park
  */
 export function playConnectivityTour(map, host, pins, park) {
-  const gold = getComputedStyle(host).getPropertyValue('--color-champagne').trim();
+  // Dorado de marca (`--color-amber`): el champán se apagaba sobre el verde del
+  // mapa. Es el oro del logotipo, no un color nuevo.
+  const gold = getComputedStyle(host).getPropertyValue('--color-amber').trim();
   map.addSource(ROUTE_SOURCE, {
     type: 'geojson',
     lineMetrics: true,
@@ -111,17 +122,32 @@ export function playConnectivityTour(map, host, pins, park) {
     },
   });
 
+  // Dos trazos del mismo dorado: uno ancho y tenue que lo hace brillar sobre el
+  // verde, y encima el fino y nítido. El brillo nace del contraste, no de un halo
+  // de neón.
+  map.addLayer(
+    {
+      id: ROUTE_GLOW_LAYER,
+      type: 'line',
+      source: ROUTE_SOURCE,
+      layout: { 'line-cap': 'round', 'line-join': 'round' },
+      paint: { 'line-color': gold, 'line-width': 9, 'line-blur': 7, 'line-opacity': 0 },
+    },
+    'etiquetas-vias-principales'
+  );
   map.addLayer(
     {
       id: ROUTE_LAYER,
       type: 'line',
       source: ROUTE_SOURCE,
       layout: { 'line-cap': 'round', 'line-join': 'round' },
-      paint: { 'line-color': gold, 'line-width': 2.8, 'line-opacity': 0 },
+      paint: { 'line-color': gold, 'line-width': 3.2, 'line-opacity': 0 },
     },
     'etiquetas-vias-principales'
   );
-  map.setPaintProperty(ROUTE_LAYER, 'line-opacity-transition', { duration: 0, delay: 0 });
+  for (const layer of [ROUTE_GLOW_LAYER, ROUTE_LAYER]) {
+    map.setPaintProperty(layer, 'line-opacity-transition', { duration: 0, delay: 0 });
+  }
 
   const tip = document.createElement('span');
   tip.className = 'entorno__route-tip';
@@ -197,12 +223,14 @@ export function playConnectivityTour(map, host, pins, park) {
 
   /** @param {number} p @returns {Camera} */
   function track(p) {
-    // Promedia varios metros del trazado para suavizar las curvas sin perder el extremo.
-    const center = mixCoordinates(routePoint(p - 0.035), routePoint(p + 0.065), 0.59);
+    // Media de tres muestras repartidas por delante del extremo: la cámara mira
+    // hacia donde va la conexión y los vértices de la vía dejan de dar tirones.
+    const ahead = mixCoordinates(routePoint(p + 0.03), routePoint(p + 0.09), 0.5);
+    const center = mixCoordinates(routePoint(p - 0.015), ahead, 0.62);
     return {
       center,
-      zoom: compact ? 11.35 : 12.05,
-      pitch: compact ? 24 : 33,
+      zoom: compact ? 12.4 : 13.3,
+      pitch: compact ? 26 : 36,
       bearing: -10,
       pad: trackingPad(),
     };
@@ -224,22 +252,49 @@ export function playConnectivityTour(map, host, pins, park) {
   let lineOpacity = 0;
   let stopped = false;
   const start = performance.now();
+  let previous = start;
+  /** @type {Camera | null} */
+  let settled = null;
+
+  /**
+   * Lleva la cámara hacia su objetivo con un amortiguado exponencial, en vez de
+   * saltar a él en cada fotograma. Es lo que convierte el seguimiento del trazo
+   * en un travelling y no en un tiritón.
+   * @param {Camera} target - Cámara deseada en este instante.
+   * @param {number} deltaMs - Tiempo transcurrido desde el fotograma anterior.
+   * @returns {void}
+   */
+  function follow(target, deltaMs) {
+    settled = settled
+      ? mixCamera(settled, target, 1 - Math.exp(-deltaMs / FOLLOW_TAU_MS))
+      : target;
+    applyCamera(map, settled);
+  }
+
+  /**
+   * Coloca la cámara sin amortiguar: las etapas que ya interpolan por sí mismas
+   * no deben arrastrar el retardo del seguimiento.
+   * @param {Camera} target - Cámara exacta de este instante.
+   * @returns {void}
+   */
+  function place(target) {
+    settled = target;
+    applyCamera(map, target);
+  }
 
   /** @param {number} timestamp */
   function tick(timestamp) {
+    const delta = Math.min(64, timestamp - previous);
+    previous = timestamp;
     progress = Math.min(1, INTRO_END + (timestamp - start) / DURATION_MS);
     const run = phase(progress, INTRO_END + 0.024, DRAW_END);
     const draw = ease(run);
     if (draw > trail) {
       trail = draw;
       // Un umbral sobre la longitud de la geometría mantiene el trazo fijo en la red vial.
-      map.setPaintProperty(ROUTE_LAYER, 'line-gradient', [
-        'step',
-        ['line-progress'],
-        gold,
-        trail,
-        'rgba(0,0,0,0)',
-      ]);
+      const gradient = ['step', ['line-progress'], gold, trail, 'rgba(0,0,0,0)'];
+      map.setPaintProperty(ROUTE_LAYER, 'line-gradient', gradient);
+      map.setPaintProperty(ROUTE_GLOW_LAYER, 'line-gradient', gradient);
       marker.setLngLat(routePoint(trail));
     }
     const fade = 1 - ease(phase(progress, OVERVIEW_END, 0.99));
@@ -247,38 +302,31 @@ export function playConnectivityTour(map, host, pins, park) {
     if (opacity !== lineOpacity) {
       lineOpacity = opacity;
       map.setPaintProperty(ROUTE_LAYER, 'line-opacity', opacity);
+      map.setPaintProperty(ROUTE_GLOW_LAYER, 'line-opacity', opacity * 0.5);
     }
     tip.style.opacity = String(
       ease(phase(run, 0, 0.075)) * (1 - ease(phase(run, 0.88, 1)))
     );
     if (progress < DRAW_END) {
-      applyCamera(
-        map,
-        mixCamera(
-          initial,
-          track(draw),
-          ease(phase(progress, INTRO_END, INTRO_END + 0.032))
-        )
-      );
+      // Entrada al seguimiento desde el vuelo previo, y luego cámara amortiguada.
+      const entry = ease(phase(progress, INTRO_END, INTRO_END + 0.05));
+      follow(mixCamera(initial, track(draw), entry), delta);
     } else if (progress < OVERVIEW_START) {
-      applyCamera(
-        map,
+      place(
         mixCamera(track(1), panorama, ease(phase(progress, DRAW_END, OVERVIEW_START)))
       );
     } else if (progress >= OVERVIEW_END) {
+      /** @type {Camera} */
       const final = {
         center: park,
-        zoom: compact ? 15 : 15.5,
-        pitch: compact ? 25 : 35,
+        zoom: compact ? 16.4 : 17.1,
+        pitch: compact ? 28 : 40,
         bearing: -12,
         pad: trackingPad(),
       };
-      applyCamera(
-        map,
-        mixCamera(panorama, final, ease(phase(progress, OVERVIEW_END, 1)))
-      );
-    } else if (progress > OVERVIEW_START && progress - OVERVIEW_START < 0.02) {
-      applyCamera(map, panorama);
+      place(mixCamera(panorama, final, easeOut(phase(progress, OVERVIEW_END, 1))));
+    } else if (progress - OVERVIEW_START < 0.02) {
+      place(panorama);
     }
     for (const pin of pins) {
       const stop = stops.get(pin.id);
@@ -306,6 +354,7 @@ export function playConnectivityTour(map, host, pins, park) {
     marker.remove();
     host.classList.remove('entorno__map--touring');
     map.removeLayer(ROUTE_LAYER);
+    map.removeLayer(ROUTE_GLOW_LAYER);
     map.removeSource(ROUTE_SOURCE);
   };
 }

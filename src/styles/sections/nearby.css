@@ -403,8 +403,8 @@ a.entorno__legend-item:focus-visible {
   width: 9px;
   height: 9px;
   border-radius: 50%;
-  background-color: var(--color-champagne);
-  box-shadow: 0 0 0 3px rgba(200, 176, 138, 0.22);
+  background-color: var(--color-amber);
+  box-shadow: 0 0 0 3px rgba(212, 162, 60, 0.26);
   pointer-events: none;
 }
 
