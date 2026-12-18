@@ -244,13 +244,27 @@
 }
 
 .entorno__legend-item {
+  /* Grosor del contorno de la ficha. El relleno del barrido cubre la caja de
+     padding, así que el contorno no puede ser un `border` —quedaría fuera del
+     relleno, como un filo claro alrededor del dorado—. Se dibuja con una
+     sombra interior y el padding recupera los píxeles que el borde ocupaba,
+     de modo que la ficha mide exactamente lo mismo que antes. */
+  --legend-border: 0px;
+
   position: relative;
   display: inline-flex;
   align-items: center;
   gap: var(--space-sm);
   /* Rectangulares con esquinas apenas redondeadas, como la referencia. */
-  padding: var(--space-sm) var(--space-lg);
+  padding: calc(var(--space-sm) + var(--legend-border))
+    calc(var(--space-lg) + var(--legend-border));
+  /* El navegador pone un borde propio a los <button>: ese filo claro de 2 px
+     alrededor del dorado era suyo, no del barrido. */
+  border: 0;
   border-radius: var(--radius-md);
+  /* Recorta fondo y relleno con la misma curva: sin este recorte compartido,
+     las dos capas suavizan sus esquinas por separado y asoma un filo claro. */
+  overflow: hidden;
   font-size: var(--text-sm);
   font-weight: var(--weight-regular);
   letter-spacing: 0.08em;
@@ -289,8 +303,10 @@ button.entorno__legend-item {
 
 /* Entrada al recorrido: ficha transparente, punto y texto en blanco. */
 .entorno__legend-item--link {
+  --legend-border: 1px;
+
   background-color: transparent;
-  border: 1px solid rgba(255, 255, 255, 0.4);
+  box-shadow: inset 0 0 0 var(--legend-border) rgba(255, 255, 255, 0.4);
   color: var(--color-white);
 }
 
@@ -304,7 +320,9 @@ button.entorno__legend-item {
    justo cuando el relleno lo alcanza; con dos relojes separados (uno para el
    fondo y otro para el texto) el cruce nunca cuadra. Cada ficha se rellena
    con el color que le corresponde: la blanca con el ámbar de las acciones y
-   la de borde con el marfil. */
+   la de contorno con el marfil. El relleno ocupa la caja de padding entera y
+   se pinta por encima de la sombra interior, así que el contorno desaparece
+   en el mismo punto en que el barrido lo alcanza. */
 .entorno__legend-fill {
   position: absolute;
   inset: 0;
