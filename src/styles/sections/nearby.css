@@ -17,6 +17,9 @@
   --duration-view-in: 560ms;
   --delay-view-in: 300ms;
   --view-shift: 32px;
+  /* Barrido de las fichas y trazado de las líneas del selector. */
+  --duration-sweep: 520ms;
+  --ease-reveal: cubic-bezier(0.22, 1, 0.36, 1);
   position: relative;
   display: grid;
   grid-template-columns: 1fr;
@@ -96,7 +99,10 @@
   align-items: center;
   width: min(40rem, 50vw);
   max-width: 40rem;
-  padding: clamp(4rem, 2.5rem + 8vh, 8rem) var(--gutter);
+  /* Arriba despeja la barra del menú, que flota sobre la sección; abajo basta
+     con menos. La composición de tiempos es alta y la sección debe seguir
+     cabiendo en una pantalla. */
+  padding: clamp(8rem, 7rem + 2vh, 9rem) var(--gutter) clamp(2.5rem, 2rem + 2vh, 4rem);
   /* No tapa el mapa más allá de su propio ancho: el resto queda interactivo. */
   pointer-events: none;
 }
@@ -128,9 +134,11 @@
     visibility var(--duration-view-in) var(--delay-view-in);
 }
 
-/* La vista de tiempos espera un poco más abajo y entra subiendo. */
+/* La vista de tiempos espera un poco más abajo y entra subiendo. Respira algo
+   menos que la presentación: lleva ocho destinos y debe caber en la pantalla
+   sin estirar la sección. */
 .entorno__view--times {
-  gap: var(--space-lg);
+  gap: var(--space-sm);
   opacity: 0;
   visibility: hidden;
   transform: translateY(var(--view-shift));
@@ -200,6 +208,7 @@
 }
 
 .entorno__legend-item {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: var(--space-sm);
@@ -213,20 +222,15 @@
   text-decoration: none;
 }
 
-/* La ficha que lleva al recorrido 3D se comporta como botón. */
-a.entorno__legend-item {
+/* La ficha que lleva al recorrido se comporta como botón. El relieve y la
+   sombra que tenía al pasar el cursor ceden su sitio al barrido: una sola
+   respuesta, no dos compitiendo. */
+a.entorno__legend-item,
+button.entorno__legend-item {
   cursor: pointer;
-  transition:
-    transform var(--duration-fast) var(--ease-standard),
-    box-shadow var(--duration-fast) var(--ease-standard);
 }
 
-a.entorno__legend-item:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 6px 18px rgba(6, 28, 22, 0.45);
-}
-
-a.entorno__legend-item:focus-visible {
+.entorno__legend-item:focus-visible {
   outline: 2px solid var(--color-white);
   outline-offset: 2px;
 }
@@ -256,6 +260,53 @@ a.entorno__legend-item:focus-visible {
 
 .entorno__legend-item--link .entorno__legend-dot {
   background-color: var(--color-white);
+}
+
+/* --- Barrido de las fichas ---
+   Una copia completa de la ficha —fondo, punto y nombre— se descubre de
+   izquierda a derecha. Al recortar la copia entera, el texto cambia de color
+   justo cuando el relleno lo alcanza; con dos relojes separados (uno para el
+   fondo y otro para el texto) el cruce nunca cuadra. Cada ficha se rellena
+   con el color que le corresponde: la blanca con el ámbar de las acciones y
+   la de borde con el marfil. */
+.entorno__legend-fill {
+  position: absolute;
+  inset: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: inherit;
+  border-radius: inherit;
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path var(--duration-sweep) var(--ease-reveal);
+}
+
+.entorno__legend-item--info .entorno__legend-fill {
+  background-color: var(--color-amber);
+  color: var(--color-amber-ink);
+}
+
+.entorno__legend-item--info .entorno__legend-fill .entorno__legend-dot {
+  background-color: color-mix(in srgb, var(--color-amber-ink) 55%, transparent);
+}
+
+.entorno__legend-item--link .entorno__legend-fill {
+  background-color: var(--color-button-ivory);
+  color: var(--color-green);
+}
+
+.entorno__legend-item--link .entorno__legend-fill .entorno__legend-dot {
+  background-color: var(--color-green);
+}
+
+@media (hover: hover) {
+  .entorno__legend-item:hover .entorno__legend-fill {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+.entorno__legend-item:focus-visible .entorno__legend-fill {
+  clip-path: inset(0 0 0 0);
 }
 
 /* MapLibre posiciona el elemento raíz. La escala del pin vive en su silueta. */
@@ -513,31 +564,52 @@ a.entorno__legend-item:focus-visible {
   gap: var(--space-xs);
 }
 
-/* El tiempo es el protagonista: cifra grande, unidad pequeña y en cursiva. */
+/* El tiempo es el protagonista: cifra grande, unidad pequeña y en cursiva.
+   Cada cifra vive en su propia máscara para poder entrar y salir por separado;
+   `clip` en vez de `hidden` porque este no crea un contenedor de scroll y deja
+   intacta la línea base entre las cifras y sus unidades. */
 .entorno-times__value {
-  display: flex;
-  align-items: baseline;
-  gap: 0.12em;
+  position: relative;
   margin: 0;
+  min-height: 1em;
   font-family: var(--font-display);
   font-size: clamp(3.25rem, 2rem + 6vw, 6rem);
-  line-height: 0.9;
+  line-height: 1;
   color: var(--color-white);
   /* Cifras de ancho fijo: al cambiar de destino el bloque no se mueve. */
   font-variant-numeric: tabular-nums;
 }
 
-.entorno-times__number {
+.entorno-times__line {
+  display: flex;
+  align-items: baseline;
+  gap: 0.1em;
+}
+
+/* La que se va sale del flujo: la nueva manda en el ancho y nada se desplaza. */
+.entorno-times__line--leaving {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.entorno-times__cell {
+  display: block;
+  overflow: clip;
+}
+
+.entorno-times__char {
+  display: block;
   font-weight: var(--weight-label);
   letter-spacing: -0.03em;
 }
 
-.entorno-times__unit {
+.entorno-times__cell--unit .entorno-times__char {
   font-size: 0.3em;
   font-style: italic;
   font-weight: var(--weight-regular);
   letter-spacing: 0;
-  color: var(--color-champagne);
+  color: var(--color-amber);
 }
 
 .entorno-times__destination {
@@ -548,7 +620,32 @@ a.entorno__legend-item:focus-visible {
   color: var(--color-white);
 }
 
-/* --- Selector de destinos: filas finas, sin tarjetas --- */
+/* El nombre acompaña a la cascada, como un bloque y más breve que ella. */
+.entorno-times__destination--enter {
+  animation: entorno-name-in 440ms var(--ease-emphasized) both;
+}
+
+@keyframes entorno-name-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+/* Invitación a usar la lista, discreta y siempre presente. */
+.entorno-times__intro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+}
+
+.entorno-times__hint {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: rgba(255, 255, 255, 0.6);
+}
+
+/* --- Selector de destinos: diagrama de conectividad, sin tarjetas --- */
 .entorno-times__list {
   margin: 0;
   padding: 0;
@@ -564,13 +661,19 @@ a.entorno__legend-item:focus-visible {
   border-bottom-color: rgba(255, 255, 255, 0.38);
 }
 
+/* Toda la fila es el control: nombre y tiempo arriba, su línea debajo y la
+   flecha a la derecha, centrada entre las dos. */
 .entorno-times__option {
   display: grid;
-  grid-template-columns: 1fr auto 1.25rem;
-  align-items: baseline;
-  gap: var(--space-md);
+  grid-template-columns: 1fr auto 1.75rem;
+  grid-template-areas:
+    'name time arrow'
+    'line line arrow';
+  align-items: center;
+  column-gap: var(--space-md);
+  row-gap: 6px;
   width: 100%;
-  padding: var(--space-sm) 0;
+  padding: var(--space-xs) 0;
   border: 0;
   background: none;
   cursor: pointer;
@@ -579,7 +682,7 @@ a.entorno__legend-item:focus-visible {
   font-size: var(--text-sm);
   color: rgba(255, 255, 255, 0.74);
   transition:
-    color var(--duration-fast) var(--ease-standard),
+    color var(--duration-base) var(--ease-standard),
     padding-left var(--duration-base) var(--ease-standard);
 }
 
@@ -597,24 +700,119 @@ a.entorno__legend-item:focus-visible {
   color: var(--color-white);
 }
 
-.entorno-times__option-time {
-  font-variant-numeric: tabular-nums;
-  color: rgba(255, 255, 255, 0.58);
+.entorno-times__option-name {
+  grid-area: name;
 }
 
+.entorno-times__option-time {
+  grid-area: time;
+  font-variant-numeric: tabular-nums;
+  color: rgba(255, 255, 255, 0.58);
+  transition: color var(--duration-base) var(--ease-standard);
+}
+
+.entorno-times__option:hover .entorno-times__option-time,
 .entorno-times__option--active .entorno-times__option-time {
   color: var(--color-champagne);
 }
 
+.entorno-times__option-line {
+  grid-area: line;
+  display: block;
+}
+
+/* El largo es el dato: todas arrancan en el mismo punto y miden lo que dura
+   el viaje. El verde del panel se come cualquier línea verde, así que el
+   trazo en reposo usa la misma plata fina que las reglas de la sección. */
+.entorno-times__track {
+  position: relative;
+  display: block;
+  width: var(--travel-length, 100%);
+  height: 1px;
+  background-color: color-mix(in srgb, var(--color-silver) 38%, transparent);
+}
+
+.entorno-times__track-fill {
+  position: absolute;
+  inset: 0;
+  background-color: var(--color-amber);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform var(--duration-sweep) var(--ease-reveal);
+}
+
+.entorno-times__option:hover .entorno-times__track-fill,
+.entorno-times__option--active .entorno-times__track-fill {
+  transform: scaleX(1);
+}
+
+.entorno-times__track-dot {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  transform: translate(50%, -50%);
+  background-color: color-mix(in srgb, var(--color-silver) 55%, transparent);
+  transition:
+    background-color var(--duration-base) var(--ease-standard),
+    width var(--duration-base) var(--ease-standard),
+    height var(--duration-base) var(--ease-standard);
+}
+
+.entorno-times__option:hover .entorno-times__track-dot,
+.entorno-times__option--active .entorno-times__track-dot {
+  width: 6px;
+  height: 6px;
+  background-color: var(--color-amber);
+}
+
+/* Las ocho líneas se trazan al abrirse el explorador, una tras otra. */
+.entorno__overlay--times .entorno-times__track {
+  animation: entorno-track-in var(--duration-sweep) var(--ease-reveal)
+    calc(var(--travel-index, 0) * 48ms) both;
+}
+
+@keyframes entorno-track-in {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+/* La flecha vive en un círculo y se ve siempre, se interactúe o no. */
 .entorno-times__option-arrow {
+  grid-area: arrow;
+  align-self: center;
   justify-self: end;
-  opacity: 0.28;
-  transition: opacity var(--duration-fast) var(--ease-standard);
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 1px solid color-mix(in srgb, var(--color-amber) 46%, transparent);
+  border-radius: 50%;
+  color: var(--color-amber);
+  font-size: var(--text-sm);
+  line-height: 1;
+  transition:
+    background-color var(--duration-base) var(--ease-standard),
+    border-color var(--duration-base) var(--ease-standard),
+    color var(--duration-base) var(--ease-standard),
+    transform var(--duration-base) var(--ease-standard);
 }
 
 .entorno-times__option:hover .entorno-times__option-arrow,
 .entorno-times__option--active .entorno-times__option-arrow {
-  opacity: 0.85;
+  background-color: var(--color-amber);
+  border-color: var(--color-amber);
+  color: var(--color-green);
+}
+
+.entorno-times__option:hover .entorno-times__option-arrow {
+  transform: translate(2px, -2px);
 }
 
 .entorno-times__note {
@@ -662,6 +860,19 @@ a.entorno__legend-item:focus-visible {
     opacity: var(--tour-opacity, 0);
     transform: none;
     transition: none;
+  }
+
+  .entorno__legend-fill,
+  .entorno-times__track-fill,
+  .entorno-times__track-dot,
+  .entorno-times__option-arrow,
+  .entorno-times__option {
+    transition: none;
+  }
+
+  .entorno__overlay--times .entorno-times__track,
+  .entorno-times__destination--enter {
+    animation: none;
   }
 
   /* Sin movimiento: las composiciones se intercambian sin desplazamiento. */

@@ -21,9 +21,11 @@ import {
   travelDestinations,
   splitTravelTime,
   formatTravelTime,
+  travelLengthPercent,
   DEFAULT_TRAVEL_DESTINATION_ID,
   TRAVEL_TIME_NOTE,
 } from '../data/travel-times.js';
+import { createTimeCascade, createTimeLine } from '../animations/travel-time-cascade.js';
 import { isWebglAvailable } from '../utils/webgl.js';
 import { features } from '../config/features.js';
 
@@ -47,12 +49,25 @@ const LEGEND_ITEMS = [
  * @returns {HTMLLIElement} Ítem de la leyenda (envuelve el enlace, el botón o la ficha).
  */
 function createLegendItem(item) {
-  const content = [
+  /** @returns {HTMLElement[]} Punto y nombre de la ficha. */
+  const parts = () => [
     createElement('span', {
       className: 'entorno__legend-dot',
       attrs: { 'aria-hidden': 'true' },
     }),
     createElement('span', { className: 'entorno__legend-label', text: item.label }),
+  ];
+  // Copia exacta de la ficha, en los colores del relleno, recortada de
+  // izquierda a derecha al pasar el cursor. Al barrer la copia entera —fondo y
+  // texto a la vez— el color del texto cambia justo cuando el relleno lo
+  // alcanza, sin un segundo reloj que pueda desacompasarse.
+  const content = [
+    ...parts(),
+    createElement('span', {
+      className: 'entorno__legend-fill',
+      attrs: { 'aria-hidden': 'true' },
+      children: parts(),
+    }),
   ];
   const className = `entorno__legend-item entorno__legend-item--${item.variant}`;
   let pill;
@@ -86,23 +101,37 @@ function createTimesLabel(text) {
 /**
  * Escribe un tiempo con la cifra en grande y la unidad pequeña.
  * @param {number} minutes - Tiempo en minutos.
- * @returns {HTMLElement[]} Piezas del tiempo, listas para insertar.
+ * @returns {HTMLElement} Fila del tiempo, lista para insertar.
  * @example
- * createTimeParts(80); // 1 · h · 20 · min.
+ * value.append(createTimeValue(80)); // 1 h 20 min.
  */
-function createTimeParts(minutes) {
-  return splitTravelTime(minutes).flatMap(({ value, unit }) => [
-    createElement('span', { className: 'entorno-times__number', text: value }),
-    createElement('span', { className: 'entorno-times__unit', text: unit }),
-  ]);
+function createTimeValue(minutes) {
+  return createTimeLine(splitTravelTime(minutes));
 }
 
 /**
- * Crea una fila del selector de destinos.
+ * Crea la fila de un destino: nombre, tiempo, línea proporcional y flecha.
+ *
+ * La línea es el diagrama: todas arrancan en el mismo punto y su largo es
+ * proporcional al tiempo, de modo que la cercanía se lee sin leer las cifras.
  * @param {import('../data/travel-times.js').TravelDestination} destination - Destino.
+ * @param {number} index - Posición en la lista, para escalonar el trazado inicial.
  * @returns {HTMLElement} Fila con su botón.
  */
-function createDestinationRow(destination) {
+function createDestinationRow(destination, index) {
+  const track = createElement('span', {
+    className: 'entorno-times__track',
+    attrs: { 'aria-hidden': 'true' },
+    children: [
+      createElement('span', { className: 'entorno-times__track-fill' }),
+      createElement('span', { className: 'entorno-times__track-dot' }),
+    ],
+  });
+  track.style.setProperty(
+    '--travel-length',
+    `${travelLengthPercent(destination.minutes)}%`
+  );
+
   const button = createElement('button', {
     className: 'entorno-times__option',
     attrs: {
@@ -116,6 +145,10 @@ function createDestinationRow(destination) {
         text: destination.name,
       }),
       createElement('span', {
+        className: 'entorno-times__option-line',
+        children: [track],
+      }),
+      createElement('span', {
         className: 'entorno-times__option-time',
         text: formatTravelTime(destination.minutes),
       }),
@@ -126,7 +159,12 @@ function createDestinationRow(destination) {
       }),
     ],
   });
-  return createElement('li', { className: 'entorno-times__row', children: [button] });
+  const row = createElement('li', {
+    className: 'entorno-times__row',
+    children: [button],
+  });
+  row.style.setProperty('--travel-index', String(index));
+  return row;
 }
 
 /**
@@ -155,7 +193,7 @@ function createTimesView() {
   const value = createElement('p', {
     className: 'entorno-times__value',
     attrs: { 'data-travel-value': '' },
-    children: createTimeParts(initial.minutes),
+    children: [createTimeValue(initial.minutes)],
   });
   const destination = createElement('p', {
     className: 'entorno-times__destination',
@@ -175,6 +213,16 @@ function createTimesView() {
         children: [value, destination],
       }),
       createTimesLabel('Tiempo estimado en vehículo'),
+      createElement('div', {
+        className: 'entorno-times__intro',
+        children: [
+          createTimesLabel('Explora las conexiones'),
+          createElement('p', {
+            className: 'entorno-times__hint',
+            text: 'Selecciona un destino para visualizar su ruta.',
+          }),
+        ],
+      }),
       createElement('ul', {
         className: 'entorno-times__list',
         attrs: { 'aria-label': 'Destinos desde Portofino' },
@@ -314,6 +362,9 @@ function setupTravelTimes() {
     Array.from(document.querySelectorAll('[data-travel-destination]'))
   );
 
+  // La cascada es un adorno: si se apaga, el tiempo se escribe igual.
+  const cascade = features.travelTimeCascade ? createTimeCascade(value) : null;
+
   /**
    * Muestra un destino: su tiempo, su nombre y su ruta en el mapa.
    * @param {string} id - Identificador del destino.
@@ -322,9 +373,24 @@ function setupTravelTimes() {
   function select(id) {
     const destination = travelDestinations.find((item) => item.id === id);
     if (!destination || !value || !name) return;
+    // Al abrirse, el destino inicial ya está escrito en el HTML: volver a
+    // escribirlo solo haría parpadear las cifras. El estado de los botones y
+    // la ruta del mapa, en cambio, sí hay que ponerlos siempre.
+    const alreadyWritten = id === selectedId && value.childElementCount > 0;
     selectedId = id;
-    value.replaceChildren(...createTimeParts(destination.minutes));
-    name.textContent = destination.name;
+    if (!alreadyWritten) {
+      if (cascade) {
+        cascade.set(splitTravelTime(destination.minutes));
+      } else {
+        value.replaceChildren(createTimeValue(destination.minutes));
+      }
+      name.textContent = destination.name;
+      // El nombre acompaña a la cascada con un movimiento más breve: se
+      // reinicia la animación quitando y volviendo a poner la clase.
+      name.classList.remove('entorno-times__destination--enter');
+      void name.offsetWidth;
+      name.classList.add('entorno-times__destination--enter');
+    }
     for (const option of options) {
       const active = option.dataset.travelDestination === id;
       option.setAttribute('aria-pressed', String(active));
