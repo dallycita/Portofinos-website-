@@ -5,12 +5,17 @@ import routeData from '../data/map/entorno-conectividad.json';
 
 export const INTRO_MS = 3600;
 /** Duración total del recorrido. El trazado necesita aire para no atropellarse. */
-const DURATION_MS = 20000;
+const DURATION_MS = 15000;
 const INTRO_END = INTRO_MS / DURATION_MS;
-/** Trazado largo (≈ 6.4 s) y cierre corto: llegar a Portofino no debe hacerse esperar. */
-const DRAW_END = 0.5;
-/** El cierre es solo un zoom, así que no necesita mucho recorrido: ~2.2 s. */
-const OVERVIEW_END = 0.89;
+/** Trazado largo (≈ 6.4 s): es la parte que se mira. */
+const DRAW_END = 0.67;
+/** Respiro breve con la red centrada (≈ 2.7 s) y cierre de ~2.2 s. */
+const OVERVIEW_END = 0.85;
+/**
+ * Cuánto se ciñe el encuadre respecto al ajuste automático, en niveles de zoom.
+ * Al cerrarse la línea la cámara solo se centra: no retrocede a vista regional.
+ */
+const PANORAMA_TIGHTEN = 0.3;
 /**
  * Punto del trazado (0–1) en el que la cámara empieza a abrirse hacia el
  * encuadre completo, para llegar centrada justo cuando la línea se cierra.
@@ -233,7 +238,7 @@ export function playConnectivityTour(map, host, pins, park) {
       // Portofino no se mueve ni un píxel por la pantalla.
       panorama = {
         center: park,
-        zoom: fitted.zoom,
+        zoom: fitted.zoom + PANORAMA_TIGHTEN,
         pitch: 0,
         bearing: 0,
         pad: trackingPad(),
