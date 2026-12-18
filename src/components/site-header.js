@@ -38,12 +38,18 @@ const FOCUSABLE_SELECTOR =
 
 /**
  * Crea la marca (wordmark) que enlaza al inicio.
+ *
+ * El monograma dorado y el nombre son piezas separadas: la palabra se escribe
+ * completa, con su propia P en la tipografía corporativa, para que el símbolo
+ * nunca haga de primera letra. En la portada cinematográfica el monograma se
+ * apila sobre el nombre y se retira al bajar (ver `site-header.css`); fuera de
+ * ella la marca es solo el nombre.
  * @returns {HTMLAnchorElement} Enlace de la marca.
  */
 function createBrand() {
   const name = createElement('span', {
     className: 'site-header__brand-name',
-    text: 'ortofino',
+    text: 'Portofino',
   });
   const kicker = createElement('span', {
     className: 'site-header__brand-kicker',

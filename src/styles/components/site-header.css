@@ -102,7 +102,10 @@
   gap: 0.1rem;
 }
 
+/* El monograma solo existe en la coreografía de portada: en el estado final la
+   marca es el nombre completo, sin la P suelta al lado. */
 .site-header__brand-mark {
+  display: none;
   position: relative;
   flex: none;
   width: 2.625rem;
@@ -341,27 +344,52 @@
   pointer-events: none;
 }
 
+/* Composición vertical al entrar: el monograma se apila, centrado, sobre el
+   nombre. El hueco que reserva arriba se cierra con el progreso, de modo que la
+   palabra asciende hasta ocupar el lugar que tenía la P. Es un solo elemento de
+   texto en todo el recorrido: nada se duplica ni se sustituye. */
 .site-header--cinematic .site-header__brand {
+  --brand-mark-width: calc(2.625rem + 1.45rem * var(--hero-nav-unformed));
+  --brand-mark-room: calc(var(--brand-mark-width) * 272 / 352 + 0.4rem);
+
+  position: relative;
+  padding-top: calc(var(--brand-mark-room) * var(--hero-nav-unformed));
   translate: calc(-0.35rem * var(--hero-nav-unformed)) 0;
 }
 
 .site-header--cinematic .site-header__brand-mark {
-  width: calc(2.625rem + 1.2rem * var(--hero-nav-unformed));
+  display: block;
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: var(--brand-mark-width);
+  /* Se retira antes de que la palabra termine de subir: nunca se cruzan. */
+  opacity: clamp(0, calc((0.58 - var(--hero-nav-progress)) * 2.4), 1);
+  translate: -50% calc(-0.5rem * var(--hero-nav-progress));
 }
 
 .site-header--cinematic .site-header__brand-name {
   font-size: calc(var(--text-lg) + 0.3rem * var(--hero-nav-unformed));
-  translate: 0 calc(0.35rem * var(--hero-nav-unformed));
+  letter-spacing: calc(0.055em + 0.085em * var(--hero-nav-unformed));
   text-shadow: 0 1px 8px var(--overlay-scrim);
 }
 
+/* Acabado dorado luminoso sobre el video. Es realce tonal dentro de la gama de
+   marca (saturación y brillo), no un resplandor: el arte no se deforma. */
 .site-header--cinematic .site-header__brand-mark .brand-symbol {
-  filter: drop-shadow(0 1px 3px var(--overlay-scrim));
+  filter: saturate(1.14) brightness(1.07) contrast(1.05)
+    drop-shadow(0 1px 2px rgba(9, 41, 31, 0.5));
 }
 
+/* Mientras está oculto, el subtítulo no debe ocupar ancho: si lo ocupa, la
+   palabra deja de ser la referencia y el monograma se centra sobre un texto
+   invisible más largo. Se recorta a cero y se abre con el progreso. */
 .site-header--cinematic .site-header__brand-kicker {
+  overflow: hidden;
+  max-width: calc(22rem * var(--hero-nav-progress));
   opacity: clamp(0, calc((var(--hero-nav-progress) - 0.27) * 1.37), 1);
   translate: calc(-0.25rem * var(--hero-nav-unformed)) 0;
+  white-space: nowrap;
 }
 
 .site-header--cinematic .site-header__tools {
@@ -371,13 +399,15 @@
   translate: calc(0.85rem * var(--hero-nav-unformed)) 0;
 }
 
+/* Superficie exterior limpia y sólida en marfil: el grupo no se mezcla con el
+   cielo del video. Sin sombras intensas ni velos translúcidos. */
 .site-header--cinematic .site-header__tools::before {
   position: absolute;
-  inset: -0.25rem;
+  inset: -0.35rem -0.6rem;
   z-index: -1;
-  border: 1px solid var(--line-champagne-soft);
-  border-radius: 0.875rem;
-  background-color: var(--surface-glass);
+  border: 1px solid rgba(16, 61, 47, 0.12);
+  border-radius: 1rem;
+  background-color: var(--color-button-ivory);
   opacity: calc(var(--hero-nav-unformed) * var(--hero-nav-unformed));
   pointer-events: none;
   content: '';
@@ -388,6 +418,12 @@
   min-height: calc(1.9rem + 0.6rem * var(--hero-nav-unformed));
   min-width: calc(2.5rem * var(--hero-nav-unformed));
   gap: calc(var(--space-xs) * var(--hero-nav-progress));
+  /* Verde de marca sobre el marfil; vuelve a blanco al formarse la barra. */
+  color: color-mix(
+    in srgb,
+    var(--color-green) calc(var(--hero-nav-unformed) * 100%),
+    var(--color-white)
+  );
 }
 
 .site-header--cinematic .site-header__menu-label {
@@ -408,12 +444,16 @@
     translate: calc(-0.3rem * var(--hero-nav-unformed)) 0;
   }
 
-  .site-header--cinematic .site-header__brand-mark {
-    width: calc(clamp(1.875rem, 9.5vw, 2.625rem) + 0.5rem * var(--hero-nav-unformed));
+  /* Se redefine la medida base para que el hueco de la pila la siga. */
+  .site-header--cinematic .site-header__brand {
+    --brand-mark-width: calc(
+      clamp(1.875rem, 9.5vw, 2.625rem) + 0.5rem * var(--hero-nav-unformed)
+    );
   }
 
   .site-header--cinematic .site-header__brand-name {
     font-size: calc(var(--text-lg) + 0.08rem * var(--hero-nav-unformed));
+    letter-spacing: calc(0.055em + 0.03em * var(--hero-nav-unformed));
   }
 
   .site-header--cinematic.site-header--over-hero .site-header__brand-text {
