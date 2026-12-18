@@ -268,19 +268,15 @@ export const securityFeatures = [
 ];
 
 /**
- * Datos de conectividad. Tiempos en vehículo aproximados (verificar).
- * @type {{ description: string, routes: Array<{ destination: string, time: string }> }}
+ * Texto de conectividad de la sección del entorno, aprobado por el cliente.
+ *
+ * Los destinos y sus tiempos ya no viven aquí: son la fuente del explorador de
+ * tiempos y están en `data/travel-times.js`, en un solo lugar.
+ * @type {{ description: string }}
  */
 export const connectivity = {
   description:
-    'Portofino está sobre el Km 192.5 de la Autopista Los Altos y conecta directo con la Interamericana (CA-1) en Cuatro Caminos, el eje que une todo el occidente.',
-  routes: [
-    { destination: 'Cuatro Caminos (CA-1)', time: '≈ 15 min' },
-    { destination: 'Quetzaltenango (centro)', time: '≈ 20 min' },
-    { destination: 'Totonicapán', time: '≈ 30 min' },
-    { destination: 'Frontera con México (Tecún Umán)', time: '≈ 2 h 30 min' },
-    { destination: 'Ciudad de Guatemala', time: '≈ 3 h 30 min' },
-  ],
+    'El punto ideal que conecta al país. Desde una ubicación estratégica sobre la Autopista Los Altos, Portofino facilita el acceso a los principales mercados y corredores comerciales, optimizando la distribución logística y potenciando el crecimiento de tu negocio.',
 };
 
 /**
