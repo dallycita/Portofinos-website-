@@ -9,7 +9,8 @@ const DURATION_MS = 20000;
 const INTRO_END = INTRO_MS / DURATION_MS;
 /** Trazado largo (≈ 6.4 s) y cierre corto: llegar a Portofino no debe hacerse esperar. */
 const DRAW_END = 0.5;
-const OVERVIEW_END = 0.85;
+/** El cierre es solo un zoom, así que no necesita mucho recorrido: ~2.2 s. */
+const OVERVIEW_END = 0.89;
 /**
  * Punto del trazado (0–1) en el que la cámara empieza a abrirse hacia el
  * encuadre completo, para llegar centrada justo cuando la línea se cierra.
@@ -183,21 +184,35 @@ export function playConnectivityTour(map, host, pins, park) {
       left: initialPadding.left,
     },
   };
+  // Encuadre centrado en Portofino: por cada punto se añade también su reflejo
+  // respecto al parque. La caja resultante contiene toda la red y su centro es
+  // el propio parque, así el cierre es un acercamiento recto sobre el punto y
+  // no un desplazamiento buscándolo por el mapa.
   const bounds = new maplibregl.LngLatBounds();
-  coordinates.forEach((point) => bounds.extend(point));
-  pins.forEach(({ coordinate }) => bounds.extend(coordinate));
+  /** @param {Coordinate} point */
+  const extendAroundPark = (point) => {
+    bounds.extend(point);
+    bounds.extend([2 * park[0] - point[0], 2 * park[1] - point[1]]);
+  };
+  coordinates.forEach(extendAroundPark);
+  pins.forEach(({ coordinate }) => extendAroundPark(coordinate));
 
   let compact = false;
   let left = 0;
   let panorama = initial;
+
+  /** Márgenes compartidos por el encuadre completo y el cierre sobre el parque. */
+  const trackingPad = () => ({ top: 0, right: 0, bottom: 0, left });
+
   function measure() {
     const wide = host.clientWidth >= 768;
     const panel = host.parentElement?.querySelector('.entorno__overlay');
     compact = !wide || !panel;
     const margin = Math.min(64, host.clientWidth * 0.1);
+    // Un empujón sobre el ancho del panel deja la red algo más a la derecha.
     left = compact
       ? 0
-      : Math.min(host.clientWidth * 0.56, (panel?.clientWidth ?? 0) + margin);
+      : Math.min(host.clientWidth * 0.6, (panel?.clientWidth ?? 0) + margin + 56);
     /**
      * Holgura extra sobre el ancho del panel: los pines se dibujan anclados por
      * la punta, así que su cuerpo y su nombre sobresalen del punto que encuadra
@@ -211,24 +226,21 @@ export function playConnectivityTour(map, host, pins, park) {
       right: margin + MARKER_ROOM,
     };
     const fitted = map.cameraForBounds(bounds, { padding: framing, maxZoom: 12 });
-    if (fitted?.center && fitted.zoom !== undefined) {
-      const center = maplibregl.LngLat.convert(fitted.center);
-      // `cameraForBounds` ya descuenta el margen en el centro que devuelve: si
-      // además se aplicara como `padding`, el desplazamiento se contaría dos
-      // veces y la red se iría contra el borde.
+    if (fitted?.zoom !== undefined) {
+      // Del encuadre solo se toma el ZOOM. El centro es el propio parque, que ya
+      // es el centro de la caja, y los márgenes son los mismos del cierre: con
+      // centro y márgenes idénticos en ambas etapas, el final es solo zoom y
+      // Portofino no se mueve ni un píxel por la pantalla.
       panorama = {
-        center: [center.lng, center.lat],
+        center: park,
         zoom: fitted.zoom,
         pitch: 0,
         bearing: 0,
-        pad: { top: 0, right: 0, bottom: 0, left: 0 },
+        pad: trackingPad(),
       };
     }
   }
   measure();
-
-  /** Márgenes de las etapas que siguen al trazado: solo reservan el panel. */
-  const trackingPad = () => ({ top: 0, right: 0, bottom: 0, left });
 
   /** @param {number} p @returns {Camera} */
   function track(p) {
