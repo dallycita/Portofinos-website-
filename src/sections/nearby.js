@@ -7,33 +7,44 @@
  * la franja al fondo y, encima a la izquierda, un panel con el titular, el texto y
  * una leyenda de marcadores. El mapa se activa de forma diferida con WebGL;
  * si no carga, queda el fondo verde y el panel legible.
- * Los textos salen de `data/`. Los tiempos por destino se omiten por ahora.
+ *
+ * El panel tiene dos composiciones que ocupan el mismo sitio: la presentación
+ * estratégica y el explorador de tiempos de traslado, al que se entra con la
+ * ficha «Tiempos aproximados en vehículo». Los textos salen de `data/`.
  *
  * @module sections/nearby
  */
 
 import { createElement, query } from '../utils/dom.js';
 import { connectivity } from '../data/site-content.js';
+import {
+  travelDestinations,
+  splitTravelTime,
+  formatTravelTime,
+  DEFAULT_TRAVEL_DESTINATION_ID,
+  TRAVEL_TIME_NOTE,
+} from '../data/travel-times.js';
 import { isWebglAvailable } from '../utils/webgl.js';
 import { features } from '../config/features.js';
 
 /**
- * Fichas sobre el mapa. La primera avisa que los tiempos escritos junto a cada
- * destino son aproximados y en vehículo; la segunda es la puerta al recorrido
- * del parque, que ya no se impone al bajar por la portada: se entra solo si se
- * quiere ver dónde queda cada bodega.
- * @type {Array<{ variant: string, label: string, href?: string }>}
+ * Fichas sobre el mapa. La primera abre el explorador de tiempos; la segunda es
+ * la puerta al recorrido del parque, que ya no se impone al bajar por la
+ * portada: se entra solo si se quiere ver dónde queda cada bodega.
+ * @type {Array<{ variant: string, label: string, href?: string, action?: string }>}
  */
 const LEGEND_ITEMS = [
-  { variant: 'info', label: 'Tiempos aproximados en vehículo' },
+  { variant: 'info', label: 'Tiempos aproximados en vehículo', action: 'times' },
   { variant: 'link', label: 'Ver dónde queda cada bodega', href: 'experiencia-3d/' },
 ];
 
 /**
- * Crea una entrada de la leyenda (punto de color + nombre). Si lleva `href`, la
- * entrada es un enlace clicable; si no, es una ficha informativa.
- * @param {{ variant: string, label: string, href?: string }} item - Dato de la entrada.
- * @returns {HTMLLIElement} Ítem de la leyenda (envuelve el enlace o la ficha).
+ * Crea una entrada de la leyenda (punto + nombre).
+ *
+ * Con `href` es un enlace, con `action` un botón real y sin ninguno de los dos
+ * una ficha informativa: nunca un `div` haciendo de botón.
+ * @param {{ variant: string, label: string, href?: string, action?: string }} item - Dato de la entrada.
+ * @returns {HTMLLIElement} Ítem de la leyenda (envuelve el enlace, el botón o la ficha).
  */
 function createLegendItem(item) {
   const content = [
@@ -44,10 +55,134 @@ function createLegendItem(item) {
     createElement('span', { className: 'entorno__legend-label', text: item.label }),
   ];
   const className = `entorno__legend-item entorno__legend-item--${item.variant}`;
-  const pill = item.href
-    ? createElement('a', { className, attrs: { href: item.href }, children: content })
-    : createElement('span', { className, children: content });
+  let pill;
+  if (item.href) {
+    pill = createElement('a', {
+      className,
+      attrs: { href: item.href },
+      children: content,
+    });
+  } else if (item.action) {
+    pill = createElement('button', {
+      className,
+      attrs: { type: 'button', 'data-entorno-action': item.action },
+      children: content,
+    });
+  } else {
+    pill = createElement('span', { className, children: content });
+  }
   return createElement('li', { className: 'entorno__legend-row', children: [pill] });
+}
+
+/**
+ * Crea una etiqueta en versalitas del explorador.
+ * @param {string} text - Texto de la etiqueta.
+ * @returns {HTMLElement} Etiqueta.
+ */
+function createTimesLabel(text) {
+  return createElement('p', { className: 'entorno-times__label', text });
+}
+
+/**
+ * Escribe un tiempo con la cifra en grande y la unidad pequeña.
+ * @param {number} minutes - Tiempo en minutos.
+ * @returns {HTMLElement[]} Piezas del tiempo, listas para insertar.
+ * @example
+ * createTimeParts(80); // 1 · h · 20 · min.
+ */
+function createTimeParts(minutes) {
+  return splitTravelTime(minutes).flatMap(({ value, unit }) => [
+    createElement('span', { className: 'entorno-times__number', text: value }),
+    createElement('span', { className: 'entorno-times__unit', text: unit }),
+  ]);
+}
+
+/**
+ * Crea una fila del selector de destinos.
+ * @param {import('../data/travel-times.js').TravelDestination} destination - Destino.
+ * @returns {HTMLElement} Fila con su botón.
+ */
+function createDestinationRow(destination) {
+  const button = createElement('button', {
+    className: 'entorno-times__option',
+    attrs: {
+      type: 'button',
+      'aria-pressed': 'false',
+      'data-travel-destination': destination.id,
+    },
+    children: [
+      createElement('span', {
+        className: 'entorno-times__option-name',
+        text: destination.name,
+      }),
+      createElement('span', {
+        className: 'entorno-times__option-time',
+        text: formatTravelTime(destination.minutes),
+      }),
+      createElement('span', {
+        className: 'entorno-times__option-arrow',
+        attrs: { 'aria-hidden': 'true' },
+        text: '↗',
+      }),
+    ],
+  });
+  return createElement('li', { className: 'entorno-times__row', children: [button] });
+}
+
+/**
+ * Crea la composición del explorador de tiempos (segunda vista del panel).
+ * @returns {HTMLElement} Vista del explorador, retirada hasta que se abra.
+ */
+function createTimesView() {
+  const back = createElement('button', {
+    className: 'entorno-times__back',
+    attrs: { type: 'button', 'data-entorno-action': 'back' },
+    children: [
+      createElement('span', {
+        className: 'entorno-times__back-arrow',
+        attrs: { 'aria-hidden': 'true' },
+        text: '←',
+      }),
+      createElement('span', { text: 'Volver' }),
+    ],
+  });
+
+  // La vista nace ya con el destino inicial escrito: si naciera vacía, al
+  // abrirse crecería de golpe y la sección daría un salto de alto.
+  const initial =
+    travelDestinations.find((item) => item.id === DEFAULT_TRAVEL_DESTINATION_ID) ??
+    travelDestinations[0];
+  const value = createElement('p', {
+    className: 'entorno-times__value',
+    attrs: { 'data-travel-value': '' },
+    children: createTimeParts(initial.minutes),
+  });
+  const destination = createElement('p', {
+    className: 'entorno-times__destination',
+    attrs: { 'data-travel-name': '' },
+    text: initial.name,
+  });
+
+  return createElement('div', {
+    className: 'entorno__view entorno__view--times',
+    attrs: { 'data-entorno-view': 'times' },
+    children: [
+      back,
+      createTimesLabel('Desde Portofino'),
+      createElement('div', {
+        className: 'entorno-times__headline',
+        attrs: { 'aria-live': 'polite' },
+        children: [value, destination],
+      }),
+      createTimesLabel('Tiempo estimado en vehículo'),
+      createElement('ul', {
+        className: 'entorno-times__list',
+        attrs: { 'aria-label': 'Destinos desde Portofino' },
+        children: travelDestinations.map(createDestinationRow),
+      }),
+      createElement('p', { className: 'entorno-times__note', text: TRAVEL_TIME_NOTE }),
+    ],
+  });
 }
 
 /**
@@ -96,9 +231,15 @@ export function createNearbySection() {
     children: LEGEND_ITEMS.map(createLegendItem),
   });
 
+  const introView = createElement('div', {
+    className: 'entorno__view entorno__view--intro',
+    attrs: { 'data-entorno-view': 'intro' },
+    children: [eyebrow, title, lead, legend],
+  });
+
   const overlay = createElement('div', {
     className: 'entorno__overlay',
-    children: [eyebrow, title, lead, legend],
+    children: [introView, createTimesView()],
   });
 
   return createElement('section', {
@@ -106,6 +247,124 @@ export function createNearbySection() {
     attrs: { id: 'que-hay-cerca', 'aria-labelledby': 'que-hay-cerca-title' },
     children: [mapHost, overlay],
   });
+}
+
+/**
+ * Lleva el foco a un control en cuanto su composición termina de aparecer.
+ *
+ * Mientras la composición está oculta el foco no puede entrar en ella, así que
+ * pedirlo en el mismo clic no hace nada: hay que esperar a que la transición
+ * la descubra. Sin movimiento, el cambio es inmediato y el foco también.
+ * @param {HTMLElement} control - Control que debe recibir el foco.
+ * @returns {void}
+ */
+function focusWhenVisible(control) {
+  if (getComputedStyle(control).visibility !== 'hidden') {
+    control.focus();
+    return;
+  }
+  const view = /** @type {HTMLElement | null} */ (control.closest('.entorno__view'));
+  if (!view) return;
+  const composition = view;
+  /** @param {Event} event */
+  function onEnd(event) {
+    // Las filas de la lista también transicionan y su evento sube hasta aquí:
+    // solo cuenta el de la propia composición, y solo el de la opacidad.
+    const transition = /** @type {TransitionEvent} */ (event);
+    if (transition.target !== composition || transition.propertyName !== 'opacity') {
+      return;
+    }
+    composition.removeEventListener('transitionend', onEnd);
+    control.focus();
+  }
+  composition.addEventListener('transitionend', onEnd);
+}
+
+/**
+ * Conecta el explorador de tiempos: cambio de composición, selección de destino
+ * y vuelta atrás.
+ *
+ * Se conecta al construir la sección, sin esperar al mapa: la información es
+ * texto y debe responder desde el primer clic. El mapa llega después (carga
+ * diferida) y se engancha con la función que esta devuelve; si nunca llega,
+ * el explorador sigue funcionando sin él.
+ * @returns {(handle: { showRoute: (id: string) => void, hideRoute: () => void } | null) => void}
+ *   Función para entregarle los mandos del mapa cuando esté listo.
+ * @example
+ * const attachMap = setupTravelTimes();
+ */
+function setupTravelTimes() {
+  /** @type {{ showRoute: (id: string) => void, hideRoute: () => void } | null} */
+  let mapHandle = null;
+  let selectedId = DEFAULT_TRAVEL_DESTINATION_ID;
+  const overlay = /** @type {HTMLElement | null} */ (query('.entorno__overlay'));
+  const openButton = /** @type {HTMLButtonElement | null} */ (
+    query('[data-entorno-action="times"]')
+  );
+  const backButton = /** @type {HTMLButtonElement | null} */ (
+    query('[data-entorno-action="back"]')
+  );
+  const value = /** @type {HTMLElement | null} */ (query('[data-travel-value]'));
+  const name = /** @type {HTMLElement | null} */ (query('[data-travel-name]'));
+  if (!overlay || !openButton || !backButton || !value || !name) {
+    return () => {};
+  }
+
+  const options = /** @type {HTMLButtonElement[]} */ (
+    Array.from(document.querySelectorAll('[data-travel-destination]'))
+  );
+
+  /**
+   * Muestra un destino: su tiempo, su nombre y su ruta en el mapa.
+   * @param {string} id - Identificador del destino.
+   * @returns {void}
+   */
+  function select(id) {
+    const destination = travelDestinations.find((item) => item.id === id);
+    if (!destination || !value || !name) return;
+    selectedId = id;
+    value.replaceChildren(...createTimeParts(destination.minutes));
+    name.textContent = destination.name;
+    for (const option of options) {
+      const active = option.dataset.travelDestination === id;
+      option.setAttribute('aria-pressed', String(active));
+      option.classList.toggle('entorno-times__option--active', active);
+    }
+    mapHandle?.showRoute(id);
+  }
+
+  function open() {
+    overlay?.classList.add('entorno__overlay--times');
+    select(DEFAULT_TRAVEL_DESTINATION_ID);
+    if (backButton) focusWhenVisible(backButton);
+  }
+
+  function close() {
+    overlay?.classList.remove('entorno__overlay--times');
+    mapHandle?.hideRoute();
+    if (openButton) focusWhenVisible(openButton);
+  }
+
+  openButton.addEventListener('click', open);
+  backButton.addEventListener('click', close);
+  for (const option of options) {
+    option.addEventListener('click', () =>
+      select(option.dataset.travelDestination ?? '')
+    );
+  }
+  overlay.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && overlay.classList.contains('entorno__overlay--times')) {
+      close();
+    }
+  });
+
+  return (handle) => {
+    mapHandle = handle;
+    // Si el visitante se adelantó al mapa, su destino se dibuja al llegar este.
+    if (overlay.classList.contains('entorno__overlay--times')) {
+      mapHandle?.showRoute(selectedId);
+    }
+  };
 }
 
 /**
@@ -121,6 +380,8 @@ export function setupNearby() {
     return;
   }
 
+  const attachMap = setupTravelTimes();
+
   if (!features.nearbyMap3d || !isWebglAvailable()) {
     host.classList.add('entorno__map--static');
     return;
@@ -129,6 +390,7 @@ export function setupNearby() {
   const loadMap = () => {
     import('../map/entorno-map.js')
       .then(({ createEntornoMap }) => createEntornoMap({ host }))
+      .then(attachMap)
       .catch((error) => {
         console.error('No se pudo iniciar el mapa del entorno:', error);
         host.classList.add('entorno__map--static');
