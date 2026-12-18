@@ -23,6 +23,7 @@ import { computeWaveDelays, LABEL_REVEAL_DELAY_MS } from './pin-reveal.js';
 import { playConnectivityTour } from './connectivity-tour.js';
 import { createRouteExplorer } from './route-explorer.js';
 import { createPin } from './place-pin.js';
+import { createLocationCamera, readLocationView } from './location-camera.js';
 import { enableNavigationFeedback } from './navigation-feedback.js';
 
 const COMPACT_VIEWPORT = '(max-width: 48rem)';
@@ -49,6 +50,14 @@ const TIME_FONT_SCALE = 0.78;
  */
 function playEntrance(map, host, center, revealRoads, startTour = null) {
   let cancelled = false;
+  let finished = false;
+  let roadsStarted = false;
+
+  function startRoadReveal() {
+    if (roadsStarted) return;
+    roadsStarted = true;
+    revealRoads?.(map);
+  }
 
   // `reveal` corre a mitad del vuelo (al alcanzar el zoom), así que no puede
   // soltar el `moveend`: es el que encadena el recorrido al terminar.
@@ -62,6 +71,7 @@ function playEntrance(map, host, center, revealRoads, startTour = null) {
 
   /** Fin del vuelo de entrada: encadena el recorrido sin corte. */
   function finish() {
+    finished = true;
     reveal();
     if (!cancelled) {
       startTour?.();
@@ -105,10 +115,11 @@ function playEntrance(map, host, center, revealRoads, startTour = null) {
   /** @param {import('maplibre-gl').MapLibreEvent} event */
   function onManualMove(event) {
     if ('originalEvent' in event) {
+      finished = true;
       stopWaiting();
       cancelTour();
       host.classList.add('entorno__map--live');
-      revealRoads?.(map);
+      startRoadReveal();
       reveal();
     }
   }
@@ -118,8 +129,9 @@ function playEntrance(map, host, center, revealRoads, startTour = null) {
     const target = getTarget();
     host.classList.add('entorno__map--live');
     if (prefersReducedMotion()) {
+      finished = true;
       map.easeTo({ ...target, duration: 0 });
-      revealRoads?.(map);
+      startRoadReveal();
       cancelTour();
       reveal();
       return;
@@ -134,7 +146,7 @@ function playEntrance(map, host, center, revealRoads, startTour = null) {
       duration: ENTRANCE_MS,
       easing: (t) => t * t * (3 - 2 * t),
     });
-    revealRoads?.(map);
+    startRoadReveal();
   }
 
   const observer =
@@ -156,6 +168,18 @@ function playEntrance(map, host, center, revealRoads, startTour = null) {
   } else {
     start();
   }
+
+  return () => {
+    if (finished) return;
+    finished = true;
+    stopWaiting();
+    map.off('moveend', finish);
+    cancelTour();
+    map.stop();
+    host.classList.add('entorno__map--live');
+    reveal();
+    startRoadReveal();
+  };
 }
 
 /**
@@ -268,7 +292,7 @@ function addPlaceLabels(map, places) {
  * Inicializa el mapa interactivo del entorno dentro de `host`.
  * @param {object} options - Opciones.
  * @param {HTMLElement} options.host - Contenedor del mapa.
- * @returns {Promise<{ map: import('maplibre-gl').Map, showRoute: (id: string) => void, hideRoute: () => void }>}
+ * @returns {Promise<{ map: import('maplibre-gl').Map, showRoute: (id: string) => void, hideRoute: () => void, showLocation: () => void, hideLocation: () => void }>}
  *   El mapa ya cargado y los mandos del explorador de tiempos.
  * @example
  * const { showRoute } = await createEntornoMap({ host });
@@ -408,12 +432,25 @@ export async function createEntornoMap({ host }) {
     };
   }
 
-  playEntrance(map, host, park, revealRoads, startTour);
+  const finishEntrance = playEntrance(map, host, park, revealRoads, startTour);
 
   const explorer = createRouteExplorer({ map, host, park, generalPins: tourPins });
+  const location = createLocationCamera(map, host, park);
 
   return {
     map,
+    showLocation() {
+      const previous = readLocationView(map);
+      finishEntrance();
+      explorer.suspendReturn();
+      if (tour) {
+        tour.settle();
+        // La composición del recorrido se estabiliza antes del siguiente render.
+        map.jumpTo(previous);
+      }
+      location.open(previous);
+    },
+    hideLocation: location.close,
     /**
      * Abre el explorador sobre un destino. Antes deja el recorrido general en
      * su composición final: no se reinicia ni se destruye, se adelanta.

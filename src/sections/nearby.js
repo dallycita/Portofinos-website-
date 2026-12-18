@@ -28,16 +28,16 @@ import {
 import { createTimeCascade, createTimeLine } from '../animations/travel-time-cascade.js';
 import { isWebglAvailable } from '../utils/webgl.js';
 import { features } from '../config/features.js';
+import { createLocationView, setupLocationView } from './nearby-location.js';
 
 /**
- * Fichas sobre el mapa. La primera abre el explorador de tiempos; la segunda es
- * la puerta al recorrido del parque, que ya no se impone al bajar por la
- * portada: se entra solo si se quiere ver dónde queda cada bodega.
+ * Fichas sobre el mapa. Abren el explorador de tiempos y la ficha de ubicación
+ * dentro de la misma sección.
  * @type {Array<{ variant: string, label: string, href?: string, action?: string }>}
  */
 const LEGEND_ITEMS = [
   { variant: 'info', label: 'Tiempos aproximados en vehículo', action: 'times' },
-  { variant: 'link', label: 'Ubicación de Portofino', href: 'experiencia-3d/' },
+  { variant: 'link', label: 'Ubicación de Portofino', action: 'location' },
 ];
 
 /**
@@ -286,7 +286,7 @@ export function createNearbySection() {
 
   const overlay = createElement('div', {
     className: 'entorno__overlay',
-    children: [introView, createTimesView()],
+    children: [introView, createTimesView(), createLocationView()],
   });
 
   return createElement('section', {
@@ -460,6 +460,7 @@ export function setupNearby() {
   }
 
   const attachMap = setupTravelTimes();
+  const attachLocation = setupLocationView(focusWhenVisible);
 
   if (!features.nearbyMap3d || !isWebglAvailable()) {
     host.classList.add('entorno__map--static');
@@ -469,7 +470,10 @@ export function setupNearby() {
   const loadMap = () => {
     import('../map/entorno-map.js')
       .then(({ createEntornoMap }) => createEntornoMap({ host }))
-      .then(attachMap)
+      .then((handle) => {
+        attachMap(handle);
+        attachLocation(handle);
+      })
       .catch((error) => {
         console.error('No se pudo iniciar el mapa del entorno:', error);
         host.classList.add('entorno__map--static');

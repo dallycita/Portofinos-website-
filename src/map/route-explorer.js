@@ -114,7 +114,7 @@ function prepareRoutes() {
  * @param {HTMLElement} options.host - Contenedor del mapa.
  * @param {Coordinate} options.park - Coordenada del parque (origen de todas las rutas).
  * @param {Array<{ id: string, element: HTMLElement }>} [options.generalPins] - Marcadores del recorrido general, que se atenúan mientras se explora.
- * @returns {{ show: (id: string) => void, hide: () => void, destroy: () => void }} Mandos del explorador.
+ * @returns {{ show: (id: string) => void, hide: () => void, suspendReturn: () => void, destroy: () => void }} Mandos del explorador.
  * @example
  * const explorer = createRouteExplorer({ map, host, park });
  * explorer.show('totonicapan');
@@ -509,6 +509,11 @@ export function createRouteExplorer({ map, host, park, generalPins = [] }) {
   return {
     show,
     hide,
+    suspendReturn() {
+      if (open) return;
+      cancelAnimationFrame(frameId);
+      settledCamera = null;
+    },
     destroy() {
       cancelAnimationFrame(frameId);
       map.off('resize', resize);

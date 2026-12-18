@@ -1,0 +1,362 @@
+/*
+ * nearby-location.css — Ficha de ubicación dentro de la sección del entorno.
+ *
+ * Tercera composición del panel, hermana de la presentación y del explorador
+ * de tiempos: comparte su celda y su forma de entrar y salir. Lleva galería,
+ * identidad, dirección y el enlace para llegar.
+ *
+ * El enlace «Cómo llegar» lleva dos caras superpuestas y recorta la de arriba
+ * para descubrir el relleno; así el texto cambia de color en el mismo punto en
+ * que el relleno lo alcanza.
+ */
+
+.entorno-location-slot {
+  position: relative;
+  grid-area: 1 / 1;
+  align-self: stretch;
+  min-width: 0;
+  pointer-events: none;
+}
+
+.entorno__overlay .entorno-location {
+  --location-gap: var(--space-sm);
+
+  position: absolute;
+  inset: 0;
+  container-type: inline-size;
+  justify-content: safe center;
+  gap: var(--location-gap);
+  overflow: auto;
+  padding: 4px;
+  margin: -4px;
+  scrollbar-width: thin;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(var(--view-shift));
+  transition:
+    opacity 650ms var(--ease-reveal),
+    transform 650ms var(--ease-reveal),
+    visibility 650ms;
+}
+
+.entorno__overlay.entorno__overlay--location .entorno__view--intro {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(calc(-1 * var(--view-shift)));
+  transition:
+    opacity 700ms var(--ease-reveal),
+    transform 700ms var(--ease-reveal),
+    visibility 700ms;
+}
+
+.entorno__overlay.entorno__overlay--location .entorno-location {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  pointer-events: auto;
+  transition:
+    opacity 800ms var(--ease-reveal) 350ms,
+    transform 800ms var(--ease-reveal) 350ms,
+    visibility 800ms 350ms;
+}
+
+.entorno-location__eyebrow {
+  margin: 0;
+  color: var(--color-champagne);
+  font-family: var(--font-brand);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.entorno-times__back.entorno-location__back {
+  gap: var(--space-xs);
+  color: var(--color-gold-brand);
+  font-weight: var(--weight-regular);
+  transition: none;
+}
+
+.entorno-location__back > [aria-hidden] {
+  transition: transform var(--duration-fast) var(--ease-reveal);
+}
+
+.entorno-location__back:focus-visible > [aria-hidden] {
+  transform: translateX(-4px);
+}
+
+.entorno-location__heading {
+  margin-top: var(--space-2xs);
+  color: var(--color-white);
+  font-weight: var(--weight-regular);
+}
+
+.entorno-location__gallery {
+  width: min(100%, 28rem);
+  margin: 0;
+}
+
+.entorno-location__frame {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  margin: 0;
+  background: var(--color-green);
+  touch-action: pan-y;
+}
+
+.entorno-location__photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.entorno-location__gallery-footer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-xs);
+  margin-top: var(--space-2xs);
+}
+
+.entorno-location__caption {
+  color: var(--color-silver);
+  font-size: var(--text-xs);
+  line-height: var(--leading-snug);
+}
+
+.entorno-location__nav {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-xs);
+}
+
+.entorno-location__arrow {
+  display: grid;
+  place-items: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  border: 0;
+  background: transparent;
+  color: var(--color-champagne);
+  font-size: var(--text-lg);
+}
+
+.entorno-location__count {
+  color: var(--color-silver);
+  font-size: var(--text-xs);
+  font-family: var(--font-data);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.entorno-location__identity {
+  margin-top: calc(clamp(2.5rem, 5.4svh, 3.5rem) - var(--location-gap));
+}
+
+.entorno-location__name {
+  margin: 0 0 var(--space-2xs);
+  color: var(--color-button-ivory);
+  font-family: var(--font-display);
+  font-size: clamp(2.25rem, 1.4rem + 2.4vw, 3.6rem);
+  font-weight: var(--weight-heading);
+  line-height: 1;
+}
+
+.entorno-location__subtitle {
+  color: var(--color-gold-brand);
+}
+
+.entorno-location__details {
+  display: grid;
+  gap: var(--space-lg);
+  width: min(100%, 34rem);
+  margin-top: calc(clamp(2rem, 4.6svh, 3rem) - var(--location-gap));
+}
+
+.entorno-location__detail {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: var(--space-xs);
+  min-width: 0;
+}
+
+.entorno-location__address {
+  display: grid;
+  gap: var(--space-2xs);
+  color: var(--color-white);
+  font-size: var(--text-sm);
+  font-style: normal;
+  line-height: var(--leading-snug);
+}
+
+.entorno-location__distance {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-regular);
+}
+
+.entorno-location__locality {
+  color: var(--color-silver);
+}
+
+@container (min-width: 29rem) {
+  .entorno-location__details {
+    grid-template-columns: minmax(0, 1fr) minmax(max-content, 0.9fr);
+    column-gap: clamp(1.75rem, 6cqi, 2.75rem);
+  }
+}
+
+.entorno-location__directions {
+  --directions-duration: 675ms;
+  --directions-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  color: var(--color-white);
+  text-decoration: none;
+}
+
+.entorno-location__directions-face {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--space-md);
+  min-height: 2.75rem;
+  padding: var(--space-xs) var(--space-md);
+  border: 1px solid var(--color-gold-brand);
+  border-radius: inherit;
+}
+
+.entorno-location__directions-face strong,
+.entorno-location__directions-service {
+  display: block;
+}
+
+.entorno-location__directions-face strong {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.entorno-location__directions-service {
+  color: var(--color-silver);
+  font-size: var(--text-xs);
+}
+
+.entorno-location__directions-face svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  color: var(--color-gold-brand);
+  transition: transform var(--directions-duration) var(--directions-ease);
+}
+
+.entorno-location__directions-pin {
+  transform: translateY(var(--directions-pin-y, 0px));
+}
+
+.entorno-location__directions-arrow {
+  transform: translate(var(--directions-arrow-x, 0px), var(--directions-arrow-y, 0px));
+}
+
+/* La misma máscara revela el relleno y la segunda versión del contenido. */
+.entorno-location__directions-fill {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  clip-path: inset(0 var(--directions-edge, 100%) 0 0);
+  background: var(--color-gold-brand);
+  color: var(--color-green);
+  transition: clip-path var(--directions-duration) var(--directions-ease);
+}
+
+.entorno-location__directions-fill svg,
+.entorno-location__directions-fill .entorno-location__directions-service {
+  color: inherit;
+}
+
+a.entorno-location__directions:focus-visible,
+a.entorno-location__directions:active,
+.entorno-location__directions[data-pressed] {
+  --directions-edge: 0%;
+  --directions-pin-y: -3px;
+  --directions-arrow-x: 4px;
+  --directions-arrow-y: -4px;
+}
+
+.entorno-location__directions[data-pressed] {
+  --directions-duration: 0ms;
+}
+
+a.entorno-location__directions:focus-visible {
+  outline: 2px solid var(--color-white);
+  outline-offset: 3px;
+}
+
+@media (hover: hover) {
+  a.entorno-location__directions:hover {
+    --directions-edge: 0%;
+    --directions-pin-y: -3px;
+    --directions-arrow-x: 4px;
+    --directions-arrow-y: -4px;
+  }
+
+  .entorno-location__back:hover > [aria-hidden] {
+    transform: translateX(-4px);
+  }
+}
+
+.entorno__map--location .entorno-pin--dest {
+  opacity: 0.2;
+  transition: opacity 900ms var(--ease-standard);
+}
+
+.entorno__map--location .entorno-pin--park::before {
+  animation: none;
+}
+
+@media (max-width: 48rem) {
+  .entorno-location__gallery {
+    width: min(100%, 22rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .entorno__overlay .entorno-location,
+  .entorno__overlay.entorno__overlay--location .entorno-location,
+  .entorno__overlay:not(.entorno__overlay--times) .entorno__view--intro {
+    transition: none;
+    transform: none;
+  }
+
+  .entorno__overlay.entorno__overlay--location .entorno__view--intro {
+    visibility: visible;
+  }
+
+  .entorno-location__back > [aria-hidden],
+  .entorno-location__directions-face svg,
+  .entorno-location__directions-fill {
+    transition: none;
+  }
+
+  .entorno-location__back.entorno-location__back > [aria-hidden],
+  .entorno-location__directions-face svg {
+    transform: none;
+  }
+}
