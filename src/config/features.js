@@ -40,6 +40,7 @@
  * @property {boolean} flipFichas - La ficha se expande desde la tarjeta (GSAP Flip).
  * @property {boolean} scrollJourney3d - Recorrido 3D guiado por scroll.
  * @property {boolean} nearbyMap3d - Mapa 3D "Qué hay cerca" (aún no implementado).
+ * @property {boolean} travelTimeCascade - Cascada de cifras al cambiar de destino.
  */
 
 /**
@@ -80,4 +81,5 @@ export const features = {
   horizontalGallery: false,
   flipFichas: true,
   nearbyMap3d: true,
+  travelTimeCascade: true,
 };

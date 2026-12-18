@@ -72,6 +72,26 @@ export function splitTravelTime(minutes) {
   return parts;
 }
 
+/** El destino más lejano marca el 100 % de las líneas del selector. */
+const LONGEST_TRIP_MINUTES = Math.max(
+  ...travelDestinations.map((destination) => destination.minutes)
+);
+
+/**
+ * Largo relativo de la línea de un destino, en porcentaje.
+ *
+ * El selector dibuja junto a cada destino una línea proporcional a su tiempo,
+ * todas desde el mismo origen: así se lee de un vistazo qué tan cerca está
+ * cada mercado. El más lejano ocupa el 100 %.
+ * @param {number} minutes - Tiempo del destino en minutos.
+ * @returns {number} Porcentaje del largo máximo, con dos decimales.
+ * @example
+ * travelLengthPercent(20); // 9.52
+ */
+export function travelLengthPercent(minutes) {
+  return Math.round((minutes / LONGEST_TRIP_MINUTES) * 10000) / 100;
+}
+
 /**
  * Escribe un tiempo en una sola línea, como lo aprobó el cliente.
  * @param {number} minutes - Tiempo total en minutos.
