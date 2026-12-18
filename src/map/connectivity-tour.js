@@ -9,8 +9,12 @@ const DURATION_MS = 20000;
 const INTRO_END = INTRO_MS / DURATION_MS;
 /** Trazado largo (≈ 6.4 s) y cierre corto: llegar a Portofino no debe hacerse esperar. */
 const DRAW_END = 0.5;
-const OVERVIEW_START = 0.62;
 const OVERVIEW_END = 0.85;
+/**
+ * Punto del trazado (0–1) en el que la cámara empieza a abrirse hacia el
+ * encuadre completo, para llegar centrada justo cuando la línea se cierra.
+ */
+const OPENING_START = 0.74;
 const ROUTE_SOURCE = 'entorno-conectividad';
 const ROUTE_LAYER = 'entorno-conectividad-dorada';
 /** Halo bajo la línea: da luminosidad al dorado sin recurrir a un neón. */
@@ -19,6 +23,8 @@ export const LABEL_LAYER = 'entorno-etiquetas';
 
 /** Constante de tiempo del amortiguado de cámara, en ms. */
 const FOLLOW_TAU_MS = 240;
+/** Holgura para el cuerpo y el nombre del pin, que sobresalen de su punto. */
+const MARKER_ROOM = 46;
 
 /** @typedef {[number, number]} Coordinate */
 /** @typedef {{ id: string, coordinate: Coordinate, element: HTMLElement }} TourPin */
@@ -193,26 +199,29 @@ export function playConnectivityTour(map, host, pins, park) {
       ? 0
       : Math.min(host.clientWidth * 0.56, (panel?.clientWidth ?? 0) + margin);
     /**
-     * Los márgenes del encuadre viajan con la cámara: si se calculan aquí y
-     * luego se aplican otros, la red se descuadra y los puntos de los extremos
-     * quedan fuera de pantalla (se veía en móvil).
+     * Holgura extra sobre el ancho del panel: los pines se dibujan anclados por
+     * la punta, así que su cuerpo y su nombre sobresalen del punto que encuadra
+     * `cameraForBounds`. Sin esto, los extremos de la red tocan el borde.
      * @type {Padding}
      */
     const framing = {
-      top: 54,
+      top: 54 + MARKER_ROOM,
       bottom: 64,
-      left: compact ? margin : left,
-      right: margin,
+      left: (compact ? margin : left) + MARKER_ROOM,
+      right: margin + MARKER_ROOM,
     };
     const fitted = map.cameraForBounds(bounds, { padding: framing, maxZoom: 12 });
     if (fitted?.center && fitted.zoom !== undefined) {
       const center = maplibregl.LngLat.convert(fitted.center);
+      // `cameraForBounds` ya descuenta el margen en el centro que devuelve: si
+      // además se aplicara como `padding`, el desplazamiento se contaría dos
+      // veces y la red se iría contra el borde.
       panorama = {
         center: [center.lng, center.lat],
         zoom: fitted.zoom,
         pitch: 0,
         bearing: 0,
-        pad: framing,
+        pad: { top: 0, right: 0, bottom: 0, left: 0 },
       };
     }
   }
@@ -308,25 +317,27 @@ export function playConnectivityTour(map, host, pins, park) {
       ease(phase(run, 0, 0.075)) * (1 - ease(phase(run, 0.88, 1)))
     );
     if (progress < DRAW_END) {
-      // Entrada al seguimiento desde el vuelo previo, y luego cámara amortiguada.
+      // Entrada al seguimiento desde el vuelo previo y, en el último tramo del
+      // trazado, apertura hacia el encuadre completo: cuando la línea se cierra
+      // la cámara ya está en medio, sin un alejamiento posterior aparte.
       const entry = ease(phase(progress, INTRO_END, INTRO_END + 0.05));
-      follow(mixCamera(initial, track(draw), entry), delta);
-    } else if (progress < OVERVIEW_START) {
-      place(
-        mixCamera(track(1), panorama, ease(phase(progress, DRAW_END, OVERVIEW_START)))
-      );
-    } else if (progress >= OVERVIEW_END) {
+      const opening = ease(phase(run, OPENING_START, 1));
+      const following = mixCamera(initial, track(draw), entry);
+      follow(mixCamera(following, panorama, opening), delta);
+    } else if (progress < OVERVIEW_END) {
+      // La red completa es la protagonista: la cámara se queda quieta.
+      follow(panorama, delta);
+    } else {
+      // Cierre: solo acercamiento. Sin giro ni inclinación que distraigan.
       /** @type {Camera} */
       const final = {
         center: park,
         zoom: compact ? 16.4 : 17.1,
-        pitch: compact ? 28 : 40,
-        bearing: -12,
+        pitch: 0,
+        bearing: 0,
         pad: trackingPad(),
       };
       place(mixCamera(panorama, final, easeOut(phase(progress, OVERVIEW_END, 1))));
-    } else if (progress - OVERVIEW_START < 0.02) {
-      place(panorama);
     }
     for (const pin of pins) {
       const stop = stops.get(pin.id);
@@ -342,7 +353,7 @@ export function playConnectivityTour(map, host, pins, park) {
 
   function resize() {
     measure();
-    if (progress >= OVERVIEW_START && progress < OVERVIEW_END) applyCamera(map, panorama);
+    if (progress >= DRAW_END && progress < OVERVIEW_END) applyCamera(map, panorama);
   }
   map.on('resize', resize);
   frameId = requestAnimationFrame(tick);
