@@ -216,7 +216,6 @@ function createTimesView() {
       createElement('div', {
         className: 'entorno-times__intro',
         children: [
-          createTimesLabel('Explora las conexiones'),
           createElement('p', {
             className: 'entorno-times__hint',
             text: 'Selecciona un destino para visualizar su ruta.',

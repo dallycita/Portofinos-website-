@@ -692,11 +692,13 @@ button.entorno__legend-item {
   }
 }
 
-/* Invitación a usar la lista, discreta y siempre presente. */
+/* Invitación a usar la lista, discreta y siempre presente. Queda sola bajo el
+   tiempo, así que sube un poco: recupera el aire de la etiqueta retirada. */
 .entorno-times__intro {
   display: flex;
   flex-direction: column;
   gap: var(--space-2xs);
+  margin-top: calc(-1 * var(--space-2xs));
 }
 
 .entorno-times__hint {
