@@ -19,6 +19,8 @@ import { setupWarehousePanel } from '../components/warehouse-panel.js';
 import { setupComparator } from '../components/comparator.js';
 import { setupMapControls } from '../components/map-controls.js';
 import { setupCustomCursor } from '../animations/custom-cursor.js';
+import { setupMagneticButtons } from '../animations/magnetic-buttons.js';
+import { applyButtonLayers, createButton } from '../components/button.js';
 import { features } from '../config/features.js';
 import { legalNotice } from '../data/site-content.js';
 import { isWebglAvailable } from '../utils/webgl.js';
@@ -45,11 +47,13 @@ function createBar() {
     text: '← Volver al sitio',
     attrs: { href: '../' },
   });
-  const schedule = createElement('a', {
-    className: 'button button--primary experience__schedule',
-    text: 'Agendar visita',
-    attrs: { href: '../#contacto' },
-  });
+  const schedule = applyButtonLayers(
+    createElement('a', {
+      className: 'button button--primary experience__schedule',
+      attrs: { href: '../#contacto' },
+    }),
+    'Agendar visita'
+  );
 
   return createElement('header', {
     className: 'experience__bar',
@@ -75,11 +79,7 @@ function createNoWebglNotice() {
         className: 'experience__notice-text',
         text: 'Tu navegador no puede mostrar la experiencia 3D. Puedes ver el plano del parque en el sitio.',
       }),
-      createElement('a', {
-        className: 'button button--primary',
-        text: 'Volver al sitio',
-        attrs: { href: '../' },
-      }),
+      createButton({ label: 'Volver al sitio', href: '../' }),
     ],
   });
 }
@@ -98,6 +98,9 @@ async function initExperience() {
 
   if (features.customCursor) {
     setupCustomCursor();
+  }
+  if (features.magneticButtons) {
+    setupMagneticButtons();
   }
 
   if (!isWebglAvailable()) {

@@ -7,13 +7,8 @@
  * (esquema OpenMapTiles, sin clave) para que el mapa luzca en nuestro verde
  * profundo —como la referencia de Agrobex— en vez del mapa claro por defecto:
  * fondo verde, agua más oscura, red vial y límites en un verde apenas luminoso.
- * Las etiquetas aparecen **al acercar**: de lejos el mapa es puro trazado, para no
- * competir con el texto de la izquierda; al hacer zoom se nombran municipios,
- * aldeas y carreteras, como en un mapa de verdad, para que se pueda leer el
- * entorno del parque. Los marcadores del parque y sus destinos llevan su propia
- * etiqueta y siempre mandan sobre las del mapa. Los colores salen de
- * `tokens.css`; aquí se repiten como literales porque un estilo de MapLibre es
- * JSON puro y no lee variables CSS.
+ * Los trazos y sus etiquetas ganan opacidad a medida que aumenta el zoom. La
+ * red principal se distingue primero y deja paso a las conexiones y los nombres.
  *
  * @module map/green-style
  */
@@ -35,7 +30,7 @@ const LABEL_FONT_BOLD = ['Noto Sans Bold'];
  * Las teselas traen el nombre en varios idiomas; se prefiere el español y se
  * cae al alfabeto latino y al nombre local, para que nunca quede una etiqueta
  * vacía.
- * @type {import('maplibre-gl').DataDrivenPropertyValueSpecification<string>}
+ * @type {import('maplibre-gl').ExpressionSpecification}
  */
 const LABEL_NAME = [
   'coalesce',
@@ -64,6 +59,29 @@ const PALETTE = {
   boundary: '#2f6052', // límites administrativos
 };
 
+/** Clases de OpenMapTiles que forman la red principal. */
+const MAIN_ROADS = ['motorway', 'trunk', 'primary'];
+
+/**
+ * Funde una capa durante un tramo del zoom, con entrada y salida suaves.
+ * @param {number} start
+ * @param {number} end
+ * @param {number} opacity
+ * @param {number} [initial]
+ * @returns {import('maplibre-gl').ExpressionSpecification}
+ */
+function zoomReveal(start, end, opacity, initial = 0) {
+  return [
+    'interpolate',
+    ['cubic-bezier', 0.35, 0, 0.55, 1],
+    ['zoom'],
+    start,
+    initial,
+    end,
+    opacity,
+  ];
+}
+
 /**
  * Construye el estilo de mapa verde oscuro de Portofino.
  * @returns {import('maplibre-gl').StyleSpecification} Estilo listo para `new Map({ style })`.
@@ -89,7 +107,10 @@ export function createGreenStyle() {
         source: 'openmaptiles',
         'source-layer': 'landcover',
         filter: ['match', ['get', 'class'], ['farmland', 'grass'], true, false],
-        paint: { 'fill-color': PALETTE.farmland, 'fill-opacity': 0.5 },
+        paint: {
+          'fill-color': PALETTE.farmland,
+          'fill-opacity': zoomReveal(8.2, 10.1, 0.5, 0.12),
+        },
       },
       {
         id: 'bosque',
@@ -97,7 +118,10 @@ export function createGreenStyle() {
         source: 'openmaptiles',
         'source-layer': 'landcover',
         filter: ['==', ['get', 'class'], 'wood'],
-        paint: { 'fill-color': PALETTE.wood, 'fill-opacity': 0.6 },
+        paint: {
+          'fill-color': PALETTE.wood,
+          'fill-opacity': zoomReveal(7.8, 9.6, 0.6, 0.24),
+        },
       },
       {
         id: 'suelo-urbano',
@@ -111,7 +135,10 @@ export function createGreenStyle() {
           true,
           false,
         ],
-        paint: { 'fill-color': PALETTE.urban, 'fill-opacity': 0.72 },
+        paint: {
+          'fill-color': PALETTE.urban,
+          'fill-opacity': zoomReveal(8.7, 10.4, 0.72),
+        },
       },
       {
         id: 'suelo-industrial',
@@ -132,7 +159,7 @@ export function createGreenStyle() {
         type: 'fill',
         source: 'openmaptiles',
         'source-layer': 'park',
-        paint: { 'fill-color': PALETTE.park, 'fill-opacity': 0.45 },
+        paint: { 'fill-color': PALETTE.park, 'fill-opacity': zoomReveal(9.5, 11, 0.45) },
       },
       {
         id: 'agua',
@@ -146,10 +173,10 @@ export function createGreenStyle() {
         type: 'line',
         source: 'openmaptiles',
         'source-layer': 'waterway',
-        minzoom: 8,
+        minzoom: 7,
         paint: {
           'line-color': PALETTE.waterway,
-          'line-opacity': 0.6,
+          'line-opacity': zoomReveal(8, 9.4, 0.6),
           'line-width': ['interpolate', ['linear'], ['zoom'], 8, 0.3, 14, 1.2],
         },
       },
@@ -159,7 +186,10 @@ export function createGreenStyle() {
         source: 'openmaptiles',
         'source-layer': 'building',
         minzoom: 13,
-        paint: { 'fill-color': PALETTE.building, 'fill-opacity': 0.55 },
+        paint: {
+          'fill-color': PALETTE.building,
+          'fill-opacity': zoomReveal(13, 14.2, 0.55),
+        },
       },
       {
         id: 'limites',
@@ -169,7 +199,7 @@ export function createGreenStyle() {
         filter: ['<=', ['get', 'admin_level'], 6],
         paint: {
           'line-color': PALETTE.boundary,
-          'line-opacity': 0.45,
+          'line-opacity': zoomReveal(7.5, 8.8, 0.45, 0.19),
           'line-dasharray': [2, 2],
           'line-width': 0.6,
         },
@@ -180,9 +210,10 @@ export function createGreenStyle() {
         source: 'openmaptiles',
         'source-layer': 'transportation',
         filter: ['==', ['get', 'class'], 'rail'],
-        minzoom: 9,
+        minzoom: 8,
         paint: {
           'line-color': PALETTE.rail,
+          'line-opacity': zoomReveal(9, 10.2, 0.85),
           'line-width': ['interpolate', ['linear'], ['zoom'], 9, 0.25, 15, 0.8],
         },
       },
@@ -192,56 +223,94 @@ export function createGreenStyle() {
         source: 'openmaptiles',
         'source-layer': 'transportation',
         filter: ['match', ['get', 'class'], ['minor', 'service', 'track'], true, false],
-        minzoom: 10,
+        minzoom: 9,
         layout: { 'line-cap': 'round' },
         paint: {
           'line-color': PALETTE.roadMinor,
-          'line-opacity': 0.7,
+          'line-opacity': zoomReveal(9.5, 10.8, 0.7),
           'line-width': ['interpolate', ['linear'], ['zoom'], 10, 0.2, 16, 0.9],
         },
       },
       {
-        // Vías principales: trazo fino, sin halo, para un mapa delicado como la referencia.
+        id: 'vias-secundarias',
+        type: 'line',
+        source: 'openmaptiles',
+        'source-layer': 'transportation',
+        filter: ['match', ['get', 'class'], ['secondary', 'tertiary'], true, false],
+        minzoom: 7,
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: {
+          'line-color': PALETTE.roadMajor,
+          'line-opacity': zoomReveal(8.25, 9.8, 0.78),
+          'line-width': ['interpolate', ['linear'], ['zoom'], 8, 0.45, 10, 0.9, 14, 2],
+        },
+      },
+      {
         id: 'vias-mayores',
         type: 'line',
         source: 'openmaptiles',
         'source-layer': 'transportation',
-        filter: [
-          'match',
-          ['get', 'class'],
-          ['motorway', 'trunk', 'primary', 'secondary', 'tertiary'],
-          true,
-          false,
-        ],
+        filter: ['match', ['get', 'class'], MAIN_ROADS, true, false],
         layout: { 'line-cap': 'round', 'line-join': 'round' },
         paint: {
           'line-color': PALETTE.roadMajor,
-          // Las primarias/terciarias algo más tenues que autopistas y troncales.
-          'line-opacity': ['match', ['get', 'class'], ['motorway', 'trunk'], 1, 0.78],
-          'line-width': ['interpolate', ['linear'], ['zoom'], 6, 0.35, 10, 0.9, 14, 2],
+          'line-opacity': zoomReveal(7.6, 8.75, 1, 0.14),
+          'line-width': [
+            'interpolate',
+            ['linear'],
+            ['zoom'],
+            7.5,
+            0.5,
+            10,
+            1.16,
+            14,
+            2.2,
+          ],
         },
       },
-      // --- Etiquetas: solo al acercar, para que la vista general siga limpia ---
+      // Los nombres se funden después de que sus vías ya se distinguen.
       {
-        // Nombre de la carretera, siguiendo su trazo.
+        id: 'etiquetas-vias-principales',
+        type: 'symbol',
+        source: 'openmaptiles',
+        'source-layer': 'transportation_name',
+        filter: ['match', ['get', 'class'], MAIN_ROADS, true, false],
+        minzoom: 9,
+        layout: {
+          'symbol-placement': 'line',
+          'text-field': ['coalesce', LABEL_NAME, ['get', 'ref']],
+          'text-font': LABEL_FONT,
+          'text-size': ['interpolate', ['linear'], ['zoom'], 9.6, 10, 16, 12],
+          'text-letter-spacing': 0.04,
+          'symbol-spacing': 290,
+          'text-max-angle': 32,
+        },
+        paint: {
+          'text-color': PALETTE.labelRoad,
+          'text-opacity': zoomReveal(9.55, 10.45, 0.85),
+          'text-halo-color': PALETTE.labelHalo,
+          'text-halo-width': 1.4,
+        },
+      },
+      {
         id: 'etiquetas-vias',
         type: 'symbol',
         source: 'openmaptiles',
         'source-layer': 'transportation_name',
-        minzoom: 12,
+        filter: ['match', ['get', 'class'], MAIN_ROADS, false, true],
+        minzoom: 11,
         layout: {
           'symbol-placement': 'line',
           'text-field': LABEL_NAME,
           'text-font': LABEL_FONT,
           'text-size': ['interpolate', ['linear'], ['zoom'], 12, 9, 16, 12],
           'text-letter-spacing': 0.04,
-          // Repetido a lo largo de la vía: así se lee el nombre sin tener que
-          // seguir la carretera hasta encontrarlo.
           'symbol-spacing': 260,
           'text-max-angle': 32,
         },
         paint: {
           'text-color': PALETTE.labelRoad,
+          'text-opacity': zoomReveal(11.75, 13, 1),
           'text-halo-color': PALETTE.labelHalo,
           'text-halo-width': 1.4,
         },
@@ -252,7 +321,7 @@ export function createGreenStyle() {
         type: 'symbol',
         source: 'openmaptiles',
         'source-layer': 'place',
-        minzoom: 11,
+        minzoom: 10,
         filter: [
           'match',
           ['get', 'class'],
@@ -269,7 +338,7 @@ export function createGreenStyle() {
         },
         paint: {
           'text-color': PALETTE.label,
-          'text-opacity': 0.82,
+          'text-opacity': zoomReveal(10.65, 11.85, 0.82),
           'text-halo-color': PALETTE.labelHalo,
           'text-halo-width': 1.4,
         },
@@ -280,7 +349,7 @@ export function createGreenStyle() {
         type: 'symbol',
         source: 'openmaptiles',
         'source-layer': 'place',
-        minzoom: 8,
+        minzoom: 7,
         filter: ['match', ['get', 'class'], ['city', 'town'], true, false],
         layout: {
           'text-field': LABEL_NAME,
@@ -294,6 +363,7 @@ export function createGreenStyle() {
           'text-color': PALETTE.label,
           'text-halo-color': PALETTE.labelHalo,
           'text-halo-width': 1.6,
+          'text-opacity': zoomReveal(8.35, 9.65, 1),
         },
       },
     ],
