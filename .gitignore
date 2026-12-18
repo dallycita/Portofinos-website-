@@ -5,6 +5,9 @@ node_modules/
 dist/
 dist-ssr/
 
+# Grabaciones y capturas de revisión (se entregan al cliente, no se versionan)
+artifacts/
+
 # Logs
 *.log
 npm-debug.log*
