@@ -23,7 +23,7 @@ import { createNearbySection, setupNearby } from './sections/nearby.js';
 import { createSecuritySection } from './sections/security.js';
 import { createBenefitsSection, setupBenefits } from './sections/benefits.js';
 import { createProductLinesSection } from './sections/product-lines.js';
-import { createWarehousesSection } from './sections/warehouses.js';
+import { createWarehousesSection, setupLogisticDrawing } from './sections/warehouses.js';
 import { createContactSection } from './sections/contact.js';
 import { setupWarehousePanel } from './components/warehouse-panel.js';
 import { setupComparator } from './components/comparator.js';
@@ -42,12 +42,9 @@ import { setupScrollReveals } from './animations/scroll-reveals.js';
 import { setupParallax } from './animations/parallax.js';
 import { setupSplitHeadings } from './animations/split-headings.js';
 import { setupProductLinesReveal } from './animations/product-lines-reveal.js';
-import { setupWarehousesReveal } from './animations/warehouses-reveal.js';
-import { setupWarehousesCarousel } from './animations/warehouses-carousel.js';
 import { setupCounters } from './animations/counters.js';
 import { setupMagneticButtons } from './animations/magnetic-buttons.js';
 import { setupCardTilt } from './animations/card-tilt.js';
-import { setupHorizontalGallery } from './animations/horizontal-gallery.js';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { query } from './utils/dom.js';
 
@@ -137,12 +134,10 @@ function setupInteractions(header, hasSignature, continuousHero) {
     features.productLinesReveal,
     setupProductLinesReveal
   );
-  safeRun('entrada de bodegas', features.warehousesReveal, setupWarehousesReveal);
-  safeRun('arrastre de bodegas', features.warehousesCarousel, setupWarehousesCarousel);
+  safeRun('lámina Logistic', true, setupLogisticDrawing);
   safeRun('cifras animadas', features.animatedCounters, setupCounters);
   safeRun('botones magnéticos', features.magneticButtons, setupMagneticButtons);
   safeRun('tilt de tarjetas', features.warehouseTilt, setupCardTilt);
-  safeRun('galería horizontal', features.horizontalGallery, setupHorizontalGallery);
 }
 
 /**

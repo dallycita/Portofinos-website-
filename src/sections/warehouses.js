@@ -1,46 +1,169 @@
 // @ts-check
 
 /**
- * warehouses.js — Sección "Bodegas".
+ * warehouses.js — Sección «Bodegas», como lámina técnica de la línea Logistic.
  *
- * Muestra la cuadrícula de tarjetas de bodega de la Fase 2 y un resumen con el
- * total de metros cuadrados. El aviso legal obligatorio acompaña a los metrajes.
- * La interacción (panel lateral, comparador, tilt) se agrega en la Fase 4.
+ * En vez de una cuadrícula de tarjetas, la sección se lee como un plano: la
+ * nave dibujada con sus medidas acotadas, el cuadro de bodegas de la fase y
+ * las características de la línea. Los metrajes y las alturas salen de
+ * `data/warehouses.js`, y el aviso legal los acompaña.
  *
  * @module sections/warehouses
  */
 
 import { createElement } from '../utils/dom.js';
-import { createSectionHeading } from '../components/section-heading.js';
-import { createWarehouseCard } from '../components/warehouse-card.js';
 import { warehouses, phaseTwoSummary } from '../data/warehouses.js';
-import { legalNotice } from '../data/site-content.js';
+import { legalNotice, productLines } from '../data/site-content.js';
 import { formatSquareMeters } from '../utils/format.js';
+import { prefersReducedMotion } from '../utils/environment.js';
+import {
+  createLogisticDrawing,
+  createLogisticDetail,
+} from '../components/logistic-drawings.js';
 
-/**
- * Crea la línea de resumen de la fase (cantidad de bodegas y área total).
- * @returns {HTMLParagraphElement} Resumen de la fase.
- */
-function createPhaseSummary() {
-  const summary = createElement('p', { className: 'warehouses__summary' });
+const FEATURES = [
+  ['Almacenamiento en altura', 'Infraestructura optimizada para sistemas de racks.'],
+  ['Diseño modular', 'Posibilidad de unir unidades según las necesidades operativas.'],
+  ['Espacios adaptables', 'Oficinas, salas de ventas y servicios sanitarios.'],
+  ['Circulación y maniobras', 'Calles amplias para transporte pesado y plataformas.'],
+  ['Parqueo frontal', 'Áreas de estacionamiento frente a las bodegas.'],
+  ['Acceso a nivel de piso', 'Ingreso directo para tráileres y operaciones de carga.'],
+];
 
-  const count = createElement('strong', {
-    className: 'warehouses__summary-figure data-figure--condensed',
-    text: String(phaseTwoSummary.warehouseCount),
+/** @param {string} text */
+const label = (text) => createElement('p', { className: 'logistic__label', text });
+
+function createArchitecture() {
+  const specs = warehouses[0].specs;
+  const annotations = [
+    ['Altura libre al hombro', specs[0].value.replace('.00', '')],
+    ['Altura a cumbrera', specs[1].value.replace('.00', '')],
+    ['Acceso a tráiler', specs[2].value],
+  ];
+
+  return createElement('figure', {
+    className: 'logistic__architecture',
+    children: [
+      createLogisticDrawing(),
+      createElement('figcaption', {
+        className: 'logistic__annotations',
+        children: [
+          createElement('dl', {
+            className: 'logistic__measurements',
+            children: annotations.map(([name, value], i) =>
+              createElement('div', {
+                className: 'logistic__measurement',
+                attrs: { 'data-note': String(i + 1) },
+                children: [
+                  createElement('dt', {
+                    children: [
+                      createElement('span', {
+                        className: 'logistic__note-key',
+                        attrs: { 'aria-hidden': 'true' },
+                        text: ['A', 'B', 'C'][i],
+                      }),
+                      name,
+                    ],
+                  }),
+                  createElement('dd', { text: value }),
+                ],
+              })
+            ),
+          }),
+        ],
+      }),
+    ],
   });
-  const total = createElement('strong', {
-    className: 'warehouses__summary-figure data-figure--condensed',
-    text: formatSquareMeters(phaseTwoSummary.totalAreaSquareMeters),
-  });
+}
 
-  summary.append(
-    `${phaseTwoSummary.phaseLabel}: `,
-    count,
-    ' bodegas, ',
-    total,
-    ' en total.'
+function createDistribution() {
+  const units = createElement('ol', {
+    className: 'logistic__units',
+    children: warehouses.map((unit) =>
+      createElement('li', {
+        className: 'logistic__unit',
+        children: [
+          label(unit.name),
+          createElement('p', {
+            className: 'logistic__unit-area',
+            text: formatSquareMeters(unit.areaSquareMeters),
+          }),
+        ],
+      })
+    ),
+  });
+  units.style.setProperty(
+    '--logistic-units',
+    warehouses.map(({ areaSquareMeters }) => `minmax(0, ${areaSquareMeters}fr)`).join(' ')
   );
-  return summary;
+
+  const available = warehouses.filter(({ status }) => status === 'available').length;
+  const year = productLines
+    .find(({ id }) => id === 'logistic')
+    ?.status.match(/\b\d{4}\b/)?.[0];
+
+  return createElement('div', {
+    className: 'logistic__distribution',
+    children: [
+      createElement('div', {
+        className: 'logistic__total',
+        children: [
+          createElement('h3', {
+            className: 'logistic__label',
+            text: 'Distribución de unidades',
+          }),
+          createElement('p', {
+            className: 'logistic__total-area',
+            children: [
+              createElement('span', {
+                className: 'logistic__total-value',
+                text: formatSquareMeters(phaseTwoSummary.totalAreaSquareMeters),
+              }),
+            ],
+          }),
+          createElement('p', {
+            className: 'logistic__secondary',
+            text: 'Superficie total',
+          }),
+        ],
+      }),
+      units,
+      createElement('div', {
+        className: 'logistic__availability',
+        children: [
+          createElement('p', { text: `${available} unidades disponibles` }),
+          createElement('p', {
+            text: year ? `Renta · Entrega estimada ${year}` : 'Renta',
+          }),
+        ],
+      }),
+      createElement('p', { className: 'logistic__legal', text: legalNotice }),
+    ],
+  });
+}
+
+function createFeatures() {
+  return createElement('div', {
+    className: 'logistic__features',
+    children: [
+      createElement('h3', {
+        className: 'logistic__label',
+        text: 'Características constructivas',
+      }),
+      createElement('ul', {
+        className: 'logistic__feature-list',
+        children: FEATURES.map(([title, description], index) =>
+          createElement('li', {
+            children: [
+              createLogisticDetail(index),
+              createElement('h4', { text: title }),
+              createElement('p', { text: description }),
+            ],
+          })
+        ),
+      }),
+    ],
+  });
 }
 
 /**
@@ -50,42 +173,71 @@ function createPhaseSummary() {
  * document.querySelector('#contenido')?.append(createWarehousesSection());
  */
 export function createWarehousesSection() {
-  const heading = createSectionHeading({
-    eyebrow: 'Bodegas',
-    title: 'Cuatro bodegas',
-    titleAccent: 'disponibles',
-    id: 'bodegas-title',
-    intro:
-      'Metrajes confirmados de la Fase 2. Las especificaciones técnicas de cada bodega se entregan con la ficha a solicitud.',
-  });
-
-  // Región desplazable: `tabindex` la hace alcanzable para recorrerla con las
-  // flechas del teclado, no solo con el ratón o el dedo.
-  const grid = createElement('ul', {
-    className: 'warehouses__grid',
-    attrs: {
-      tabindex: '0',
-      role: 'group',
-      'aria-label': 'Catálogo de bodegas, se desplaza en horizontal',
-    },
-    children: warehouses.map((warehouse, index) =>
-      createElement('li', {
-        className: 'warehouses__item',
-        children: [createWarehouseCard(warehouse, index)],
-      })
-    ),
-  });
-
-  const legal = createElement('p', { className: 'warehouses__legal', text: legalNotice });
-
-  const inner = createElement('div', {
-    className: 'container',
-    children: [heading, createPhaseSummary(), grid, legal],
-  });
-
   return createElement('section', {
-    className: 'section section--surface warehouses',
+    className: 'logistic',
     attrs: { id: 'bodegas', 'aria-labelledby': 'bodegas-title' },
-    children: [inner],
+    children: [
+      createElement('div', {
+        className: 'container',
+        children: [
+          createElement('header', {
+            className: 'logistic__header',
+            children: [
+              createElement('div', {
+                children: [label('Bodegas Logistic'), label('Fase 02')],
+              }),
+              createElement('h2', {
+                attrs: { id: 'bodegas-title' },
+                children: [
+                  'Infraestructura para ',
+                  createElement('em', { text: 'grandes operaciones.' }),
+                ],
+              }),
+            ],
+          }),
+          createArchitecture(),
+          createDistribution(),
+          createFeatures(),
+        ],
+      }),
+    ],
+  });
+}
+
+/**
+ * Marca un bloque de la lámina cuando entra en pantalla, una sola vez.
+ * @param {string} className - Clase del bloque.
+ * @param {string} finalClass - Sufijo del modificador que lo deja dibujado.
+ * @param {IntersectionObserverInit} options - Umbral y márgenes del observador.
+ * @returns {void}
+ */
+function revealLogisticOnce(className, finalClass, options) {
+  const element = document.querySelector(`.${className}`);
+  if (!element) return;
+  element.classList.add(`${className}--prepared`);
+  const observer = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return;
+    element.classList.add(`${className}--${finalClass}`);
+    observer.disconnect();
+  }, options);
+  observer.observe(element);
+}
+
+/**
+ * Dibuja la lámina al llegar a ella.
+ *
+ * Con `prefers-reduced-motion` no hace nada: el dibujo ya está completo en su
+ * estado de reposo, así que no hay nada que esperar.
+ *
+ * @returns {void}
+ * @example
+ * setupLogisticDrawing();
+ */
+export function setupLogisticDrawing() {
+  if (prefersReducedMotion() || typeof IntersectionObserver === 'undefined') return;
+  revealLogisticOnce('logistic__architecture', 'drawn', { threshold: 0.16 });
+  revealLogisticOnce('logistic__distribution', 'revealed', {
+    threshold: 0.2,
+    rootMargin: '0px 0px -13% 0px',
   });
 }
