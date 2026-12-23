@@ -7,6 +7,7 @@ import {
   MASTERPLAN_CAMERA,
   MASTERPLAN_IMAGE,
   MASTERPLAN_PHASES,
+  MASTERPLAN_PHONE_SPAN,
 } from '../data/masterplan.js';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -14,7 +15,11 @@ gsap.registerPlugin(ScrollTrigger);
 const SCRUB_SECONDS = 0.7;
 const SCROLL_DISTANCE = { wide: 3, compact: 2.35 };
 const COMPACT_VIEW = '(max-width: 64rem) and (orientation: portrait)';
+/** En teléfono el encuadre se mide por el ancho de la toma, no por cobertura. */
+const PHONE_VIEW = '(max-width: 40rem) and (orientation: portrait)';
 const LINK_REVEAL_AT = 0.885;
+/** Aire mínimo entre un rótulo de fase y el bloque editorial, en píxeles. */
+const LABEL_CLEARANCE = 10;
 
 /**
  * Revela de arriba abajo el rótulo, las líneas y los datos de un capítulo.
@@ -120,14 +125,17 @@ export function setupMasterplanScroll() {
     {
       motion: '(prefers-reduced-motion: no-preference)',
       compact: COMPACT_VIEW,
+      phone: PHONE_VIEW,
     },
     (context) => {
       if (!context.conditions?.motion) {
         return;
       }
 
+      const overviewChapter = section.querySelector('.masterplan__chapter--overview');
       const compact = window.matchMedia(COMPACT_VIEW).matches;
-      const layout = compact ? 'compact' : 'focus';
+      const phone = window.matchMedia(PHONE_VIEW).matches;
+      const layout = phone ? 'phone' : compact ? 'compact' : 'focus';
       const camera = { ...MASTERPLAN_CAMERA.entry[layout] };
       const {
         width: mediaWidth,
@@ -139,8 +147,9 @@ export function setupMasterplanScroll() {
       let viewport = {
         width: 0,
         height: 0,
-        coverScale: 1,
+        baseScale: 1,
         labelMargin: 20,
+        labelFloor: Infinity,
         labels: [{ width: 0, height: 0 }],
       };
       let linkActive = false;
@@ -150,7 +159,7 @@ export function setupMasterplanScroll() {
       const releaseVideo = setupMasterplanVideo(video, stage);
 
       const draw = () => {
-        const scale = viewport.coverScale * camera.scale;
+        const scale = viewport.baseScale * camera.scale;
         const minX = viewport.width - (frameLeft + frameWidth) * scale;
         const maxX = -frameLeft * scale;
         const minY = viewport.height - frameHeight * scale;
@@ -177,7 +186,11 @@ export function setupMasterplanScroll() {
           );
           const labelY = Math.max(
             bounds.height,
-            Math.min(viewport.height - bounds.height, y + tag.y * scale)
+            Math.min(
+              viewport.height - bounds.height,
+              viewport.labelFloor,
+              y + tag.y * scale
+            )
           );
           const connection =
             pointX < labelX + bounds.width / 2 ? labelX : labelX + bounds.width;
@@ -210,8 +223,19 @@ export function setupMasterplanScroll() {
         viewport = {
           width,
           height,
-          coverScale: Math.max(width / frameWidth, height / frameHeight),
+          // En teléfono manda el ancho de la toma; en el resto, la cobertura.
+          baseScale: phone
+            ? width / MASTERPLAN_PHONE_SPAN
+            : Math.max(width / frameWidth, height / frameHeight),
           labelMargin: gsap.utils.clamp(20, 68, width * 0.048),
+          // En teléfono el rótulo nunca baja al bloque editorial: por encima de
+          // él hay sitio y la línea de guía sigue uniéndolo con su nave.
+          labelFloor:
+            phone && overviewChapter
+              ? overviewChapter.getBoundingClientRect().top -
+                stage.getBoundingClientRect().top -
+                LABEL_CLEARANCE
+              : Infinity,
           labels: labels.map((label) => ({
             width: label.offsetWidth,
             height: label.offsetHeight,

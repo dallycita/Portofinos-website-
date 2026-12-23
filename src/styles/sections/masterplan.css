@@ -383,6 +383,89 @@
   .masterplan--animated .masterplan__chapter {
     width: min(94%, 32rem);
   }
+
+  .masterplan--animated
+    :is(
+      .masterplan__eyebrow,
+      .masterplan__status,
+      .masterplan__facts dt,
+      .masterplan__link
+    ) {
+    text-shadow:
+      0 1px 2px var(--color-green-deep),
+      0 1px 5px var(--color-green-deep);
+  }
+}
+
+/* ===================================================================
+   Masterplan en teléfono.
+
+   El encuadre ya no cubre la pantalla entera: enseña las dos fases de
+   extremo a extremo y deja la holgura abajo, justo donde vive el bloque
+   editorial. La toma se disuelve en el verde corporativo en lugar de
+   terminar en un filo, y la etiqueta y el indicador bajan a su propia
+   línea para no competir con la información comercial.
+   =================================================================== */
+@media (max-width: 40rem) and (orientation: portrait) {
+  /* El borde inferior de la toma se funde con el verde de la sección.
+     El corte queda dentro del fotograma útil (788 de 900 px). */
+  .masterplan--animated .masterplan__plane {
+    mask-image: linear-gradient(to bottom, #000 76%, transparent 87%);
+    -webkit-mask-image: linear-gradient(to bottom, #000 76%, transparent 87%);
+  }
+
+  /* Respaldo de lectura: llega a verde pleno en la base, sin ensombrecer
+     la arquitectura, que vive en la mitad alta de la pantalla. */
+  .masterplan--animated .masterplan__scene::after {
+    height: min(54%, 30rem);
+    background: linear-gradient(
+      to top,
+      color-mix(in srgb, var(--color-green-deep) 88%, transparent),
+      color-mix(in srgb, var(--color-green-deep) 46%, transparent) 52%,
+      transparent
+    );
+  }
+
+  /* Aire suficiente entre el enlace y la línea de la etiqueta. */
+  .masterplan--animated .masterplan__chapters {
+    padding-bottom: calc(clamp(5.6rem, 13svh, 7.5rem) + env(safe-area-inset-bottom));
+  }
+
+  .masterplan--animated .masterplan__caption {
+    bottom: calc(clamp(1.5rem, 5svh, 3rem) + 0.7rem + env(safe-area-inset-bottom));
+  }
+
+  .masterplan--animated .masterplan__progress {
+    bottom: calc(clamp(1.5rem, 5svh, 3rem) + env(safe-area-inset-bottom));
+  }
+}
+
+/* Teléfonos de poca altura: el capítulo de la Fase 02 es el más largo y, sin
+   ceder un poco, trepa hasta el rótulo de la nave. Se ciñe su ritmo, no su
+   contenido: siguen la entrega, la modalidad y el enlace. */
+@media (max-width: 40rem) and (orientation: portrait) and (max-height: 44rem) {
+  .masterplan--animated .masterplan__heading {
+    font-size: clamp(2rem, 1.4rem + 3.4vw, 2.55rem);
+  }
+
+  .masterplan--animated .masterplan__description,
+  .masterplan--animated .masterplan__facts {
+    margin-top: var(--space-sm);
+  }
+
+  /* El bloque sube más en estas pantallas: el respaldo sube con él y arranca
+     con un velo mínimo, el justo para que el encabezado dorado se lea sobre
+     una cubierta clara sin apagar la nave. */
+  .masterplan--animated .masterplan__scene::after {
+    height: 86%;
+    background: linear-gradient(
+      to top,
+      color-mix(in srgb, var(--color-green-deep) 88%, transparent),
+      color-mix(in srgb, var(--color-green-deep) 54%, transparent) 46%,
+      color-mix(in srgb, var(--color-green-deep) 20%, transparent) 78%,
+      transparent
+    );
+  }
 }
 
 @media (max-width: 48rem) {
