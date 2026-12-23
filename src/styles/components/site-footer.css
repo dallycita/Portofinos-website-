@@ -50,8 +50,10 @@
 }
 
 .site-footer__value {
+  min-inline-size: 0;
   color: var(--color-silver);
   text-align: right;
+  overflow-wrap: anywhere;
 }
 
 .site-footer__legal {
@@ -73,5 +75,10 @@
   .site-footer__details {
     min-width: 0;
     width: 100%;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .site-footer__datum {
+    gap: var(--space-sm);
   }
 }

@@ -124,6 +124,7 @@
 
   /* Altura del menú fijo, usada para compensar el scroll con anclas */
   --header-height: 4.5rem;
+  --touch-target: 2.75rem;
 
   /* Capas (z-index con nombre, sin números mágicos dispersos) */
   --z-header: 100;

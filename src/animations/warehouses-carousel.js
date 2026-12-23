@@ -36,10 +36,11 @@ export function setupWarehousesCarousel() {
     return;
   }
 
-  const track = document.querySelector('.warehouses__grid');
-  if (!(track instanceof HTMLElement)) {
+  const grid = document.querySelector('.warehouses__grid');
+  if (!(grid instanceof HTMLElement)) {
     return;
   }
+  const track = grid;
 
   let pointerId = /** @type {number | null} */ (null);
   let startX = 0;
