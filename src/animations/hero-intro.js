@@ -38,6 +38,21 @@ const FONT_WAIT_MS = 900;
 /** Espera máxima por el preloader antes de animar igual, en milisegundos. */
 const CURTAIN_WAIT_MS = 2400;
 
+/**
+ * En teléfono la portada tiene otra composición y otra entrada: los bloques
+ * aparecen enteros, escalonados, desde el CSS (ver `hero.css`). Esta secuencia
+ * —titular partido en líneas con máscara— es la de escritorio y tablet.
+ */
+const PHONE_VIEWPORT = '(max-width: 40rem)';
+
+/**
+ * Indica si la portada debe usar la entrada de teléfono.
+ * @returns {boolean} `true` en teléfono.
+ */
+function isPhone() {
+  return window.matchMedia(PHONE_VIEWPORT).matches;
+}
+
 /** Desplazamiento inicial de la ficha de datos, en píxeles. */
 const PANEL_OFFSET_Y = 26;
 
@@ -109,6 +124,7 @@ export function addHeroIntro(
   pace = 1,
   panelStart = start + PANEL_START
 ) {
+  if (isPhone()) return;
   const title = /** @type {HTMLElement | null} */ (
     document.querySelector('.hero__title')
   );
@@ -162,7 +178,7 @@ export function addHeroIntro(
  */
 export function setupHeroIntro() {
   const content = document.querySelector('.hero__content');
-  if (!content || prefersReducedMotion()) {
+  if (!content || prefersReducedMotion() || isPhone()) {
     return;
   }
   content.classList.add('hero__content--preparing');

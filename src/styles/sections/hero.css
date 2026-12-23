@@ -248,7 +248,7 @@
   color: var(--color-white);
 }
 
-@media (max-width: 48rem) {
+@media (max-width: 48rem), (max-width: 64rem) and (orientation: portrait) {
   .hero__title-accent {
     white-space: normal;
     margin-left: clamp(1.5rem, 10vw, 6rem);
@@ -364,7 +364,7 @@
 /* Móvil/tablet angosta: la superposición absoluta no cabe, así que título y
    ficha se apilan en flujo normal, sin solaparse. Va al FINAL del archivo para
    ganar a las reglas base (posicionadas) de .hero__title y .hero__panel. */
-@media (max-width: 48rem) {
+@media (max-width: 48rem), (max-width: 64rem) and (orientation: portrait) {
   .hero__content {
     position: relative;
     inset: auto;
@@ -378,6 +378,9 @@
   .hero__title {
     position: static;
     max-width: none;
+    text-shadow:
+      0 2px 6px var(--color-green-deep),
+      0 3px 24px var(--overlay-scrim);
   }
   .hero__panel {
     position: static;
@@ -385,6 +388,7 @@
     max-width: none;
     min-width: 0;
     padding: var(--space-md) var(--space-lg);
+    background-color: var(--overlay-header);
   }
 }
 
@@ -397,11 +401,20 @@
 
 @media (max-width: 40rem) and (max-height: 42rem) {
   .hero--cinematic .hero__content {
-    padding-top: max(8.75rem, calc(var(--header-height) + var(--space-2xl)));
+    gap: var(--space-md);
+    padding-top: max(7rem, calc(var(--header-height) + var(--space-lg)));
+  }
+
+  .hero--cinematic :is(.hero__labels, .hero__lead) {
+    margin-bottom: var(--space-md);
+  }
+
+  .hero--cinematic .hero__actions {
+    gap: var(--space-sm);
   }
 }
 
-@media (min-width: 48.001rem) and (max-width: 70rem) and (max-height: 50rem) {
+@media (min-width: 48.001rem) and (max-width: 70rem) and (max-height: 50rem) and (orientation: landscape) {
   .hero--cinematic .hero__panel {
     width: min(60%, 35rem);
   }
@@ -410,5 +423,346 @@
 @media (min-width: 48.001rem) and (max-height: 46rem) {
   .hero--cinematic .hero__inner {
     min-height: 46rem;
+  }
+}
+
+@media (max-height: 35rem) and (orientation: landscape) {
+  .hero--cinematic .hero__inner {
+    min-height: 100svh;
+  }
+
+  .hero--cinematic .hero__content {
+    position: relative;
+    inset: auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    align-content: end;
+    align-items: center;
+    gap: var(--space-md);
+    min-height: 100svh;
+    padding-block: max(6.75rem, calc(var(--header-height) + var(--space-lg)))
+      var(--space-sm);
+  }
+
+  .hero--cinematic .hero__title,
+  .hero--cinematic .hero__panel {
+    position: static;
+    width: auto;
+    max-width: none;
+    min-width: 0;
+  }
+
+  .hero--cinematic .hero__title {
+    font-size: clamp(1.85rem, 5.1vw, 3.75rem);
+    text-shadow:
+      0 2px 6px var(--color-green-deep),
+      0 3px 24px var(--overlay-scrim);
+  }
+
+  .hero--cinematic .hero__title-accent {
+    margin-left: 0.35em;
+    white-space: normal;
+  }
+
+  .hero--cinematic .hero__panel {
+    padding: var(--space-sm) var(--space-md);
+    background-color: var(--overlay-header);
+  }
+
+  .hero--cinematic :is(.hero__labels, .hero__lead) {
+    margin-bottom: var(--space-sm);
+  }
+
+  .hero--cinematic .hero__labels {
+    flex-wrap: wrap;
+    gap: var(--space-2xs);
+    padding-bottom: var(--space-xs);
+  }
+
+  .hero--cinematic .hero__actions {
+    gap: var(--space-xs);
+  }
+
+  .hero--cinematic .hero__actions .button {
+    min-height: var(--touch-target);
+    padding: var(--space-xs) var(--space-sm);
+  }
+
+  .hero--cinematic .hero__playback {
+    top: auto;
+    bottom: var(--space-sm);
+  }
+}
+
+@media (max-height: 22rem) and (orientation: landscape) {
+  .hero--cinematic .hero__content {
+    align-items: start;
+  }
+
+  .hero--cinematic .hero__title {
+    align-self: start;
+    margin-top: var(--space-md);
+  }
+
+  .hero--cinematic .hero__panel {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .hero--cinematic .hero__actions {
+    order: -1;
+    margin-bottom: var(--space-sm);
+  }
+
+  .hero--cinematic .hero__actions .button {
+    padding-inline: var(--space-xs);
+  }
+}
+
+/* ===================================================================
+   Portada de teléfono: una sola composición cinematográfica.
+
+   El video deja de ser un fondo a pantalla completa con una ficha
+   encima: ocupa una superficie propia en lo alto, se funde con el
+   verde corporativo y el texto continúa debajo, sobre ese verde. No
+   hay tarjeta, ni cristal, ni bloque flotante; es una sola pieza que
+   se lee de arriba abajo.
+   =================================================================== */
+@media (max-width: 40rem) {
+  .hero,
+  .hero--cinematic {
+    display: block;
+    grid-template-columns: none;
+    grid-template-rows: none;
+    min-height: 0;
+    overflow: clip;
+    /* Verde sólido: el degradado del video termina exactamente en este tono. */
+    background: var(--color-green);
+  }
+
+  .hero {
+    /* Superficie audiovisual. La barra flota sobre su parte alta. */
+    --hero-media-height: clamp(20rem, 42svh, 23.5rem);
+  }
+
+  .hero__media,
+  .hero--cinematic .hero__media {
+    position: absolute;
+    inset: 0 0 auto;
+    grid-area: auto;
+    height: var(--hero-media-height);
+  }
+
+  /* Encuadre: con una superficie casi cuadrada el recorte deja de magnificar
+     la nave y se vuelven a leer fachada, ventanales y perspectiva. */
+  .hero__image,
+  .hero__video {
+    object-position: 58% 46%;
+  }
+
+  /* Del video al verde, sin corte horizontal: empieza imperceptible y termina
+     en la misma superficie sólida que sigue debajo. */
+  .hero--cinematic .hero__media::after,
+  .hero__media::after {
+    position: absolute;
+    inset: auto 0 0;
+    height: 58%;
+    content: '';
+    background: linear-gradient(
+      to bottom,
+      rgb(16 61 47 / 0),
+      rgb(16 61 47 / 0.35) 46%,
+      rgb(16 61 47 / 0.82) 76%,
+      var(--color-green)
+    );
+    pointer-events: none;
+  }
+
+  .hero__foreground,
+  .hero--cinematic .hero__foreground {
+    position: relative;
+    grid-area: auto;
+    padding-top: var(--hero-media-height);
+  }
+
+  .hero__inner {
+    min-height: 0;
+  }
+
+  .hero__content,
+  .hero--cinematic .hero__content {
+    position: relative;
+    inset: auto;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+    min-height: 0;
+    /* El degradado ya entrega el verde sólido: media línea basta para que el
+       encabezado comercial siga al video sin un escalón de aire. */
+    padding-block: var(--space-2xs) var(--space-2xl);
+    padding-inline: var(--gutter);
+  }
+
+  /* La ficha deja de ser un contenedor: sus bloques pasan a ser hermanos del
+     titular, de modo que el orden editorial es etiqueta, titular, texto y
+     acciones sin tocar el marcado. */
+  .hero__panel,
+  .hero--cinematic .hero__panel {
+    display: contents;
+  }
+
+  .hero__labels {
+    order: 1;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: var(--space-xs) var(--space-md);
+    padding-bottom: var(--space-sm);
+    margin-bottom: 0;
+    border-bottom: 1px solid color-mix(in srgb, var(--color-gold-brand) 38%, transparent);
+  }
+
+  /* En teléfono sobra el rótulo de fase: ya lo cuenta el Masterplan. Queda la
+     ubicación como único encabezado editorial, en dorado y con su icono. */
+  .hero__eyebrow {
+    display: none;
+  }
+
+  .hero__eyebrow-alt {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    text-align: left;
+    color: var(--color-champagne);
+  }
+
+  /* Icono de ubicación de trazo fino, el mismo de la ficha de contacto.
+     Va como máscara para no tocar el marcado del hero. */
+  .hero__eyebrow-alt::before {
+    flex-shrink: 0;
+    width: 0.875rem;
+    height: 0.875rem;
+    background-color: currentcolor;
+    content: '';
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.6'%3E%3Cpath d='M12 22s7-6.3 7-12a7 7 0 1 0-14 0c0 5.7 7 12 7 12z'/%3E%3Ccircle cx='12' cy='10' r='2.5'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.6'%3E%3Cpath d='M12 22s7-6.3 7-12a7 7 0 1 0-14 0c0 5.7 7 12 7 12z'/%3E%3Ccircle cx='12' cy='10' r='2.5'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+  }
+
+  .hero__title,
+  .hero--cinematic .hero__title {
+    position: static;
+    order: 2;
+    max-width: 16ch;
+    margin: 0;
+    font-size: clamp(2.25rem, 1.1rem + 7.4vw, 3.25rem);
+    line-height: 0.96;
+    /* Sobre verde sólido no hace falta halo: el contraste ya es suficiente. */
+    text-shadow: none;
+  }
+
+  .hero__title-accent,
+  .hero--cinematic .hero__title-accent {
+    margin-left: 0;
+    white-space: normal;
+  }
+
+  .hero__lead {
+    order: 3;
+    margin-bottom: 0;
+    color: var(--color-button-ivory);
+    font-size: var(--text-sm);
+    line-height: var(--leading-relaxed, 1.65);
+  }
+
+  .hero__actions,
+  .hero--cinematic .hero__actions {
+    order: 4;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-sm);
+    margin-top: var(--space-2xs);
+  }
+
+  /* Acción principal: dorado a todo el ancho, con su flecha diagonal. */
+  .hero__actions .button--primary {
+    justify-content: center;
+    width: 100%;
+    min-height: 3rem;
+    border-radius: var(--radius-md);
+  }
+
+  /* Acción secundaria: enlace editorial en marfil, no un segundo botón.
+     Centrado bajo la acción principal, para que ambas compartan eje. */
+  .hero__actions .button--secondary,
+  .hero--cinematic .hero__actions .button--secondary {
+    justify-content: center;
+    width: 100%;
+    min-height: var(--touch-target);
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    color: var(--color-button-ivory);
+  }
+
+  /* La flecha viaja dentro del rótulo, en sus dos filas, para que el relevo
+     del botón la lleve consigo y ambas midan lo mismo. El `::after` del botón
+     ya está ocupado por el subrayado de interacción. */
+  .hero__actions .button .button__letters::after {
+    content: '↗';
+    margin-left: 0.55em;
+    font-size: 0.9em;
+    line-height: 1;
+  }
+
+  .hero__actions .button--secondary .button__letters::after {
+    content: '→';
+  }
+
+  /* En teléfono la superficie del video se deja limpia: sin control encima.
+     El `:not([hidden])` iguala la especificidad de la regla que lo muestra. */
+  .hero__playback,
+  .hero__playback:not([hidden]),
+  .hero--cinematic .hero__playback {
+    display: none;
+  }
+
+  /* --- Entrada editorial: bloques enteros, escalonados, una vez por carga --- */
+  @media (prefers-reduced-motion: no-preference) {
+    .hero__labels,
+    .hero__title,
+    .hero__lead,
+    .hero__actions {
+      animation: hero-block-in 950ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .hero__labels {
+      animation-delay: 150ms;
+    }
+
+    .hero__title {
+      animation-delay: 300ms;
+    }
+
+    .hero__lead {
+      animation-delay: 450ms;
+    }
+
+    .hero__actions {
+      animation-delay: 600ms;
+    }
+  }
+}
+
+@keyframes hero-block-in {
+  from {
+    opacity: 0;
+    transform: translateY(11px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
   }
 }
