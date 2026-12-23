@@ -58,6 +58,11 @@ const FOLLOW_TAU_MS = 240;
 const MARKER_ROOM = 46;
 /** Parte de la ruta que se ve mientras la cámara acompaña al trazo. */
 const VISIBLE_SHARE = 0.33;
+/**
+ * En teléfono el mapa es una franja baja: el seguimiento encuadra por el lado
+ * corto para que el trazo no se salga por arriba y por abajo.
+ */
+const PHONE_FOLLOW_RATIO = 1.2;
 /** Límites del acercamiento de seguimiento: ni una vista mundial ni una lupa. */
 const FOLLOW_ZOOM_MIN = 8.4;
 const FOLLOW_ZOOM_MAX = 13.8;
@@ -127,6 +132,8 @@ export function createRouteExplorer({ map, host, park, generalPins = [] }) {
   const ivory = getComputedStyle(host).getPropertyValue('--color-button-ivory').trim();
   const gold = getComputedStyle(host).getPropertyValue('--color-gold-brand').trim();
   const integrated = () => Boolean(host.closest('.entorno--integrated'));
+  /** La composición de teléfono conserva la coreografía de cámara completa. */
+  const phone = () => Boolean(host.closest('.entorno--compass'));
 
   map.addSource(ROUTE_SOURCE, {
     type: 'geojson',
@@ -194,6 +201,7 @@ export function createRouteExplorer({ map, host, park, generalPins = [] }) {
   }
 
   let compact = false;
+  let phoneLayout = false;
   let left = 0;
 
   /** Márgenes compartidos por las etapas que siguen al trazo. */
@@ -203,6 +211,7 @@ export function createRouteExplorer({ map, host, park, generalPins = [] }) {
     const wide = host.clientWidth >= 768 && !integrated();
     const panel = host.parentElement?.querySelector('.entorno__overlay');
     compact = !wide || !panel;
+    phoneLayout = phone();
     const margin = Math.min(64, host.clientWidth * 0.1);
     left = compact
       ? 0
@@ -229,13 +238,18 @@ export function createRouteExplorer({ map, host, park, generalPins = [] }) {
       route.bounds.getNorthEast()
     );
     bounds.extend(park);
+    // En teléfono el mapa es bajo y los controles de zoom ocupan su esquina
+    // superior derecha: se reserva aire arriba y a la derecha para que ningún
+    // marcador quede debajo de ellos.
     const fitted = map.cameraForBounds(bounds, {
-      padding: {
-        top: integrated() ? 36 : 54 + MARKER_ROOM,
-        bottom: integrated() ? 27 : 64 + MARKER_ROOM,
-        left: integrated() ? margin : (compact ? margin : 0) + MARKER_ROOM,
-        right: integrated() ? margin + 24 : margin + MARKER_ROOM,
-      },
+      padding: phoneLayout
+        ? { top: 54, bottom: 46, left: margin, right: margin + 34 }
+        : {
+            top: integrated() ? 36 : 54 + MARKER_ROOM,
+            bottom: integrated() ? 27 : 64 + MARKER_ROOM,
+            left: integrated() ? margin : (compact ? margin : 0) + MARKER_ROOM,
+            right: integrated() ? margin + 24 : margin + MARKER_ROOM,
+          },
       maxZoom: 13.5,
     });
     const center = fitted?.center;
@@ -260,7 +274,9 @@ export function createRouteExplorer({ map, host, park, generalPins = [] }) {
    * @returns {number} Nivel de zoom del seguimiento.
    */
   function followZoom(path) {
-    const available = Math.max(240, host.clientWidth - (compact ? 0 : left));
+    const available = phoneLayout
+      ? Math.min(host.clientWidth, host.clientHeight * PHONE_FOLLOW_RATIO)
+      : Math.max(240, host.clientWidth - (compact ? 0 : left));
     const span = Math.max(path.length * VISIBLE_SHARE, 1e-6);
     const zoom = Math.log2(available / (TILE_SIZE * span));
     return Math.min(FOLLOW_ZOOM_MAX, Math.max(FOLLOW_ZOOM_MIN, zoom));
@@ -421,7 +437,7 @@ export function createRouteExplorer({ map, host, park, generalPins = [] }) {
     // Los márgenes del mapa se ponen al día con el panel ANTES de medir, para
     // que el encuadre que devuelve `framing` sea el que de verdad se aplica.
     const from = {
-      ...((integratedLayout ? null : settledCamera) ?? readCamera(map)),
+      ...((integratedLayout && !phoneLayout ? null : settledCamera) ?? readCamera(map)),
       pad: trackingPad(),
     };
     place(from);
@@ -429,7 +445,9 @@ export function createRouteExplorer({ map, host, park, generalPins = [] }) {
     const target = framing(route);
     const reduced = prefersReducedMotion();
     tip.style.opacity = '0';
-    if (integratedLayout && !reduced) {
+    // El teléfono conserva la coreografía completa: solo el encuadre intermedio
+    // de la tableta se dibuja de una pieza.
+    if (integratedLayout && !phoneLayout && !reduced) {
       drawIntegrated(path, from, target, previousOpacity);
       return;
     }

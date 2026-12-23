@@ -14,7 +14,7 @@ import { prefersReducedMotion } from '../utils/environment.js';
 
 /** Capas del recorrido de conectividad, que se atenúan al acercarse. */
 const REGIONAL_LAYERS = ['entorno-conectividad-dorada', 'entorno-conectividad-halo'];
-/** Duración del acercamiento al parque, en ms. */
+/** Duración del acercamiento al parque, en ms. Es la misma en todo el sitio. */
 const MOVE_MS = 2200;
 /** Duración del regreso a la composición anterior, en ms. */
 const RETURN_MS = 1050;

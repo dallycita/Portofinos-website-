@@ -47,11 +47,28 @@ const TIME_FONT_SCALE = 0.78;
  * @param {[number, number]} center
  * @param {ReturnType<typeof prepareRoadReveal> | null} revealRoads
  * @param {(() => void) | null} [startTour] - Arranca la etapa 02 al terminar el vuelo.
+ * @param {(() => void) | null} [onSettled] - Avisa, una sola vez, de que la
+ *   cámara de llegada ya no manda: lo que esperaba su turno puede empezar.
  */
-function playEntrance(map, host, center, revealRoads, startTour = null) {
+function playEntrance(
+  map,
+  host,
+  center,
+  revealRoads,
+  startTour = null,
+  onSettled = null
+) {
   let cancelled = false;
   let finished = false;
   let roadsStarted = false;
+  let settled = false;
+
+  /** Cede el mando de la cámara, pase lo que pase con el vuelo. */
+  function settle() {
+    if (settled) return;
+    settled = true;
+    onSettled?.();
+  }
 
   function startRoadReveal() {
     if (roadsStarted) return;
@@ -73,6 +90,7 @@ function playEntrance(map, host, center, revealRoads, startTour = null) {
   function finish() {
     finished = true;
     reveal();
+    settle();
     if (!cancelled) {
       startTour?.();
     }
@@ -123,6 +141,7 @@ function playEntrance(map, host, center, revealRoads, startTour = null) {
       host.classList.add('entorno__map--live');
       startRoadReveal();
       reveal();
+      settle();
     }
   }
 
@@ -136,6 +155,7 @@ function playEntrance(map, host, center, revealRoads, startTour = null) {
       startRoadReveal();
       cancelTour();
       reveal();
+      settle();
       return;
     }
 
@@ -172,7 +192,10 @@ function playEntrance(map, host, center, revealRoads, startTour = null) {
   }
 
   return () => {
-    if (finished) return;
+    if (finished) {
+      settle();
+      return;
+    }
     finished = true;
     stopWaiting();
     map.off('moveend', finish);
@@ -181,6 +204,7 @@ function playEntrance(map, host, center, revealRoads, startTour = null) {
     host.classList.add('entorno__map--live');
     reveal();
     startRoadReveal();
+    settle();
   };
 }
 
@@ -427,6 +451,12 @@ export async function createEntornoMap({ host }) {
   let tour = null;
   let exploring = false;
   let startTour = null;
+  /** La composición de teléfono, donde el mapa y su resultado van juntos. */
+  const phone = () => Boolean(host.closest('.entorno--compass'));
+  let entranceSettled = false;
+  /** Ruta que espera a que termine el vuelo de llegada, en teléfono. */
+  /** @type {string | null} */
+  let pendingRoute = null;
   if (!reducedMotion) {
     host.classList.add('entorno__map--touring');
     // El retardo de la oleada no aplica: cada nombre entra con su conexión.
@@ -437,7 +467,7 @@ export async function createEntornoMap({ host }) {
     startTour = () => {
       // Si el visitante ya abrió el explorador, el recorrido general no arranca
       // detrás de él: serían dos animaciones peleando por la misma cámara.
-      if (exploring) return;
+      if (exploring || pendingRoute) return;
       tour = playConnectivityTour(map, host, tourPins, park);
       // Si el visitante toma el mapa, el recorrido cede el control.
       map.once('dragstart', () => {
@@ -448,14 +478,45 @@ export async function createEntornoMap({ host }) {
     };
   }
 
-  const finishEntrance = playEntrance(map, host, park, revealRoads, startTour);
+  const finishEntrance = playEntrance(map, host, park, revealRoads, startTour, () => {
+    entranceSettled = true;
+    if (!pendingRoute) return;
+    const waiting = pendingRoute;
+    pendingRoute = null;
+    startRoute(waiting);
+  });
 
   const explorer = createRouteExplorer({ map, host, park, generalPins: tourPins });
   const location = createLocationCamera(map, host, park);
 
+  /**
+   * Entrega la cámara al explorador y dibuja la ruta de un destino.
+   * @param {string} id - Identificador del destino.
+   * @returns {void}
+   */
+  function startRoute(id) {
+    if (!exploring) {
+      exploring = true;
+      map.stop();
+      if (tour) {
+        tour.settle();
+      } else {
+        // El recorrido no llegó a correr (movimiento reducido, apertura muy
+        // temprana o la composición de teléfono): el mapa se queda con todos
+        // sus nombres y marcadores.
+        map.setPaintProperty(LABELS_LAYER_ID, 'text-opacity', 1);
+        for (const pin of tourPins) {
+          pin.element.style.setProperty('--tour-opacity', '1');
+        }
+      }
+    }
+    explorer.show(id);
+  }
+
   return {
     map,
     showLocation() {
+      pendingRoute = null;
       const previous = readLocationView(map);
       finishEntrance();
       if (exploring && host.closest('.entorno--integrated')) {
@@ -478,22 +539,14 @@ export async function createEntornoMap({ host }) {
      * @returns {void}
      */
     showRoute(id) {
-      if (!exploring) {
-        if (host.closest('.entorno--integrated')) finishEntrance();
-        exploring = true;
-        map.stop();
-        if (tour) {
-          tour.settle();
-        } else {
-          // El recorrido no llegó a correr (movimiento reducido o apertura muy
-          // temprana): el mapa se queda con todos sus nombres y marcadores.
-          map.setPaintProperty(LABELS_LAYER_ID, 'text-opacity', 1);
-          for (const pin of tourPins) {
-            pin.element.style.setProperty('--tour-opacity', '1');
-          }
-        }
+      // En teléfono la ruta es la continuación del vuelo de llegada, no su
+      // interrupción: espera su turno y entra con la cámara ya entregada.
+      if (phone() && !entranceSettled) {
+        pendingRoute = id;
+        return;
       }
-      explorer.show(id);
+      if (!exploring && host.closest('.entorno--integrated')) finishEntrance();
+      startRoute(id);
     },
     /**
      * Cierra el explorador y recupera la composición general.
