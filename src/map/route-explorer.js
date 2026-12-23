@@ -47,6 +47,9 @@ const PREP_MS = 700;
 const DRAW_MIN_MS = 1800;
 const DRAW_MAX_MS = 3400;
 const DRAW_PER_KM_MS = 9;
+const INTEGRATED_DRAW_MS = 1300;
+const INTEGRATED_FADE_MS = 160;
+const INTEGRATED_CAMERA_MS = 580;
 /** Etapa E: alejamiento hasta encuadrar la conexión completa. */
 const PULL_MS = 1700;
 /** Constante de tiempo del amortiguado de cámara, en ms. */
@@ -114,7 +117,7 @@ function prepareRoutes() {
  * @param {HTMLElement} options.host - Contenedor del mapa.
  * @param {Coordinate} options.park - Coordenada del parque (origen de todas las rutas).
  * @param {Array<{ id: string, element: HTMLElement }>} [options.generalPins] - Marcadores del recorrido general, que se atenúan mientras se explora.
- * @returns {{ show: (id: string) => void, hide: () => void, suspendReturn: () => void, destroy: () => void }} Mandos del explorador.
+ * @returns {{ show: (id: string) => void, hide: (returnCamera?: boolean) => void, suspendReturn: () => void, destroy: () => void }} Mandos del explorador.
  * @example
  * const explorer = createRouteExplorer({ map, host, park });
  * explorer.show('totonicapan');
@@ -122,6 +125,8 @@ function prepareRoutes() {
 export function createRouteExplorer({ map, host, park, generalPins = [] }) {
   const routes = prepareRoutes();
   const ivory = getComputedStyle(host).getPropertyValue('--color-button-ivory').trim();
+  const gold = getComputedStyle(host).getPropertyValue('--color-gold-brand').trim();
+  const integrated = () => Boolean(host.closest('.entorno--integrated'));
 
   map.addSource(ROUTE_SOURCE, {
     type: 'geojson',
@@ -195,7 +200,7 @@ export function createRouteExplorer({ map, host, park, generalPins = [] }) {
   const trackingPad = () => ({ top: 0, right: 0, bottom: 0, left });
 
   function measure() {
-    const wide = host.clientWidth >= 768;
+    const wide = host.clientWidth >= 768 && !integrated();
     const panel = host.parentElement?.querySelector('.entorno__overlay');
     compact = !wide || !panel;
     const margin = Math.min(64, host.clientWidth * 0.1);
@@ -226,10 +231,10 @@ export function createRouteExplorer({ map, host, park, generalPins = [] }) {
     bounds.extend(park);
     const fitted = map.cameraForBounds(bounds, {
       padding: {
-        top: 54 + MARKER_ROOM,
-        bottom: 64 + MARKER_ROOM,
-        left: (compact ? margin : 0) + MARKER_ROOM,
-        right: margin + MARKER_ROOM,
+        top: integrated() ? 36 : 54 + MARKER_ROOM,
+        bottom: integrated() ? 27 : 64 + MARKER_ROOM,
+        left: integrated() ? margin : (compact ? margin : 0) + MARKER_ROOM,
+        right: integrated() ? margin + 24 : margin + MARKER_ROOM,
       },
       maxZoom: 13.5,
     });
@@ -300,9 +305,66 @@ export function createRouteExplorer({ map, host, park, generalPins = [] }) {
 
   /** @param {number} drawn Fracción ya dibujada de la ruta. */
   function paintTrail(drawn) {
-    const gradient = ['step', ['line-progress'], ivory, drawn, 'rgba(0,0,0,0)'];
+    const gradient = [
+      'step',
+      ['line-progress'],
+      integrated() ? gold : ivory,
+      drawn,
+      'rgba(0,0,0,0)',
+    ];
     map.setPaintProperty(ROUTE_LAYER, 'line-gradient', gradient);
     map.setPaintProperty(ROUTE_GLOW_LAYER, 'line-gradient', gradient);
+  }
+
+  /** @param {number} opacity */
+  function paintOpacity(opacity) {
+    map.setPaintProperty(ROUTE_LAYER, 'line-opacity', opacity);
+    map.setPaintProperty(ROUTE_GLOW_LAYER, 'line-opacity', opacity * 0.45);
+  }
+
+  /**
+   * Dibuja la conexión en el encuadre completo de un mapa de poca altura.
+   * @param {RoutePath} path
+   * @param {Camera} from
+   * @param {Camera} target
+   * @param {number} previousOpacity
+   */
+  function drawIntegrated(path, from, target, previousOpacity) {
+    const fade = previousOpacity > 0 ? INTEGRATED_FADE_MS : 0;
+    const start = performance.now();
+    let started = false;
+    animating = true;
+
+    /** @param {number} timestamp */
+    function tick(timestamp) {
+      const elapsed = timestamp - start;
+      if (elapsed < fade) {
+        paintOpacity(previousOpacity * (1 - ease(elapsed / fade)));
+      } else {
+        if (!started) {
+          setGeometry(path.coordinates);
+          paintOpacity(1);
+          started = true;
+        }
+        const progress = Math.min(1, (elapsed - fade) / INTEGRATED_DRAW_MS);
+        paintTrail(ease(progress));
+        const cameraProgress = Math.min(1, (elapsed - fade) / INTEGRATED_CAMERA_MS);
+        if (cameraProgress < 1 || settledCamera !== target) {
+          place(
+            cameraProgress < 1 ? mixCamera(from, target, ease(cameraProgress)) : target
+          );
+        }
+        if (progress === 1) {
+          const route = activeId ? routes.get(activeId) : null;
+          if (route) place(framing(route));
+          animating = false;
+          return;
+        }
+      }
+      frameId = requestAnimationFrame(tick);
+    }
+
+    frameId = requestAnimationFrame(tick);
   }
 
   /** Atenúa los marcadores del recorrido general mientras se explora una ruta. */
@@ -336,6 +398,11 @@ export function createRouteExplorer({ map, host, park, generalPins = [] }) {
     const route = routes.get(id);
     if (!route) return;
     const { path } = route;
+    const integratedLayout = integrated();
+    if (integratedLayout && open && activeId === id) return;
+    const previousOpacity = open
+      ? Number(map.getPaintProperty(ROUTE_LAYER, 'line-opacity'))
+      : 0;
     cancelAnimationFrame(frameId);
     measure();
     dimGeneralPins();
@@ -347,20 +414,28 @@ export function createRouteExplorer({ map, host, park, generalPins = [] }) {
       if (markerId !== id) entry.element.style.setProperty('--tour-opacity', '0');
     }
     const destinationPin = markerFor(id);
-    destinationPin?.style.setProperty('--tour-opacity', '0');
+    destinationPin?.style.setProperty('--tour-opacity', integratedLayout ? '1' : '0');
 
     activeId = id;
     open = true;
-    setGeometry(path.coordinates);
-    paintTrail(0);
-
     // Los márgenes del mapa se ponen al día con el panel ANTES de medir, para
     // que el encuadre que devuelve `framing` sea el que de verdad se aplica.
-    const from = { ...(settledCamera ?? readCamera(map)), pad: trackingPad() };
+    const from = {
+      ...((integratedLayout ? null : settledCamera) ?? readCamera(map)),
+      pad: trackingPad(),
+    };
     place(from);
 
     const target = framing(route);
-    if (prefersReducedMotion()) {
+    const reduced = prefersReducedMotion();
+    tip.style.opacity = '0';
+    if (integratedLayout && !reduced) {
+      drawIntegrated(path, from, target, previousOpacity);
+      return;
+    }
+    setGeometry(path.coordinates);
+    paintTrail(0);
+    if (reduced) {
       // Sin movimiento: la conexión completa y su encuadre, de una vez.
       paintTrail(1);
       map.setPaintProperty(ROUTE_LAYER, 'line-opacity', 1);
@@ -461,7 +536,7 @@ export function createRouteExplorer({ map, host, park, generalPins = [] }) {
    * Retira la ruta individual y devuelve el mapa a la composición general.
    * @returns {void}
    */
-  function hide() {
+  function hide(returnCamera = true) {
     cancelAnimationFrame(frameId);
     open = false;
     animating = false;
@@ -474,6 +549,10 @@ export function createRouteExplorer({ map, host, park, generalPins = [] }) {
     }
     host.classList.remove('entorno__map--exploring');
     restoreGeneralPins();
+    if (!returnCamera) {
+      settledCamera = null;
+      return;
+    }
     // Vuelta a la composición con la que cierra el recorrido general: Portofino
     // de cerca. Se recupera, no se reinicia la animación.
     /** @type {Camera} */
@@ -502,7 +581,10 @@ export function createRouteExplorer({ map, host, park, generalPins = [] }) {
   function resize() {
     measure();
     const route = activeId ? routes.get(activeId) : null;
-    if (open && !animating && route) place(framing(route));
+    if (open && !animating && route) {
+      paintTrail(1);
+      place(framing(route));
+    }
   }
   map.on('resize', resize);
 

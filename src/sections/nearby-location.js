@@ -328,7 +328,7 @@ export function createLocationView() {
               }),
               createElement('p', {
                 className: 'entorno-location__eyebrow entorno-location__subtitle',
-                text: 'Parque Industrial y Logístico',
+                text: 'Parque Logístico',
               }),
             ],
           }),
@@ -386,12 +386,13 @@ export function createLocationView() {
  *
  * @param {(control: HTMLElement) => void} focusWhenVisible - Lleva el foco a un
  *   control en cuanto su composición termina de aparecer.
+ * @param {() => void} reopenRoute - Restablece el destino en la composición integrada.
  * @returns {(handle: LocationControls) => void} Función que recibe los mandos del mapa.
  * @example
  * const attachLocation = setupLocationView(focusWhenVisible);
  * attachLocation(await createEntornoMap({ host }));
  */
-export function setupLocationView(focusWhenVisible) {
+export function setupLocationView(focusWhenVisible, reopenRoute = () => {}) {
   const overlay = document.querySelector('.entorno__overlay');
   const intro = overlay?.querySelector('[data-entorno-view="intro"]');
   const panel = overlay?.querySelector('.entorno-location');
@@ -415,7 +416,10 @@ export function setupLocationView(focusWhenVisible) {
     intro.inert = open;
     panel.inert = !open;
     if (open) map?.showLocation();
-    else map?.hideLocation();
+    else {
+      map?.hideLocation();
+      reopenRoute();
+    }
     if (keyboard) {
       const control = open ? backButton : openButton;
       focusWhenVisible(control);

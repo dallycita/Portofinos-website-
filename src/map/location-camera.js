@@ -89,7 +89,9 @@ export function createLocationCamera(map, host, park) {
     previous = view;
     const reduced = prefersReducedMotion();
     const panel = host.parentElement?.querySelector('.entorno__overlay');
-    const compact = window.matchMedia(COMPACT_VIEWPORT).matches;
+    const compact =
+      Boolean(host.closest('.entorno--integrated')) ||
+      window.matchMedia(COMPACT_VIEWPORT).matches;
     // En pantalla ancha el parque se encuadra junto al panel, no debajo de él.
     const left = compact
       ? 0

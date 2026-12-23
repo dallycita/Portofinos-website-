@@ -30,6 +30,8 @@ import { isWebglAvailable } from '../utils/webgl.js';
 import { features } from '../config/features.js';
 import { createLocationView, setupLocationView } from './nearby-location.js';
 
+const INTEGRATED_VIEW = '(max-width: 54rem)';
+
 /**
  * Fichas sobre el mapa. Abren el explorador de tiempos y la ficha de ubicación
  * dentro de la misma sección.
@@ -217,6 +219,31 @@ function createTimesView() {
             className: 'entorno-times__caption',
             text: 'Tiempo estimado en vehículo',
           }),
+          createElement('div', {
+            className: 'entorno-times__navigation',
+            children: [
+              createElement('button', {
+                attrs: {
+                  type: 'button',
+                  'data-travel-step': '-1',
+                  'aria-label': 'Destino anterior',
+                },
+                text: '←',
+              }),
+              createElement('p', {
+                className: 'entorno-times__position',
+                attrs: { 'data-travel-position': '' },
+              }),
+              createElement('button', {
+                attrs: {
+                  type: 'button',
+                  'data-travel-step': '1',
+                  'aria-label': 'Destino siguiente',
+                },
+                text: '→',
+              }),
+            ],
+          }),
         ],
       }),
       createElement('div', {
@@ -298,7 +325,11 @@ export function createNearbySection() {
   return createElement('section', {
     className: 'section section--green nearby entorno',
     attrs: { id: 'que-hay-cerca', 'aria-labelledby': 'que-hay-cerca-title' },
-    children: [mapHost, overlay],
+    children: [
+      createElement('header', { className: 'entorno__compact-heading' }),
+      mapHost,
+      overlay,
+    ],
   });
 }
 
@@ -341,10 +372,10 @@ function focusWhenVisible(control) {
  * texto y debe responder desde el primer clic. El mapa llega después (carga
  * diferida) y se engancha con la función que esta devuelve; si nunca llega,
  * el explorador sigue funcionando sin él.
- * @returns {(handle: { showRoute: (id: string) => void, hideRoute: () => void } | null) => void}
- *   Función para entregarle los mandos del mapa cuando esté listo.
+ * @returns {{ attachMap: (handle: { showRoute: (id: string) => void, hideRoute: () => void }) => void, restoreRoute: () => void } | null}
+ *   Controles de conexión con el mapa y con la ficha de ubicación.
  * @example
- * const attachMap = setupTravelTimes();
+ * setupTravelTimes()?.restoreRoute();
  */
 function setupTravelTimes() {
   /** @type {{ showRoute: (id: string) => void, hideRoute: () => void } | null} */
@@ -359,9 +390,37 @@ function setupTravelTimes() {
   );
   const value = /** @type {HTMLElement | null} */ (query('[data-travel-value]'));
   const name = /** @type {HTMLElement | null} */ (query('[data-travel-name]'));
-  if (!overlay || !openButton || !backButton || !value || !name) {
-    return () => {};
+  const section = query('#que-hay-cerca');
+  const heading = query('.entorno__compact-heading');
+  const intro = query('[data-entorno-view="intro"]');
+  const eyebrow = intro?.querySelector('.entorno__eyebrow');
+  const title = intro?.querySelector('.entorno__title');
+  const list = query('.entorno-times__list');
+  const headline = query('.entorno-times__headline');
+  const note = query('.entorno-times__note');
+  const position = query('[data-travel-position]');
+  if (
+    !overlay ||
+    !openButton ||
+    !backButton ||
+    !value ||
+    !name ||
+    !section ||
+    !heading ||
+    !intro ||
+    !eyebrow ||
+    !title ||
+    !(list instanceof HTMLElement) ||
+    !headline ||
+    !note ||
+    !position
+  ) {
+    return null;
   }
+  const rail = list;
+  const positionLabel = position;
+  const viewport = window.matchMedia(INTEGRATED_VIEW);
+  const locationIsOpen = () => overlay.classList.contains('entorno__overlay--location');
 
   const options = /** @type {HTMLButtonElement[]} */ (
     Array.from(document.querySelectorAll('[data-travel-destination]'))
@@ -369,6 +428,17 @@ function setupTravelTimes() {
 
   // La cascada es un adorno: si se apaga, el tiempo se escribe igual.
   const cascade = features.travelTimeCascade ? createTimeCascade(value) : null;
+
+  /** @param {HTMLButtonElement} option @param {ScrollBehavior} behavior */
+  function revealOption(option, behavior) {
+    const bounds = option.getBoundingClientRect();
+    const viewport = rail.getBoundingClientRect();
+    const delta =
+      bounds.left < viewport.left
+        ? bounds.left - viewport.left
+        : Math.max(0, bounds.right - viewport.right);
+    if (delta) rail.scrollBy({ left: delta, behavior });
+  }
 
   /**
    * Muestra un destino: su tiempo, su nombre y su ruta en el mapa.
@@ -401,7 +471,17 @@ function setupTravelTimes() {
       option.setAttribute('aria-pressed', String(active));
       option.classList.toggle('entorno-times__option--active', active);
     }
-    mapHandle?.showRoute(id);
+    const index = options.findIndex((option) => option.dataset.travelDestination === id);
+    positionLabel.textContent = `${String(index + 1).padStart(2, '0')} — ${String(options.length).padStart(2, '0')}`;
+    if (viewport.matches && !locationIsOpen()) {
+      revealOption(
+        options[index],
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches
+          ? 'instant'
+          : 'smooth'
+      );
+    }
+    if (!locationIsOpen()) mapHandle?.showRoute(id);
   }
 
   /**
@@ -438,17 +518,51 @@ function setupTravelTimes() {
     );
   }
   overlay.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && overlay.classList.contains('entorno__overlay--times')) {
+    if (
+      !viewport.matches &&
+      event.key === 'Escape' &&
+      overlay.classList.contains('entorno__overlay--times')
+    ) {
       close(true);
     }
   });
+  for (const button of overlay.querySelectorAll('[data-travel-step]')) {
+    button.addEventListener('click', () => {
+      const current = travelDestinations.findIndex(({ id }) => id === selectedId);
+      const step = Number(button.getAttribute('data-travel-step'));
+      const next =
+        (current + step + travelDestinations.length) % travelDestinations.length;
+      select(travelDestinations[next].id);
+    });
+  }
 
-  return (handle) => {
-    mapHandle = handle;
-    // Si el visitante se adelantó al mapa, su destino se dibuja al llegar este.
-    if (overlay.classList.contains('entorno__overlay--times')) {
-      mapHandle?.showRoute(selectedId);
+  function applyLayout() {
+    section?.classList.toggle('entorno--integrated', viewport.matches);
+    if (viewport.matches) {
+      if (eyebrow && title) heading?.append(eyebrow, title);
+      headline?.before(rail);
+      overlay?.classList.add('entorno__overlay--times');
+      select(selectedId);
+    } else {
+      if (eyebrow && title) intro?.prepend(eyebrow, title);
+      note?.before(rail);
+      if (locationIsOpen()) overlay?.classList.remove('entorno__overlay--times');
     }
+  }
+  viewport.addEventListener('change', applyLayout);
+  applyLayout();
+
+  const restoreRoute = () => {
+    if (!locationIsOpen() && overlay.classList.contains('entorno__overlay--times')) {
+      select(selectedId);
+    }
+  };
+  return {
+    attachMap(handle) {
+      mapHandle = handle;
+      restoreRoute();
+    },
+    restoreRoute,
   };
 }
 
@@ -465,19 +579,24 @@ export function setupNearby() {
     return;
   }
 
-  const attachMap = setupTravelTimes();
-  const attachLocation = setupLocationView(focusWhenVisible);
+  const travel = setupTravelTimes();
+  const attachLocation = setupLocationView(focusWhenVisible, travel?.restoreRoute);
 
-  if (!features.nearbyMap3d || !isWebglAvailable()) {
+  if (!features.nearbyMap3d) {
     host.classList.add('entorno__map--static');
     return;
   }
 
   const loadMap = () => {
+    if (!isWebglAvailable()) {
+      host.classList.add('entorno__map--static');
+      return;
+    }
+
     import('../map/entorno-map.js')
       .then(({ createEntornoMap }) => createEntornoMap({ host }))
       .then((handle) => {
-        attachMap(handle);
+        travel?.attachMap(handle);
         attachLocation(handle);
       })
       .catch((error) => {

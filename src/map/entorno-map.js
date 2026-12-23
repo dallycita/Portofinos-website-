@@ -86,7 +86,9 @@ function playEntrance(map, host, center, revealRoads, startTour = null) {
   }
 
   function getTarget() {
-    const compact = window.matchMedia(COMPACT_VIEWPORT).matches;
+    const compact =
+      Boolean(host.closest('.entorno--integrated')) ||
+      window.matchMedia(COMPACT_VIEWPORT).matches;
     return {
       center,
       zoom: compact ? 10.35 : 11,
@@ -213,10 +215,20 @@ function toMapTime(time) {
  * @returns {void}
  */
 function addPlaceLabels(map, places) {
-  const compact = window.matchMedia(COMPACT_VIEWPORT).matches;
-  const destinationAnchors = compact
-    ? ['top', [0, 1], 'left', [1.5, 0], 'right', [-1.5, 0]]
-    : ['left', [1.5, 0], 'right', [-1.5, 0], 'top', [0, 1]];
+  const viewport = window.matchMedia(COMPACT_VIEWPORT);
+  /** @returns {import('maplibre-gl').ExpressionSpecification} Anclajes de las etiquetas. */
+  const anchorOffsets = () => [
+    'match',
+    ['get', 'kind'],
+    'park',
+    ['literal', ['top', [0, 0.75], 'right', [-1.5, 0]]],
+    [
+      'literal',
+      viewport.matches
+        ? ['top', [0, 1], 'left', [1.5, 0], 'right', [-1.5, 0]]
+        : ['left', [1.5, 0], 'right', [-1.5, 0], 'top', [0, 1]],
+    ],
+  ];
   map.addSource('entorno-lugares', {
     type: 'geojson',
     // `promoteId` convierte el identificador del lugar en el id de la entidad,
@@ -257,17 +269,11 @@ function addPlaceLabels(map, places) {
       ],
       'text-font': ['Noto Sans Regular'],
       'text-size': 12,
-      'text-max-width': compact ? 7 : 10,
+      'text-max-width': viewport.matches ? 7 : 10,
       'text-transform': 'uppercase',
       'text-letter-spacing': 0.06,
       // El nombre de Portofino se coloca primero debajo de su propio pin.
-      'text-variable-anchor-offset': [
-        'match',
-        ['get', 'kind'],
-        'park',
-        ['literal', ['top', [0, 0.75], 'right', [-1.5, 0]]],
-        ['literal', destinationAnchors],
-      ],
+      'text-variable-anchor-offset': anchorOffsets(),
       'text-justify': 'auto',
       'symbol-sort-key': ['match', ['get', 'kind'], 'park', 0, 1],
       'text-allow-overlap': false,
@@ -280,6 +286,16 @@ function addPlaceLabels(map, places) {
       'text-opacity': 0,
     },
   });
+  const resizeLabels = () => {
+    map.setLayoutProperty(LABELS_LAYER_ID, 'text-max-width', viewport.matches ? 7 : 10);
+    map.setLayoutProperty(
+      LABELS_LAYER_ID,
+      'text-variable-anchor-offset',
+      anchorOffsets()
+    );
+  };
+  viewport.addEventListener('change', resizeLabels);
+  map.once('remove', () => viewport.removeEventListener('change', resizeLabels));
   if (!prefersReducedMotion()) {
     map.setPaintProperty(LABELS_LAYER_ID, 'text-opacity-transition', {
       duration: 520,
@@ -442,6 +458,10 @@ export async function createEntornoMap({ host }) {
     showLocation() {
       const previous = readLocationView(map);
       finishEntrance();
+      if (exploring && host.closest('.entorno--integrated')) {
+        explorer.hide(false);
+        exploring = false;
+      }
       explorer.suspendReturn();
       if (tour) {
         tour.settle();
@@ -459,6 +479,7 @@ export async function createEntornoMap({ host }) {
      */
     showRoute(id) {
       if (!exploring) {
+        if (host.closest('.entorno--integrated')) finishEntrance();
         exploring = true;
         map.stop();
         if (tour) {
