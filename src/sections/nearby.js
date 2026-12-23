@@ -27,10 +27,112 @@ import {
 } from '../data/travel-times.js';
 import { createTimeCascade, createTimeLine } from '../animations/travel-time-cascade.js';
 import { isWebglAvailable } from '../utils/webgl.js';
+import { prefersReducedMotion } from '../utils/environment.js';
 import { features } from '../config/features.js';
 import { createLocationView, setupLocationView } from './nearby-location.js';
 
 const INTEGRATED_VIEW = '(max-width: 54rem)';
+/** En teléfono las dos perspectivas viven en el selector cartográfico. */
+const COMPASS_VIEW = '(max-width: 40rem)';
+/** Rótulo del tiempo en la composición de teléfono. */
+const PHONE_TIME_CAPTION = 'Tiempo aproximado';
+/** Recorrido del punto dorado entre las dos perspectivas, en ms. */
+const SPARK_MS = 620;
+/** Curva común de la sección, la misma de la portada. */
+const COMPASS_EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
+
+/**
+ * Trazos de los iconos del selector, en una rejilla de 24 × 24.
+ *
+ * Dibujo propio, de trazo fino, a juego con la planimetría del proyecto: una
+ * red de conexiones para las rutas y un marcador para la ubicación.
+ */
+const COMPASS_ICONS = {
+  routes: [
+    'M9.3 9.7 7 7.7 M14.7 9.7 17 7.7 M9.3 14.3 7 16.3 M14.7 14.3 17 16.3',
+    'circle:12,12,2.9 circle:5,6,2 circle:19,6,2 circle:5,18,2 circle:19,18,2',
+  ],
+  location: [
+    'M12 21.5s7-6.1 7-11.5a7 7 0 1 0-14 0c0 5.4 7 11.5 7 11.5z',
+    'circle:12,10,2.6',
+  ],
+};
+
+/**
+ * Dibuja uno de los iconos del selector.
+ * @param {keyof typeof COMPASS_ICONS} name - Icono a dibujar.
+ * @returns {SVGSVGElement} Icono listo para insertar.
+ */
+function createCompassIcon(name) {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('class', 'entorno-compass__icon');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('aria-hidden', 'true');
+  const [strokes, dots] = COMPASS_ICONS[name];
+  const path = document.createElementNS(ns, 'path');
+  path.setAttribute('d', strokes);
+  svg.append(path);
+  for (const dot of dots.split(' ')) {
+    const [cx, cy, r] = dot.replace('circle:', '').split(',');
+    const circle = document.createElementNS(ns, 'circle');
+    circle.setAttribute('cx', cx);
+    circle.setAttribute('cy', cy);
+    circle.setAttribute('r', r);
+    svg.append(circle);
+  }
+  return svg;
+}
+
+/**
+ * Crea el selector cartográfico: dos perspectivas unidas por una línea dorada.
+ *
+ * Sustituye en teléfono a las dos fichas de entrada. La línea pasa por detrás
+ * de los dos círculos y lleva el punto que viaja al cambiar de perspectiva.
+ * @returns {HTMLElement} Selector completo.
+ */
+function createCompass() {
+  /**
+   * @param {'routes' | 'location'} id - Perspectiva.
+   * @param {string} name - Nombre de la opción.
+   * @param {string} hint - Descripción secundaria.
+   * @returns {HTMLButtonElement} Opción del selector.
+   */
+  const option = (id, name, hint) =>
+    /** @type {HTMLButtonElement} */ (
+      createElement('button', {
+        className: 'entorno-compass__option',
+        attrs: {
+          type: 'button',
+          'data-entorno-perspective': id,
+          'aria-pressed': String(id === 'routes'),
+        },
+        children: [
+          createElement('span', {
+            className: 'entorno-compass__disc',
+            attrs: { 'aria-hidden': 'true' },
+            children: [createCompassIcon(id)],
+          }),
+          createElement('span', { className: 'entorno-compass__name', text: name }),
+          createElement('span', { className: 'entorno-compass__hint', text: hint }),
+        ],
+      })
+    );
+
+  return createElement('div', {
+    className: 'entorno-compass',
+    attrs: { 'data-entorno-compass': '' },
+    children: [
+      createElement('span', {
+        className: 'entorno-compass__line',
+        attrs: { 'aria-hidden': 'true' },
+        children: [createElement('span', { className: 'entorno-compass__spark' })],
+      }),
+      option('routes', 'Conectividad', 'Rutas y tiempos'),
+      option('location', 'Nuestra ubicación', 'Conoce el lugar'),
+    ],
+  });
+}
 
 /**
  * Fichas sobre el mapa. Abren el explorador de tiempos y la ficha de ubicación
@@ -255,6 +357,13 @@ function createTimesView() {
           }),
         ],
       }),
+      // Encabezado del selector de destinos: en teléfono separa el resultado
+      // de la lista; en pantalla ancha no hace falta y queda retirado.
+      createElement('p', {
+        className: 'entorno-times__rail-heading',
+        attrs: { 'data-travel-rail-heading': '' },
+        text: 'Explora otros destinos',
+      }),
       createElement('ul', {
         className: 'entorno-times__list',
         attrs: { 'aria-label': 'Destinos desde Portofino' },
@@ -288,7 +397,7 @@ export function createNearbySection() {
 
   const eyebrow = createElement('p', {
     className: 'entorno__eyebrow',
-    text: 'El entorno del parque',
+    text: connectivity.eyebrow,
   });
 
   const title = createElement('h2', {
@@ -297,7 +406,10 @@ export function createNearbySection() {
     text: 'Sobre el eje que conecta ',
   });
   title.append(
-    createElement('span', { className: 'entorno__title-accent', text: 'el occidente' })
+    createElement('span', { className: 'entorno__title-accent', text: 'el occidente' }),
+    // El punto final solo acompaña al titular en teléfono, donde es la frase
+    // que abre la sección; en pantalla ancha el titular queda abierto.
+    createElement('span', { className: 'entorno__title-stop', text: '.' })
   );
 
   const lead = createElement('p', {
@@ -327,6 +439,7 @@ export function createNearbySection() {
     attrs: { id: 'que-hay-cerca', 'aria-labelledby': 'que-hay-cerca-title' },
     children: [
       createElement('header', { className: 'entorno__compact-heading' }),
+      createCompass(),
       mapHost,
       overlay,
     ],
@@ -419,7 +532,14 @@ function setupTravelTimes() {
   }
   const rail = list;
   const positionLabel = position;
+  const lead = intro?.querySelector('.entorno__lead');
+  const legend = intro?.querySelector('.entorno__legend');
+  const railHeading = query('[data-travel-rail-heading]');
+  const caption = query('.entorno-times__caption');
+  const navigation = query('.entorno-times__navigation');
+  const wideTimeCaption = caption?.textContent ?? '';
   const viewport = window.matchMedia(INTEGRATED_VIEW);
+  const compassView = window.matchMedia(COMPASS_VIEW);
   const locationIsOpen = () => overlay.classList.contains('entorno__overlay--location');
 
   const options = /** @type {HTMLButtonElement[]} */ (
@@ -472,7 +592,9 @@ function setupTravelTimes() {
       option.classList.toggle('entorno-times__option--active', active);
     }
     const index = options.findIndex((option) => option.dataset.travelDestination === id);
-    positionLabel.textContent = `${String(index + 1).padStart(2, '0')} — ${String(options.length).padStart(2, '0')}`;
+    // En teléfono el indicador va arriba a la derecha y se lee «01 / 08».
+    const separator = compassView.matches ? '/' : '—';
+    positionLabel.textContent = `${String(index + 1).padStart(2, '0')} ${separator} ${String(options.length).padStart(2, '0')}`;
     if (viewport.matches && !locationIsOpen()) {
       revealOption(
         options[index],
@@ -536,20 +658,56 @@ function setupTravelTimes() {
     });
   }
 
+  /**
+   * Escribe el encabezado y la descripción de la composición en curso.
+   *
+   * En teléfono la sección se lee entera antes del mapa, así que abre con una
+   * sola frase; en pantalla ancha conserva el texto largo aprobado.
+   * @param {boolean} phone - `true` en la composición de teléfono.
+   * @returns {void}
+   */
+  function applyTexts(phone) {
+    if (eyebrow) {
+      eyebrow.textContent = phone ? connectivity.phoneEyebrow : connectivity.eyebrow;
+    }
+    if (lead) {
+      lead.textContent = phone ? connectivity.phoneDescription : connectivity.description;
+    }
+  }
+
   function applyLayout() {
     section?.classList.toggle('entorno--integrated', viewport.matches);
+    section?.classList.toggle('entorno--compass', compassView.matches);
+    applyTexts(compassView.matches);
     if (viewport.matches) {
       if (eyebrow && title) heading?.append(eyebrow, title);
-      headline?.before(rail);
+      if (compassView.matches) {
+        // Orden de teléfono: encabezado, titular, descripción, selector, mapa
+        // y, bajo el resultado, la lista de destinos con su rótulo.
+        if (lead) heading?.append(lead);
+        headline?.prepend(positionLabel);
+        if (railHeading) headline?.after(railHeading, rail);
+        else headline?.after(rail);
+        if (caption) caption.textContent = PHONE_TIME_CAPTION;
+      } else {
+        navigation?.append(positionLabel);
+        headline?.before(rail);
+        if (caption) caption.textContent = wideTimeCaption;
+      }
       overlay?.classList.add('entorno__overlay--times');
       select(selectedId);
     } else {
       if (eyebrow && title) intro?.prepend(eyebrow, title);
-      note?.before(rail);
+      if (lead) legend?.before(lead);
+      navigation?.append(positionLabel);
+      if (railHeading) note?.before(railHeading, rail);
+      else note?.before(rail);
+      if (caption) caption.textContent = wideTimeCaption;
       if (locationIsOpen()) overlay?.classList.remove('entorno__overlay--times');
     }
   }
   viewport.addEventListener('change', applyLayout);
+  compassView.addEventListener('change', applyLayout);
   applyLayout();
 
   const restoreRoute = () => {
@@ -567,6 +725,74 @@ function setupTravelTimes() {
 }
 
 /**
+ * Conecta el selector cartográfico con las dos perspectivas.
+ *
+ * El punto dorado viaja por la línea hacia la opción elegida y, a la vez, el
+ * mapa cambia de perspectiva: la vista regional con sus rutas o el acercamiento
+ * al parque. No hay dos mapas ni dos pantallas, solo un estado.
+ *
+ * @param {(open: boolean, keyboard: boolean) => void} setLocationOpen - Abre o
+ *   cierra la ficha de ubicación, con el mismo acercamiento de siempre.
+ * @returns {void}
+ * @example
+ * setupCompass(location.setOpen);
+ */
+function setupCompass(setLocationOpen) {
+  const found = /** @type {HTMLElement | null} */ (query('[data-entorno-compass]'));
+  if (!found) return;
+  const compass = found;
+  const options = /** @type {HTMLButtonElement[]} */ (
+    Array.from(compass.querySelectorAll('[data-entorno-perspective]'))
+  );
+  const spark = /** @type {HTMLElement | null} */ (
+    compass.querySelector('.entorno-compass__spark')
+  );
+  let active = 'routes';
+  /** @type {Animation | null} */
+  let travelling = null;
+
+  /**
+   * Cambia de perspectiva.
+   * @param {string} id - `routes` o `location`.
+   * @param {boolean} keyboard - `true` si el cambio vino del teclado.
+   * @returns {void}
+   */
+  function show(id, keyboard) {
+    if (id === active) return;
+    const to = id === 'location' ? '100%' : '0%';
+    active = id;
+    compass.dataset.perspective = id;
+    for (const option of options) {
+      option.setAttribute(
+        'aria-pressed',
+        String(option.dataset.entornoPerspective === id)
+      );
+    }
+    if (spark) {
+      // Una sola carrera a la vez: si el visitante cambia deprisa, la anterior
+      // se cancela desde donde iba y la nueva sale de ahí.
+      travelling?.cancel();
+      if (prefersReducedMotion()) {
+        spark.style.left = to;
+      } else {
+        travelling = spark.animate([{ left: to }], {
+          duration: SPARK_MS,
+          easing: COMPASS_EASE,
+          fill: 'forwards',
+        });
+      }
+    }
+    setLocationOpen(id === 'location', keyboard);
+  }
+
+  for (const option of options) {
+    option.addEventListener('click', (event) =>
+      show(option.dataset.entornoPerspective ?? 'routes', event.detail === 0)
+    );
+  }
+}
+
+/**
  * Activa el mapa interactivo (carga diferida) cuando la sección se acerca, solo
  * con WebGL. Si no, se conserva el fondo y el panel.
  * @returns {void}
@@ -580,7 +806,8 @@ export function setupNearby() {
   }
 
   const travel = setupTravelTimes();
-  const attachLocation = setupLocationView(focusWhenVisible, travel?.restoreRoute);
+  const location = setupLocationView(focusWhenVisible, travel?.restoreRoute);
+  setupCompass(location.setOpen);
 
   if (!features.nearbyMap3d) {
     host.classList.add('entorno__map--static');
@@ -597,7 +824,14 @@ export function setupNearby() {
       .then(({ createEntornoMap }) => createEntornoMap({ host }))
       .then((handle) => {
         travel?.attachMap(handle);
-        attachLocation(handle);
+        location.attachMap(handle);
+        // En teléfono la atribución nace desplegada y tapa el borde inferior
+        // del mapa. Se recoge en su botón, que la mantiene a un toque.
+        if (window.matchMedia(COMPASS_VIEW).matches) {
+          host
+            .querySelector('.maplibregl-ctrl-attrib')
+            ?.classList.remove('maplibregl-compact-show');
+        }
       })
       .catch((error) => {
         console.error('No se pudo iniciar el mapa del entorno:', error);

@@ -339,11 +339,17 @@ export const benefits = [
  *
  * Los destinos y sus tiempos ya no viven aquí: son la fuente del explorador de
  * tiempos y están en `data/travel-times.js`, en un solo lugar.
- * @type {{ description: string }}
+ * @type {{ eyebrow: string, description: string, phoneEyebrow: string, phoneDescription: string }}
  */
 export const connectivity = {
+  eyebrow: 'El entorno del parque',
   description:
     'El punto ideal que conecta al país. Desde una ubicación estratégica sobre la Autopista Los Altos, Portofino facilita el acceso a los principales mercados y corredores comerciales, optimizando la distribución logística y potenciando el crecimiento de tu negocio.',
+  // En teléfono la sección se lee de un vistazo, antes del selector y del mapa:
+  // el mismo mensaje, en una sola frase.
+  phoneEyebrow: 'Ubicación estratégica',
+  phoneDescription:
+    'Conectamos tu operación con los principales destinos comerciales e industriales del occidente de Guatemala.',
 };
 
 /**
