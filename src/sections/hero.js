@@ -25,6 +25,8 @@ function createMedia() {
       className: 'hero__video',
       attrs: {
         'data-src': hero.video,
+        'data-src-tablet': hero.videoTablet,
+        'data-src-mobile': hero.videoMobile,
         'aria-label': hero.imageAlt,
         ...(hero.image ? { poster: hero.image } : {}),
         id: 'hero-video',

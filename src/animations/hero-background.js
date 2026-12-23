@@ -11,6 +11,9 @@
 
 import { PRELOADER_DONE_EVENT, PRELOADING_CLASS } from '../components/preloader.js';
 
+const MOBILE_VIDEO = '(max-width: 40rem), (max-height: 35rem) and (pointer: coarse)';
+const TABLET_VIDEO = '(max-width: 64rem)';
+
 /**
  * Arranca el fondo de portada cuando se puede ver y admite movimiento.
  * @returns {void}
@@ -28,10 +31,11 @@ export function setupHeroBackground() {
     return;
   }
 
-  const source = video.dataset.src;
+  const { src: desktopSource, srcTablet, srcMobile } = video.dataset;
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   let isVisible = false;
   let pausedByVisitor = false;
+  let posterReady = !video.poster;
 
   /**
    * Sincroniza la reproducción con el telón, la visibilidad y la preferencia.
@@ -39,6 +43,7 @@ export function setupHeroBackground() {
    */
   const syncPlayback = () => {
     if (
+      !posterReady ||
       !isVisible ||
       pausedByVisitor ||
       document.hidden ||
@@ -52,7 +57,12 @@ export function setupHeroBackground() {
       return;
     }
     if (!video.getAttribute('src')) {
-      video.src = source;
+      const source = window.matchMedia(MOBILE_VIDEO).matches
+        ? srcMobile
+        : window.matchMedia(TABLET_VIDEO).matches
+          ? srcTablet
+          : desktopSource;
+      video.src = source || desktopSource || '';
     }
     // Si el dispositivo bloquea la reproducción, la imagen queda disponible.
     video.play().catch(() => {});
@@ -92,6 +102,18 @@ export function setupHeroBackground() {
     syncPlayback();
   });
   observer.observe(video);
+
+  if (!posterReady) {
+    const poster = new Image();
+    poster.fetchPriority = 'high';
+    poster.src = video.poster;
+    const startWhenReady = () => {
+      posterReady = true;
+      syncPlayback();
+    };
+    void poster.decode().then(startWhenReady, startWhenReady);
+  }
+
   reducedMotion.addEventListener('change', syncPlayback);
   document.addEventListener('visibilitychange', syncPlayback);
   if (document.body.classList.contains(PRELOADING_CLASS)) {

@@ -129,7 +129,7 @@ export const journeyStages = [
  * Contenido de la portada (primera pantalla).
  * `image` muestra el primer fotograma del recorrido y sirve de respaldo estático.
  * `video` mantiene la toma frontal del showroom en bucle.
- * @type {{ eyebrow: string, eyebrowAlt: string, title: string, titleAccent: string, lead: string, primaryCta: string, secondaryCta: string, image: string | null, imageAlt: string, video: string | null }}
+ * @type {{ eyebrow: string, eyebrowAlt: string, title: string, titleAccent: string, lead: string, primaryCta: string, secondaryCta: string, image: string | null, imageAlt: string, video: string | null, videoTablet: string, videoMobile: string }}
  */
 export const hero = {
   eyebrow: 'Parque Industrial · Fase 2',
@@ -139,10 +139,12 @@ export const hero = {
   lead: 'Bodegas Logistic en renta sobre el Km 192.5 de la Autopista Los Altos, con conexión directa a la Interamericana (CA-1) y control de acceso perimetral.',
   primaryCta: 'Ver bodegas',
   secondaryCta: 'Agendar visita',
-  image: `${import.meta.env.BASE_URL}images/hero-recorrido-portofino.webp`,
+  image: `${import.meta.env.BASE_URL}images/hero-portofino-dron.webp`,
   imageAlt:
     'Showroom Castelli Cerámicas frente a la vía de acceso al Parque Industrial Portofino.',
-  video: `${import.meta.env.BASE_URL}videos/hero-portofino-castelli.mp4`,
+  video: `${import.meta.env.BASE_URL}videos/hero-portofino-dron.mp4`,
+  videoTablet: `${import.meta.env.BASE_URL}videos/hero-portofino-dron-tablet.mp4`,
+  videoMobile: `${import.meta.env.BASE_URL}videos/hero-portofino-dron-mobile.mp4`,
 };
 
 /**
