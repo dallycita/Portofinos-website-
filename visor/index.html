@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Visor responsive — Portofino (herramienta local)</title>
+    <link rel="stylesheet" href="./visor.css" />
+  </head>
+  <body>
+    <header class="bar">
+      <div class="bar__brand">
+        <strong>Visor responsive</strong>
+        <span>Portofino · herramienta local, fuera de la compilación</span>
+      </div>
+
+      <div class="bar__group">
+        <label for="modo">Vista</label>
+        <select id="modo">
+          <option value="single">Una composición</option>
+          <option value="compare">Las tres a la vez</option>
+        </select>
+      </div>
+
+      <div class="bar__group" data-only="single">
+        <label for="tamano">Composición</label>
+        <select id="tamano"></select>
+      </div>
+
+      <div class="bar__group" data-only="single">
+        <label for="ancho">Medidas</label>
+        <input id="ancho" type="number" min="240" max="4096" step="1" />
+        <span class="bar__times">×</span>
+        <input id="alto" type="number" min="320" max="2400" step="1" />
+        <button id="girar" type="button" title="Alternar vertical y horizontal">
+          Girar
+        </button>
+      </div>
+
+      <div class="bar__group">
+        <label for="pagina">Página</label>
+        <select id="pagina">
+          <option value="/">Portada</option>
+          <option value="/experiencia-3d/">Experiencia 3D</option>
+        </select>
+      </div>
+
+      <div class="bar__group">
+        <label for="seccion">Sección</label>
+        <select id="seccion"></select>
+        <button id="recargar" type="button" title="Recargar para ver las animaciones">
+          Recargar
+        </button>
+      </div>
+
+      <div class="bar__group bar__group--end">
+        <label class="bar__check">
+          <input id="escalar" type="checkbox" checked />
+          Ajustar a la pantalla
+        </label>
+        <span id="escala" class="bar__scale">100 %</span>
+      </div>
+    </header>
+
+    <main id="escenario" class="escenario"></main>
+
+    <p class="nota">
+      Cada vista carga la página real: se puede navegar, hacer scroll, mover el mapa,
+      pulsar los botones y ver las animaciones dentro de ella. Arranca con una sola
+      composición activa; las vistas que salen de pantalla se descargan solas. «Recargar»
+      vuelve a montar la vista desde cero para repetir una animación de entrada. La
+      densidad de pantalla de un teléfono real no se puede emular desde aquí.
+    </p>
+
+    <script type="module" src="./visor.js"></script>
+  </body>
+</html>
