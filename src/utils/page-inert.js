@@ -17,6 +17,9 @@ const PAGE_REGION_SELECTORS = ['.site-header', '#contenido', '.site-footer'];
 /** Cuántos diálogos han pedido inertar la página. */
 let openDialogCount = 0;
 
+/** @type {string[]} Regiones que el diálogo abierto pidió dejar activas. */
+let keptRegions = [];
+
 /**
  * Aplica o quita `inert` en las regiones de fondo de la página.
  * @param {boolean} isInert - `true` para volverlas inertes.
@@ -24,6 +27,7 @@ let openDialogCount = 0;
  */
 function applyInert(isInert) {
   for (const selector of PAGE_REGION_SELECTORS) {
+    if (isInert && keptRegions.includes(selector)) continue;
     const region = document.querySelector(selector);
     if (region) {
       region.toggleAttribute('inert', isInert);
@@ -33,11 +37,19 @@ function applyInert(isInert) {
 
 /**
  * Registra la apertura de un diálogo e inerta el fondo si es el primero.
+ *
+ * `keep` sirve para el diálogo que vive dentro de una de esas regiones: el menú
+ * móvil se despliega bajo la barra, y su botón de cierre está en la barra, así
+ * que inertarla dejaría el menú sin salida.
+ *
+ * @param {object} [options] - Opciones.
+ * @param {string[]} [options.keep] - Selectores de regiones que siguen activas.
  * @returns {void}
  */
-export function pushPageInert() {
+export function pushPageInert({ keep = [] } = {}) {
   openDialogCount += 1;
   if (openDialogCount === 1) {
+    keptRegions = keep;
     applyInert(true);
   }
 }
@@ -50,5 +62,6 @@ export function popPageInert() {
   openDialogCount = Math.max(0, openDialogCount - 1);
   if (openDialogCount === 0) {
     applyInert(false);
+    keptRegions = [];
   }
 }

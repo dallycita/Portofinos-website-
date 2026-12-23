@@ -31,6 +31,7 @@ import { setupChapterProgress } from './components/chapter-progress.js';
 import { setupPreloader } from './components/preloader.js';
 import { setupIntroReveal } from './components/intro-reveal.js';
 import { setupSmartHeader } from './animations/smart-header.js';
+import { setupAdaptiveHeader } from './animations/header-adaptive.js';
 import { setupCustomCursor } from './animations/custom-cursor.js';
 import { setupHeroIntro } from './animations/hero-intro.js';
 import { setupHeroBackground } from './animations/hero-background.js';
@@ -113,6 +114,7 @@ function setupInteractions(header, hasSignature, continuousHero) {
   safeRun('cursor personalizado', features.customCursor, setupCustomCursor);
   safeRun('transiciones de tono', features.toneTransitions, setupToneTransitions);
   safeRun('menú inteligente', features.smartHeader, () => setupSmartHeader(header));
+  safeRun('barra adaptable', features.adaptiveHeader, () => setupAdaptiveHeader(header));
   safeRun('progreso por capítulos', features.chapterProgress, setupChapterProgress);
 
   // Fichas y comparador (leen del store compartido): base, siempre activos.

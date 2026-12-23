@@ -32,6 +32,13 @@ const MENU_ICON =
 const WHATSAPP_ICON =
   '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.5 15.3L2 22l4.8-1.5A10 10 0 1 0 12 2zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-2.9.9.9-2.8-.2-.3A8 8 0 1 1 12 20zm4.5-5.9c-.2-.1-1.4-.7-1.7-.8-.2-.1-.4-.1-.5.1l-.7.9c-.1.2-.3.2-.5.1a6.6 6.6 0 0 1-3.2-2.8c-.1-.2 0-.4.1-.5l.4-.5.2-.4v-.4l-.8-1.8c-.2-.4-.4-.4-.5-.4h-.5c-.2 0-.4.1-.6.3a2.8 2.8 0 0 0-.9 2.1c0 1.2.9 2.4 1 2.6.1.2 1.8 2.8 4.3 3.8 1.6.6 2.2.7 3 .6.5-.1 1.4-.6 1.6-1.1.2-.6.2-1 .1-1.1l-.3-.2z"/></svg>';
 
+/** Ícono de cierre: la hamburguesa se convierte en aspa con el menú abierto. */
+const CLOSE_ICON =
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>';
+
+/** Ancho a partir del cual la barra deja de ser la de teléfono. */
+const PHONE_VIEWPORT = '(max-width: 40rem)';
+
 /** Selector de elementos enfocables dentro del menú. */
 const FOCUSABLE_SELECTOR =
   'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -53,7 +60,7 @@ function createBrand() {
   });
   const kicker = createElement('span', {
     className: 'site-header__brand-kicker',
-    text: 'Parque Industrial y Logístico',
+    text: 'Parque Logístico',
   });
   const brand = createElement('a', {
     className: 'site-header__brand',
@@ -165,6 +172,30 @@ function guatemalaTime() {
 }
 
 /**
+ * Crea el acceso directo a WhatsApp, si el número ya está confirmado.
+ *
+ * Devuelve `null` cuando el dato sigue pendiente: antes que un enlace falso,
+ * ninguno.
+ *
+ * @param {string} [extraClass] - Clase adicional para distinguir su lugar.
+ * @returns {HTMLAnchorElement | null} El enlace, o `null`.
+ */
+function createWhatsAppLink(extraClass = '') {
+  if (isPending(contact.whatsapp)) return null;
+  const link = createElement('a', {
+    className: `site-header__social${extraClass ? ` ${extraClass}` : ''}`,
+    attrs: {
+      href: `https://wa.me/${contact.whatsapp.replace(/\D/g, '')}`,
+      target: '_blank',
+      rel: 'noopener',
+      'aria-label': 'WhatsApp',
+    },
+  });
+  link.innerHTML = WHATSAPP_ICON;
+  return link;
+}
+
+/**
  * Crea la barra de utilidad fina (ubicación · reloj local · WhatsApp · idioma),
  * al estilo editorial de la referencia.
  * @returns {{ bar: HTMLDivElement, clock: HTMLElement }} La barra y su reloj.
@@ -189,19 +220,8 @@ function createUtilityBar() {
   });
 
   // WhatsApp solo si el número está confirmado (nunca un enlace falso).
-  if (!isPending(contact.whatsapp)) {
-    const whatsapp = createElement('a', {
-      className: 'site-header__social',
-      attrs: {
-        href: `https://wa.me/${contact.whatsapp.replace(/\D/g, '')}`,
-        target: '_blank',
-        rel: 'noopener',
-        'aria-label': 'WhatsApp',
-      },
-    });
-    whatsapp.innerHTML = WHATSAPP_ICON;
-    right.append(whatsapp);
-  }
+  const whatsapp = createWhatsAppLink();
+  if (whatsapp) right.append(whatsapp);
   right.append(createLanguageToggle());
 
   const bar = createElement('div', {
@@ -225,12 +245,55 @@ export function createSiteHeader() {
     attrs: { type: 'button' },
   });
 
+  // En teléfono no hay doble barra: lo que vivía en la barra de utilidad
+  // —agendar visita, idioma, lugar y hora— baja al pie del menú.
+  const menuSchedule = applyButtonLayers(
+    createElement('a', {
+      className: 'button button--primary site-menu__schedule',
+      attrs: { href: '#contacto' },
+    }),
+    topBar.scheduleVisit
+  );
+  menuSchedule.addEventListener('click', (event) => {
+    event.preventDefault();
+    closeMenu();
+    scrollToTarget('#contacto', -headerHeight());
+  });
+
+  const menuClock = createElement('span', {
+    className: 'site-header__clock site-menu__clock',
+    attrs: { 'aria-hidden': 'true' },
+  });
+  const menuWhatsApp = createWhatsAppLink('site-menu__social');
+
+  const menuUtility = createElement('div', {
+    className: 'site-menu__utility',
+    children: [
+      menuSchedule,
+      createElement('div', {
+        className: 'site-menu__meta',
+        children: [
+          createElement('span', {
+            className: 'site-header__place',
+            text: 'Salcajá · Quetzaltenango',
+          }),
+          menuClock,
+        ],
+      }),
+      createElement('div', {
+        className: 'site-menu__tools',
+        children: [createLanguageToggle(), ...(menuWhatsApp ? [menuWhatsApp] : [])],
+      }),
+    ],
+  });
+
   const menu = createElement('nav', {
     className: 'site-menu',
     attrs: {
       id: MENU_ID,
       'aria-label': 'Menú principal',
       'aria-hidden': 'true',
+      'data-lenis-prevent': '',
       inert: '',
     },
     children: [
@@ -242,26 +305,29 @@ export function createSiteHeader() {
             text: 'Capítulos',
           }),
           createChapterList(() => closeMenu()),
+          menuUtility,
           closeButton,
         ],
       }),
     ],
   });
 
-  let lastFocusedElement = /** @type {HTMLElement | null} */ (null);
-
   /**
    * Abre el menú a pantalla completa e inerta el fondo.
    * @returns {void}
    */
   function openMenu() {
-    lastFocusedElement = /** @type {HTMLElement | null} */ (document.activeElement);
+    const phone = window.matchMedia(PHONE_VIEWPORT).matches;
     menu.classList.add('site-menu--open');
     menu.inert = false;
     menu.setAttribute('aria-hidden', 'false');
     menuToggle.setAttribute('aria-expanded', 'true');
-    pushPageInert();
-    closeButton.focus();
+    menuToggle.setAttribute('aria-label', topBar.menuClose);
+    document.documentElement.classList.add('menu-open');
+    // El aspa vive en la barra: inertarla dejaría el menú sin salida.
+    pushPageInert(phone ? { keep: ['.site-header'] } : undefined);
+    const first = phone ? menu.querySelector(FOCUSABLE_SELECTOR) : closeButton;
+    if (first instanceof HTMLElement) first.focus({ preventScroll: true });
   }
 
   /**
@@ -274,10 +340,10 @@ export function createSiteHeader() {
     }
     menu.classList.remove('site-menu--open');
     menuToggle.setAttribute('aria-expanded', 'false');
+    menuToggle.setAttribute('aria-label', topBar.menuOpen);
+    document.documentElement.classList.remove('menu-open');
     popPageInert();
-    if (lastFocusedElement) {
-      lastFocusedElement.focus();
-    }
+    menuToggle.focus({ preventScroll: true });
     menu.inert = true;
     menu.setAttribute('aria-hidden', 'true');
   }
@@ -332,23 +398,31 @@ export function createSiteHeader() {
       'aria-label': topBar.menuOpen,
     },
   });
+  // Las dos siluetas viajan juntas y el CSS muestra una según el estado: el
+  // cambio es un fundido, no un reemplazo de marcado a mitad de animación.
   const menuIcon = createElement('span', {
     className: 'site-header__menu-icon',
     attrs: { 'aria-hidden': 'true' },
   });
-  menuIcon.innerHTML = MENU_ICON;
+  menuIcon.innerHTML = `<span class="site-header__menu-glyph site-header__menu-glyph--open">${MENU_ICON}</span><span class="site-header__menu-glyph site-header__menu-glyph--close">${CLOSE_ICON}</span>`;
   const menuLabel = createElement('span', {
     className: 'site-header__menu-label',
     text: topBar.menuOpen,
     attrs: { 'aria-hidden': 'true' },
   });
   menuToggle.append(menuLabel, menuIcon);
-  menuToggle.addEventListener('click', openMenu);
+  menuToggle.addEventListener('click', () => {
+    if (menuToggle.getAttribute('aria-expanded') === 'true') closeMenu();
+    else openMenu();
+  });
 
-  // Orden como en la referencia: primero el menú, y el botón de acción al extremo.
+  // Orden como en la referencia: primero el menú, y el botón de acción al
+  // extremo. En teléfono el acceso a WhatsApp se queda en la barra, entre la
+  // marca y el menú, porque la barra de utilidad no existe ahí.
+  const barWhatsApp = createWhatsAppLink('site-header__social--bar');
   const tools = createElement('div', {
     className: 'site-header__tools',
-    children: [menuToggle, scheduleButton],
+    children: [...(barWhatsApp ? [barWhatsApp] : []), menuToggle, scheduleButton],
   });
 
   // Header flotante (pastilla de vidrio) con la marca y las herramientas.
@@ -359,8 +433,10 @@ export function createSiteHeader() {
 
   // Barra de utilidad con el reloj local en vivo.
   const { bar: utilityBar, clock } = createUtilityBar();
+  const clocks = [clock, menuClock];
   const updateClock = () => {
-    clock.textContent = `Guatemala · ${guatemalaTime()}`;
+    const now = `Guatemala · ${guatemalaTime()}`;
+    for (const node of clocks) node.textContent = now;
   };
   updateClock();
   window.setInterval(updateClock, 1000);

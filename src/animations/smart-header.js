@@ -16,6 +16,9 @@ const TRANSLUCENT_AFTER = 80;
 /** Desplazamiento mínimo (px) para empezar a ocultar la barra al bajar. */
 const HIDE_AFTER = 200;
 
+/** En teléfono la barra acompaña todo el recorrido: nunca se retira. */
+const PHONE_VIEWPORT = '(max-width: 40rem)';
+
 /**
  * Activa el comportamiento inteligente de la barra superior.
  * @param {HTMLElement} header - Elemento `<header>` de la barra.
@@ -41,7 +44,10 @@ export function setupSmartHeader(header) {
     const isScrollingDown = currentY > lastScrollY;
     // No ocultar con el menú abierto ni cerca del tope de la página.
     const menuOpen = document.querySelector('.site-menu--open') !== null;
-    const keepVisible = menuOpen || header.classList.contains('site-header--over-hero');
+    const keepVisible =
+      menuOpen ||
+      header.classList.contains('site-header--over-hero') ||
+      window.matchMedia(PHONE_VIEWPORT).matches;
     if (currentY > HIDE_AFTER && isScrollingDown && !keepVisible) {
       header.classList.add('site-header--hidden');
     } else if (keepVisible || !isScrollingDown) {

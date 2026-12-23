@@ -28,6 +28,7 @@
  * @property {boolean} magneticButtons - Botones de acción con atracción sutil al cursor.
  * @property {boolean} chapterProgress - Indicador de progreso por capítulos.
  * @property {boolean} smartHeader - Menú que se oculta al bajar y se translúcida al hacer scroll.
+ * @property {boolean} adaptiveHeader - En teléfono, la barra se compacta y toma el tono del fondo.
  * @property {boolean} fullscreenMenu - Menú a pantalla completa con enlaces numerados.
  * @property {boolean} warehouseTilt - Inclinación sutil de las tarjetas de bodega.
  * @property {boolean} scrollReveals - Revelado de bloques al entrar en pantalla.
@@ -63,6 +64,7 @@ export const features = {
   // Desactivado: la referencia no lleva navegación numerada lateral en la portada.
   chapterProgress: false,
   smartHeader: true,
+  adaptiveHeader: true,
   fullscreenMenu: true,
   warehouseTilt: true,
   scrollReveals: true,
