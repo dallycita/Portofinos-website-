@@ -142,12 +142,13 @@ function fillSelects() {
  * @returns {void}
  */
 /**
- * Apaga el cursor personalizado dentro de un marco.
+ * Apaga el cursor personalizado y la barra de desplazamiento dentro de un marco.
  *
  * El visor corre en un escritorio con ratón, así que la página que vive dentro
  * del marco ve un puntero fino y enciende su cursor propio, aunque el marco
- * finja un teléfono. Aquí estorba la lectura: se oculta solo en el visor, sin
- * tocar la página pública.
+ * finja un teléfono; la barra del navegador, por su parte, se asoma como una
+ * franja clara en el borde derecho. Ninguna de las dos existe en un teléfono:
+ * se ocultan solo en el visor, sin tocar la página pública.
  *
  * @param {HTMLIFrameElement} frame - Marco de la vista.
  * @returns {void}
@@ -158,7 +159,11 @@ function silenceCustomCursor(frame) {
   const style = doc.createElement('style');
   style.textContent =
     '.cursor-dot,.cursor-ring{display:none !important}' +
-    '.has-custom-cursor,.has-custom-cursor *{cursor:auto !important}';
+    '.has-custom-cursor,.has-custom-cursor *{cursor:auto !important}' +
+    // La barra de desplazamiento del navegador se cuela en el borde derecho
+    // del marco como una franja clara. Un teléfono no la tiene: dentro de la
+    // vista sobra, y sin ella el ancho que se revisa es el de verdad.
+    'html{scrollbar-width:none}html::-webkit-scrollbar{width:0;height:0}';
   doc.head.append(style);
 }
 
