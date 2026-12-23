@@ -27,8 +27,8 @@ import { createElement } from '../utils/dom.js';
 import { createSecurityIcon } from '../components/security-icons.js';
 import { securityFeatures } from '../data/site-content.js';
 
-/** Fotografía de fondo: la calle de servicio muestra el perímetro del parque. */
-const BACKDROP_IMAGE = '/images/galeria-calle-servicio.webp';
+/** Fotografía de fondo de la entrada del complejo logístico. */
+const BACKDROP_IMAGE = `${import.meta.env.BASE_URL}images/entrada-complejo-logistico.webp`;
 
 /** Identificador del titular, al que apunta `aria-labelledby` de la sección. */
 const TITLE_ID = 'seguridad-title';

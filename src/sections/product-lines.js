@@ -108,11 +108,14 @@ function createLineCard(line, index) {
     text: `Ideal para: ${line.idealFor}`,
   });
 
+  const isLogistic = line.id === 'logistic';
   const action = createElement('a', {
     className: 'product-card__action',
-    attrs: { href: '#bodegas' },
+    attrs: { href: isLogistic ? '#bodegas' : '#contacto' },
     children: [
-      createElement('span', { text: `Ver bodegas ${line.name}` }),
+      createElement('span', {
+        text: isLogistic ? `Ver bodegas ${line.name}` : `Consultar bodegas ${line.name}`,
+      }),
       createElement('span', {
         className: 'product-card__arrow',
         attrs: { 'aria-hidden': 'true' },
@@ -122,7 +125,7 @@ function createLineCard(line, index) {
   });
 
   // La línea Logistic (Fase 2) es el foco del sitio: tarjeta en verde profundo.
-  const modifier = line.id === 'logistic' ? ' product-card--flagship' : '';
+  const modifier = isLogistic ? ' product-card--flagship' : '';
 
   return createElement('article', {
     className: `product-card${modifier}`,
