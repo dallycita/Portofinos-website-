@@ -1310,3 +1310,343 @@ button.entorno__legend-item {
     transition: none;
   }
 }
+
+/* ===================================================================
+   Geographic Compass: la sección en teléfono.
+
+   Las dos perspectivas -conectividad y ubicación- dejan de ser dos
+   pantallas con sus botones y pasan a ser un selector cartográfico:
+   dos círculos unidos por una línea dorada por la que viaja un punto
+   al cambiar. El mapa es el mismo y nunca se reinicia; debajo, el
+   resultado de la perspectiva activa.
+   =================================================================== */
+.entorno-compass {
+  display: none;
+}
+
+.entorno--compass .entorno-compass {
+  position: relative;
+  display: grid;
+  grid-area: 2 / 1;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  margin: 0 0 var(--space-md);
+  padding: 0 var(--gutter);
+}
+
+.entorno--compass .entorno__map {
+  grid-area: 3 / 1;
+  /* Alto de teléfono: la cartografía manda sin alejar los controles. */
+  block-size: clamp(16.25rem, 34svh, 18.75rem);
+}
+
+.entorno--compass .entorno__overlay {
+  grid-area: 4 / 1;
+}
+
+/* La línea une los centros de los dos círculos y pasa por detrás. */
+.entorno--compass .entorno-compass__line {
+  position: absolute;
+  top: calc(var(--compass-disc, 2.9375rem) / 2);
+  left: calc(25% + var(--gutter) / 2);
+  right: calc(25% + var(--gutter) / 2);
+  height: 1px;
+  background: color-mix(in srgb, var(--color-gold-brand) 46%, transparent);
+}
+
+.entorno--compass .entorno-compass__spark {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 0.4375rem;
+  height: 0.4375rem;
+  border-radius: 50%;
+  background: var(--color-gold-brand);
+  transform: translate(-50%, -50%);
+}
+
+.entorno--compass .entorno-compass__option {
+  --compass-disc: 2.9375rem;
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 0.1875rem;
+  padding: 0 var(--space-2xs);
+  border: 0;
+  background: none;
+  text-align: center;
+  cursor: pointer;
+}
+
+.entorno--compass .entorno-compass__disc {
+  display: grid;
+  place-items: center;
+  inline-size: var(--compass-disc);
+  block-size: var(--compass-disc);
+  margin-bottom: var(--space-xs);
+  border: 1px solid color-mix(in srgb, var(--color-gold-brand) 52%, transparent);
+  border-radius: 50%;
+  background-color: var(--color-green);
+  transition:
+    background-color 380ms var(--ease-emphasized),
+    border-color 380ms var(--ease-emphasized),
+    color 380ms var(--ease-emphasized);
+}
+
+.entorno--compass .entorno-compass__icon {
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  fill: none;
+  stroke: var(--color-silver);
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: stroke 380ms var(--ease-emphasized);
+}
+
+.entorno--compass .entorno-compass__icon circle {
+  fill: currentcolor;
+  stroke: none;
+}
+
+.entorno--compass .entorno-compass__disc {
+  color: var(--color-silver);
+}
+
+.entorno--compass .entorno-compass__name {
+  font-size: 0.84rem;
+  font-weight: var(--weight-label);
+  letter-spacing: 0.02em;
+  color: var(--color-silver);
+  transition: color 380ms var(--ease-emphasized);
+}
+
+.entorno--compass .entorno-compass__hint {
+  font-size: 0.66rem;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--color-button-ivory) 58%, transparent);
+}
+
+/* Activa: círculo relleno, no solo otro color. */
+.entorno--compass .entorno-compass__option[aria-pressed='true'] .entorno-compass__disc {
+  border-color: var(--color-gold-brand);
+  background-color: var(--color-gold-brand);
+  color: var(--color-green);
+}
+
+.entorno--compass .entorno-compass__option[aria-pressed='true'] .entorno-compass__icon {
+  stroke: var(--color-green);
+}
+
+.entorno--compass .entorno-compass__option[aria-pressed='true'] .entorno-compass__name {
+  color: var(--color-gold-brand);
+}
+
+.entorno--compass .entorno-compass__option:focus-visible {
+  outline: 2px solid var(--color-gold-brand);
+  outline-offset: 4px;
+  border-radius: var(--radius-sm);
+}
+
+/* --- Resultado de conectividad --- */
+.entorno--compass .entorno__compact-heading .entorno__lead {
+  margin: var(--space-2xs) 0 0;
+  font-size: var(--text-sm);
+  color: var(--color-silver);
+}
+
+.entorno--compass .entorno__view--intro {
+  display: none;
+}
+
+.entorno--compass .entorno-times__headline {
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'caption position'
+    'estimate estimate'
+    'destination destination'
+    'origin navigation';
+  align-items: end;
+  gap: 0 var(--space-sm);
+  margin-top: var(--space-xs);
+}
+
+.entorno--compass .entorno-times__caption {
+  grid-area: caption;
+  align-self: center;
+  margin: 0;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--color-gold-brand);
+}
+
+.entorno--compass .entorno-times__headline > .entorno-times__position {
+  grid-area: position;
+  align-self: center;
+  margin: 0;
+  /* Hace pareja con el rótulo del tiempo: se lee de un vistazo junto a él. */
+  font-size: 1rem;
+  letter-spacing: 0.06em;
+  color: var(--color-silver);
+}
+
+.entorno--compass .entorno-times__estimate {
+  grid-area: estimate;
+  display: block;
+}
+
+.entorno--compass .entorno-times__value {
+  font-size: clamp(3.4rem, 2rem + 8vw, 4.4rem);
+  line-height: 0.92;
+}
+
+.entorno--compass .entorno-times__destination {
+  grid-area: destination;
+  min-block-size: 0;
+  margin: 0.125rem 0 0;
+  font-size: 1.05rem;
+  line-height: 1.25;
+  color: var(--color-button-ivory);
+}
+
+/* El origen y las flechas comparten fila: el resultado se cierra ahí mismo y
+   la lista de destinos queda a un palmo. */
+.entorno--compass .entorno-times__origin {
+  grid-area: origin;
+  align-self: center;
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: var(--weight-regular);
+  letter-spacing: 0;
+  text-transform: none;
+  color: color-mix(in srgb, var(--color-button-ivory) 58%, transparent);
+}
+
+.entorno--compass .entorno-times__navigation {
+  grid-area: navigation;
+  grid-template-columns: repeat(2, var(--touch-target));
+  gap: var(--space-xs);
+  align-self: center;
+  justify-self: end;
+  margin: 0;
+}
+
+/* --- Selector horizontal de destinos --- */
+.entorno--compass .entorno-times__rail-heading {
+  display: block;
+  margin: var(--space-sm) 0 var(--space-xs);
+  padding-top: var(--space-sm);
+  border-top: 1px solid color-mix(in srgb, var(--color-gold-brand) 34%, transparent);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--color-gold-brand);
+}
+
+.entorno--compass .entorno-times__option {
+  padding: var(--space-2xs) var(--space-sm);
+  border-radius: var(--radius-sm);
+}
+
+.entorno--compass .entorno-times__option--active {
+  background-color: color-mix(in srgb, var(--color-gold-brand) 13%, transparent);
+}
+
+.entorno-times__rail-heading {
+  display: none;
+}
+
+/* El punto final del titular pertenece a la composición de teléfono. */
+.entorno__title-stop {
+  display: none;
+}
+
+.entorno--compass .entorno__title-stop {
+  display: inline;
+}
+
+/* --- Ficha de ubicación dentro del mismo recorrido --- */
+.entorno--compass .entorno__overlay--location .entorno-location {
+  margin-top: var(--space-sm);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .entorno--compass .entorno-compass__disc,
+  .entorno--compass .entorno-compass__icon,
+  .entorno--compass .entorno-compass__name {
+    transition: none;
+  }
+}
+
+/* --- Controles del mapa en teléfono ---
+   La misma mecánica de siempre (barrido dorado, glifos enmascarados), pero en
+   los colores de la casa: verde profundo, contorno y glifos dorados. */
+.entorno--compass .entorno__map .entorno-navigation.maplibregl-ctrl-group {
+  gap: 0;
+  border: 1px solid color-mix(in srgb, var(--color-gold-brand) 46%, transparent);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--color-green-deep) 88%, transparent);
+}
+
+.entorno--compass .entorno__map .entorno-navigation button,
+.entorno--compass .entorno__map .entorno-navigation button:not(:disabled):hover {
+  background: transparent;
+  color: var(--color-gold-brand);
+}
+
+.entorno--compass .entorno__map .entorno-navigation button + button {
+  border-top: 1px solid color-mix(in srgb, var(--color-gold-brand) 24%, transparent);
+}
+
+/* El barrido ya no puede ser dorado macizo: dejaría el glifo invisible. */
+.entorno--compass .entorno-navigation button::before {
+  background: color-mix(in srgb, var(--color-gold-brand) 20%, transparent);
+}
+
+.entorno--compass .entorno__map .entorno-navigation button:focus-visible {
+  outline-color: var(--color-gold-brand);
+}
+
+/* El nombre completo de cada destino, sin puntos suspensivos: la lista se
+   desplaza, así que una ficha larga cabe tal cual. */
+.entorno--compass .entorno-times__row {
+  max-width: none;
+}
+
+.entorno--compass .entorno-times__option-name {
+  overflow: visible;
+  text-overflow: clip;
+}
+
+/* La atribución es obligatoria y se queda: solo cambia de ropa para no ser la
+   única pieza blanca del mapa. El icono sigue en claro sobre el verde. */
+.entorno--compass .entorno__map .maplibregl-ctrl-attrib-button {
+  border: 1px solid color-mix(in srgb, var(--color-gold-brand) 46%, transparent);
+  border-radius: 50%;
+  background-color: var(--color-green-deep);
+  /* La «i» se redibuja en dorado: la original es oscura y sobre el verde
+     desaparecería. */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='5.4' r='1.35' fill='%23b49c6e'/%3E%3Cpath d='M10 8.8v6.4' stroke='%23b49c6e' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-size: 0.95rem;
+  box-shadow: none;
+}
+
+.entorno--compass .entorno__map .maplibregl-ctrl-attrib-button:focus-visible {
+  outline: 2px solid var(--color-gold-brand);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+
+.entorno--compass .entorno__map .maplibregl-ctrl-attrib {
+  border-radius: var(--radius-sm);
+  background-color: color-mix(in srgb, var(--color-green-deep) 92%, transparent);
+  color: var(--color-button-ivory);
+}
+
+.entorno--compass .entorno__map .maplibregl-ctrl-attrib a {
+  color: var(--color-champagne);
+}
