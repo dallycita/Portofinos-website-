@@ -131,34 +131,6 @@
   color: var(--color-champagne);
 }
 
-/* --- Idioma (en la barra de utilidad) --- */
-.site-header__langs {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2xs);
-}
-
-.site-header__lang {
-  padding: var(--space-2xs) var(--space-xs);
-  font-family: var(--font-data-condensed);
-  font-size: var(--text-xs);
-  letter-spacing: var(--tracking-wide);
-  color: var(--color-silver);
-  background: none;
-  border: none;
-  border-radius: var(--radius-sm);
-  transition: color var(--duration-fast) var(--ease-standard);
-}
-
-.site-header__lang[aria-pressed='true'] {
-  color: var(--color-white);
-}
-
-.site-header__lang:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
 /* --- Herramientas de la pastilla --- */
 .site-header__tools {
   display: flex;
@@ -223,119 +195,15 @@
   }
 }
 
-/* --- Menú a pantalla completa --- */
-.site-menu {
-  position: fixed;
-  inset: 0;
-  z-index: var(--z-overlay);
-  overflow-y: auto;
-  overscroll-behavior-y: contain;
-  background-color: var(--color-green-deep);
-  /* Revelado con máscara: entra desde arriba. */
-  clip-path: inset(0 0 100% 0);
-  pointer-events: none;
-  transition: clip-path var(--duration-slow) var(--ease-emphasized);
-}
-
-.site-menu--open {
-  clip-path: inset(0 0 0 0);
-  pointer-events: auto;
-}
-
-html:has(.site-menu--open) {
-  overflow: hidden;
-}
-
-.site-menu__inner {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  min-height: 100%;
-  padding-top: max(var(--space-3xl), calc(env(safe-area-inset-top) + var(--space-xl)));
-  padding-bottom: max(var(--space-3xl), env(safe-area-inset-bottom));
-}
-
-.site-menu__eyebrow {
-  color: var(--color-champagne);
-  margin-bottom: var(--space-lg);
-}
-
-.site-menu__list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-sm);
-}
-
-.site-menu__link {
-  display: flex;
-  align-items: baseline;
-  gap: var(--space-md);
-  padding-block: var(--space-xs);
-  color: var(--color-silver);
-  transition: color var(--duration-fast) var(--ease-standard);
-}
-
-.site-menu__link:hover,
-.site-menu__link:focus-visible {
-  color: var(--color-white);
-}
-
-.site-menu__number {
-  font-size: var(--text-lg);
-  color: var(--color-champagne);
-}
-
-.site-menu__label {
-  font-family: var(--font-display);
-  font-size: var(--text-4xl);
-  font-weight: var(--weight-heading);
-  line-height: var(--leading-tight);
-}
-
-.site-menu__close {
-  position: absolute;
-  top: var(--space-xl);
-  right: max(var(--space-md), env(safe-area-inset-right));
-  padding: var(--space-xs) var(--space-md);
-  font-family: var(--font-brand);
-  font-size: var(--text-sm);
-  font-weight: var(--weight-label);
-  text-transform: uppercase;
-  letter-spacing: var(--tracking-label);
-  color: var(--color-green-deep);
-  background-color: var(--color-champagne);
-  border: none;
-  border-radius: var(--radius-sm);
-}
-
 @media (pointer: coarse) {
+  .site-header
+    .site-header__tools
+    :is(.site-header__menu-toggle, .site-header__schedule) {
+    min-height: var(--touch-target);
+  }
+
   .site-header .site-header__tools .site-header__menu-toggle {
     min-width: var(--touch-target);
-    min-height: var(--touch-target);
-  }
-
-  .site-header .site-header__tools .site-header__schedule,
-  .site-menu__close,
-  .site-menu__link {
-    min-height: var(--touch-target);
-  }
-}
-
-@media (max-height: 35rem) and (orientation: landscape) {
-  .site-menu__inner {
-    justify-content: flex-start;
-    padding-block: max(var(--space-xl), env(safe-area-inset-top)) var(--space-md);
-  }
-
-  .site-menu__list {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-xs) var(--space-lg);
-  }
-
-  .site-menu__label {
-    font-size: var(--text-xl);
   }
 }
 
@@ -688,140 +556,467 @@ html:has(.site-menu--open) {
   }
 }
 
-/* --- Hamburguesa y aspa: la misma caja, dos siluetas --- */
-.site-header__menu-glyph {
-  display: block;
-  transition: opacity var(--duration-fast) var(--ease-standard);
+/* La geometría de la hamburguesa se conserva al cerrar. */
+.site-header__menu-line {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    transform 620ms var(--ease-emphasized),
+    opacity 240ms ease;
 }
 
-.site-header__menu-icon {
-  position: relative;
-  display: grid;
+.site-header__menu-toggle[aria-expanded='true'] .site-header__menu-line--top {
+  transform: translateY(5px) rotate(45deg);
 }
 
-.site-header__menu-icon .site-header__menu-glyph {
-  grid-area: 1 / 1;
-}
-
-.site-header__menu-glyph--close,
-.site-header__menu-toggle[aria-expanded='true'] .site-header__menu-glyph--open {
+.site-header__menu-toggle[aria-expanded='true'] .site-header__menu-line--middle {
   opacity: 0;
+  transform: scaleX(0.3);
 }
 
-.site-header__menu-toggle[aria-expanded='true'] .site-header__menu-glyph--close {
-  opacity: 1;
+.site-header__menu-toggle[aria-expanded='true'] .site-header__menu-line--bottom {
+  transform: translateY(-5px) rotate(-45deg);
 }
 
-/* El acceso a WhatsApp de la barra solo existe en teléfono: fuera de ahí vive
-   en la barra de utilidad. */
+/* El acceso a WhatsApp de la barra solo existe en teléfono. */
 .site-header__social--bar {
   display: none;
 }
 
-/* --- Menú de teléfono: panel colgado de la barra --- */
-.site-menu__utility {
-  display: none;
+/* --- Immersive Journey / Editorial Edition --- */
+.site-menu {
+  --menu-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --menu-link-size: clamp(2.125rem, 3.1vw, 2.75rem);
+  --menu-row-height: clamp(2.75rem, 6.1svh, 3.5rem);
+  --menu-inline: var(--gutter);
+  --menu-active-gold: color-mix(in srgb, var(--color-champagne) 74%, var(--tone-warm));
+
+  position: fixed;
+  z-index: calc(var(--z-header) - 1);
+  inset: 0;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+  transition: visibility 0s linear 740ms;
+}
+
+.site-menu--open {
+  visibility: visible;
+  pointer-events: auto;
+  transition-property: none;
+}
+
+html.menu-open {
+  overflow: hidden;
+  overflow-anchor: none;
+  overscroll-behavior: none;
+  scrollbar-gutter: stable;
+}
+
+.site-menu__media {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--color-green-deep);
+  clip-path: inset(0 0 100% 0);
+  pointer-events: none;
+  transition: clip-path 740ms var(--menu-ease);
+}
+
+.site-menu--open .site-menu__media {
+  clip-path: inset(0);
+  transition-duration: 950ms;
+}
+
+.site-menu__media::after {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      to top,
+      color-mix(in srgb, var(--color-green-deep) 58%, transparent),
+      transparent 42%
+    ),
+    linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--color-green-deep) 94%, transparent),
+      color-mix(in srgb, var(--color-green-deep) 80%, transparent) 37%,
+      color-mix(in srgb, var(--color-green) 26%, transparent) 77%,
+      color-mix(in srgb, var(--color-green-deep) 14%, transparent)
+    );
+  content: '';
+}
+
+.site-menu__image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 55% center;
+  opacity: 0;
+  transform: scale(1.14);
+  transition:
+    opacity 420ms var(--menu-ease),
+    transform 0s linear 740ms;
+}
+
+.site-menu--photo-ready .site-menu__image {
+  opacity: 1;
+}
+
+.site-menu--open .site-menu__image {
+  transform: scale(1);
+  transition:
+    opacity 420ms var(--menu-ease),
+    transform 2.5s var(--menu-ease);
+}
+
+.site-menu__scroll {
+  position: absolute;
+  inset: var(--menu-header-height, 6rem) 0 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-padding-block: var(--space-sm);
+}
+
+.site-menu__inner {
+  padding-block: clamp(1rem, 3svh, 2.75rem)
+    max(var(--space-lg), calc(env(safe-area-inset-bottom) + var(--space-sm)));
+  padding-inline: max(var(--menu-inline), env(safe-area-inset-left))
+    max(var(--menu-inline), env(safe-area-inset-right));
+}
+
+.site-menu__eyebrow,
+.site-menu__spaces,
+.site-menu__country {
+  color: var(--color-champagne);
+  font-family: var(--font-brand);
+  font-size: 0.6875rem;
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-label);
+  line-height: var(--leading-snug);
+  text-transform: uppercase;
+}
+
+.site-menu__eyebrow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  margin-block-end: var(--space-sm);
+}
+
+.site-menu__eyebrow::after {
+  inline-size: 2rem;
+  block-size: 1px;
+  background: currentcolor;
+  opacity: 0.78;
+  content: '';
+}
+
+.site-menu__spaces {
+  margin-block: var(--space-sm) var(--space-2xs);
+}
+
+.site-menu__list {
+  max-inline-size: max(30rem, calc(12 * var(--menu-link-size)));
+}
+
+.site-menu__direct {
+  max-inline-size: 30rem;
+}
+
+.site-menu__list--contact {
+  margin-block-start: var(--space-sm);
+}
+
+.site-menu__link {
+  display: flex;
+  align-items: center;
+  min-block-size: var(--menu-row-height);
+  color: var(--tone-warm);
+  transition: color 360ms var(--menu-ease);
+}
+
+.site-menu__number {
+  flex: 0 0 2.5rem;
+  color: var(--color-champagne);
+  font-family: var(--font-data);
+  font-size: 0.6875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.site-menu__label {
+  font-family: 'Nunito Sans', var(--font-brand);
+  font-size: var(--menu-link-size);
+  font-weight: var(--weight-regular);
+  line-height: 1.13;
+}
+
+.site-menu__list--contact .site-menu__label {
+  font-style: italic;
+}
+
+.site-menu__link::after {
+  flex: 0 0 1.25rem;
+  block-size: 1px;
+  margin-inline-start: var(--space-sm);
+  background: var(--color-champagne);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 360ms var(--menu-ease);
+  content: '';
+}
+
+.site-menu__link[aria-current],
+.site-menu__link:focus-visible {
+  color: var(--menu-active-gold);
+}
+
+.site-menu__link[aria-current]::after,
+.site-menu__link:focus-visible::after {
+  transform: scaleX(1);
+}
+
+.site-menu__link:focus-visible,
+.site-menu__whatsapp:focus-visible {
+  outline: 1px solid var(--color-champagne);
+  outline-offset: 3px;
+}
+
+.site-menu__direct {
+  /* Aire entre el texto de ubicación y la divisoria. El mínimo sube a 1.25rem
+     porque en teléfono estrecho «Quetzaltenango» pasa a dos líneas y rozaba
+     la línea dorada; en Mac y tablet el valor no cambia. */
+  --direct-gap: clamp(1.25rem, 2.6vw, 2.25rem);
+  display: grid;
+  /* La ubicación nunca baja de su `min-content`: si se la deja encoger por
+     debajo del texto, «Quetzaltenango» se desborda y pisa el grupo de
+     WhatsApp. Ese era el origen de la superposición. */
+  grid-template-columns: minmax(min-content, auto) auto auto;
+  align-items: center;
+  column-gap: 0;
+  inline-size: max-content;
+  /* El tope de 30rem comprimía la retícula cuando el texto medía más que él. */
+  max-inline-size: 100%;
+  margin-block-start: clamp(1rem, 3svh, 2.5rem);
+  padding-block-start: clamp(0.625rem, 1.9svh, 1.25rem);
+  border-block-start: 1px solid var(--line-champagne-strong);
+}
+
+.site-menu__location,
+.site-menu__whatsapp {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  color: var(--tone-warm);
+  font-family: 'Nunito Sans', var(--font-brand);
+  font-size: clamp(0.875rem, 1.4vw, 1.0625rem);
+  font-weight: var(--weight-regular);
+  line-height: 1.2;
+}
+
+.site-menu__location-icon {
+  flex: 0 0 1.4rem;
+  display: block;
+  color: var(--color-champagne);
+}
+
+.site-menu__location-icon svg,
+.site-menu__whatsapp svg {
+  display: block;
+  inline-size: 100%;
+}
+
+.site-menu__country {
+  display: block;
+  margin-block-start: var(--space-2xs);
+  font-size: 0.5625rem;
+}
+
+.site-menu__whatsapp {
+  position: relative;
+  min-block-size: var(--touch-target);
+  /* El enlace conserva su ancho aprobado: si creciera con `--direct-gap`,
+     le quitaría sitio a la ubicación y partiría la ciudad en dos líneas. */
+  padding-inline-start: calc(clamp(0.75rem, 2.6vw, 2.25rem) + 0.375rem);
+  transition: color 450ms var(--menu-ease);
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Separador: columna propia de la retícula. Está un poco más cerca del texto
+   que del icono, que es el aire que pedía el diseño. */
+.site-menu__divider {
+  align-self: center;
+  inline-size: 1px;
+  block-size: 2rem;
+  margin-inline-start: calc(var(--direct-gap) - 0.375rem);
+  background: var(--line-champagne-strong);
+}
+
+.site-menu__whatsapp svg {
+  flex: 0 0 1.2rem;
+  block-size: 1.2rem;
+  color: var(--color-champagne);
+  transition: transform 450ms var(--menu-ease);
+}
+
+.site-menu__whatsapp span {
+  position: relative;
+}
+
+.site-menu__whatsapp span::after {
+  position: absolute;
+  inset: auto 0 -0.25rem;
+  block-size: 1px;
+  background: var(--color-champagne);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 450ms var(--menu-ease);
+  content: '';
+}
+
+@media (hover: hover) {
+  .site-menu__link:hover,
+  .site-menu__whatsapp:hover {
+    color: var(--menu-active-gold);
+  }
+
+  .site-menu__link:hover::after,
+  .site-menu__whatsapp:hover span::after {
+    transform: scaleX(1);
+  }
+
+  .site-menu__whatsapp:hover svg {
+    transform: translateY(-2px);
+  }
+}
+
+.site-menu__whatsapp:active {
+  color: var(--menu-active-gold);
+}
+
+.site-menu__whatsapp:active svg {
+  transform: translateY(-1px);
+}
+
+.site-menu
+  :is(.site-menu__eyebrow, .site-menu__spaces, .site-menu__direct, .site-menu__link) {
+  opacity: 0;
+  transform: translateY(16px);
+  transition:
+    opacity 210ms ease,
+    transform 240ms var(--menu-ease);
+}
+
+.site-menu--open
+  :is(.site-menu__eyebrow, .site-menu__spaces, .site-menu__direct, .site-menu__link) {
+  opacity: 1;
+  transform: translateY(0);
+  transition:
+    opacity 680ms var(--menu-ease) var(--menu-delay, 100ms),
+    transform 680ms var(--menu-ease) var(--menu-delay, 100ms),
+    color 360ms var(--menu-ease);
+}
+
+.site-menu__spaces {
+  --menu-delay: 405ms;
+}
+
+.site-menu__direct {
+  --menu-delay: 515ms;
+}
+
+@media (max-width: 64rem) {
+  .site-menu {
+    --menu-link-size: clamp(1.75rem, 4vw, 2.125rem);
+  }
+}
+
+@media (orientation: portrait) {
+  .site-menu__image {
+    object-position: 57% center;
+  }
 }
 
 @media (max-width: 40rem) {
   .site-menu {
-    top: var(--phone-nav-bottom, 5.5rem);
-    right: 0.875rem;
-    bottom: auto;
-    left: 0.875rem;
-    max-height: calc(100svh - var(--phone-nav-bottom, 5.5rem) - 1rem);
-    border: 1px solid color-mix(in srgb, var(--color-gold-brand) 30%, transparent);
-    border-radius: 1.125rem;
-    background-color: var(--color-green-deep);
-    transition: clip-path 400ms var(--ease-emphasized);
+    --menu-inline: clamp(1.375rem, 6vw, 1.625rem);
+    --menu-link-size: clamp(1.375rem, 6vw, 1.5625rem);
+    --menu-row-height: 2.75rem;
   }
 
-  .site-menu__inner {
-    justify-content: flex-start;
-    min-height: 0;
-    padding-block: var(--space-lg) max(var(--space-lg), env(safe-area-inset-bottom));
+  .site-menu__image {
+    object-position: 56% center;
   }
 
-  .site-menu__eyebrow {
-    margin-bottom: var(--space-sm);
-  }
-
-  .site-menu__list {
-    gap: 0;
-  }
-
-  .site-menu__link {
-    gap: var(--space-sm);
-    padding-block: var(--space-xs);
-    color: var(--color-button-ivory);
+  .site-menu__media::after {
+    background:
+      linear-gradient(
+        to top,
+        color-mix(in srgb, var(--color-green-deep) 37%, transparent),
+        transparent 52%
+      ),
+      linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--color-green-deep) 85%, transparent),
+        color-mix(in srgb, var(--color-green-deep) 74%, transparent) 65%,
+        color-mix(in srgb, var(--color-green) 58%, transparent)
+      );
   }
 
   .site-menu__number {
-    font-size: var(--text-sm);
+    flex-basis: 1.875rem;
+    font-size: 0.625rem;
   }
 
-  .site-menu__label {
-    font-size: var(--text-2xl);
+  .site-menu__eyebrow,
+  .site-menu__spaces {
+    font-size: 0.625rem;
   }
 
-  /* El aspa de la barra cierra el menú: un solo control, no dos. */
-  .site-menu__close {
-    display: none;
+  .site-menu__direct {
+    inline-size: 100%;
+  }
+}
+
+@media (max-height: 47rem) {
+  .site-menu {
+    --menu-row-height: 2.75rem;
   }
 
-  .site-menu__utility {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-md);
-    margin-top: var(--space-lg);
-    padding-top: var(--space-lg);
-    border-top: 1px solid color-mix(in srgb, var(--color-gold-brand) 26%, transparent);
+  .site-menu__inner {
+    padding-block-start: var(--space-sm);
   }
 
-  .site-menu__schedule {
-    justify-content: center;
-    width: 100%;
-    min-height: 3rem;
-    font-size: var(--text-xs);
-    font-weight: var(--weight-label);
-    text-transform: uppercase;
-    letter-spacing: var(--tracking-label);
-  }
-
-  .site-menu__meta {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: var(--space-xs);
-  }
-
-  .site-menu__tools {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-md);
-  }
-
-  .site-menu__tools .site-header__lang {
-    min-height: var(--touch-target);
-    min-width: var(--touch-target);
-    color: var(--color-button-ivory);
-  }
-
-  .site-menu__social {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: var(--touch-target);
-    min-height: var(--touch-target);
-    color: var(--color-gold-brand);
+  .site-menu :is(.site-menu__eyebrow, .site-menu__spaces, .site-menu__list--contact) {
+    margin-block: var(--space-2xs);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .site-header__bar,
   .site-menu,
-  .site-header__menu-glyph {
+  .site-menu__media {
+    transition-property: none;
+  }
+
+  .site-header__bar,
+  .site-header__menu-line,
+  .site-menu__link::after,
+  .site-menu__whatsapp span::after,
+  .site-menu
+    :is(
+      .site-menu__image,
+      .site-menu__eyebrow,
+      .site-menu__spaces,
+      .site-menu__direct,
+      .site-menu__link,
+      .site-menu__whatsapp,
+      .site-menu__whatsapp svg
+    ) {
     transition: none;
+  }
+
+  .site-menu__image,
+  .site-menu--open .site-menu__image {
+    transform: none;
   }
 }
