@@ -1,0 +1,465 @@
+@font-face {
+  font-family: 'Nunito Sans';
+  src: url('/fonts/nunito-sans-regular-latin.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+.logistic--editorial {
+  --editorial-rule: var(--line-champagne-strong);
+
+  padding-block: clamp(3.75rem, 10vw, 5rem);
+}
+
+.logistic--editorial .logistic__header h2 {
+  font-size: clamp(1.875rem, 7.3vw, 2.625rem);
+}
+
+.logistic--editorial .logistic__architecture {
+  margin-block-start: var(--space-sm);
+  overflow: visible;
+}
+
+.logistic--editorial .logistic__drawing {
+  display: block;
+  inline-size: 100%;
+  max-inline-size: 34rem;
+  margin-inline: auto;
+}
+
+/* La edición móvil controla la tinta con GSAP. El trazado amplio sigue en CSS. */
+.logistic--editorial .logistic__drawing :is(path, circle, text) {
+  opacity: 1;
+  stroke-dasharray: none;
+  stroke-dashoffset: 0;
+  animation: none;
+}
+
+.logistic--editorial .logistic__drawing path {
+  vector-effect: non-scaling-stroke;
+}
+
+.logistic--editorial .logistic__mobile-keys {
+  display: block;
+  font-size: 24px;
+}
+
+.logistic--editorial .logistic__dimensions :is([data-note], [data-explorer-note]) {
+  opacity: 0.48;
+  transition:
+    opacity 650ms var(--sheet-ease),
+    fill 650ms var(--sheet-ease),
+    stroke 650ms var(--sheet-ease);
+}
+
+.logistic--editorial .logistic__dimensions .logistic-explorer__mark--active {
+  opacity: 1;
+  stroke-width: 1.4;
+}
+
+.logistic--editorial
+  .logistic__dimensions
+  :is(circle, text).logistic-explorer__mark--active {
+  fill: var(--color-champagne);
+}
+
+.logistic--editorial .logistic__dimensions path.logistic-explorer__mark--active {
+  stroke: var(--color-champagne);
+}
+
+.logistic--editorial .logistic-explorer__surfaces {
+  pointer-events: none;
+}
+
+.logistic--editorial .logistic-explorer__surface {
+  fill: var(--color-champagne);
+  fill-opacity: 0;
+  stroke: var(--color-champagne);
+  stroke: color-mix(in srgb, var(--color-champagne) 76%, var(--color-button-ivory));
+  stroke-opacity: 0;
+  stroke-width: 1.5;
+  transition:
+    fill-opacity 650ms var(--sheet-ease),
+    stroke-opacity 650ms var(--sheet-ease);
+}
+
+.logistic--editorial .logistic-explorer__surface--active {
+  fill-opacity: 0.3;
+  stroke-opacity: 0.85;
+  transition-duration: 850ms, 650ms;
+}
+
+.logistic--editorial
+  .logistic__drawing:has(.logistic-explorer__surface--active)
+  :is(.logistic__structure, .logistic__details) {
+  opacity: 0.65;
+  transition: opacity 650ms var(--sheet-ease);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .logistic--editorial
+    .logistic__drawing
+    :is(.logistic-explorer__surface, [data-note], [data-explorer-note]),
+  .logistic--editorial
+    .logistic__drawing:has(.logistic-explorer__surface--active)
+    :is(.logistic__structure, .logistic__details) {
+    transition: none;
+  }
+}
+
+.logistic-explorer__hit {
+  fill: transparent;
+  stroke: none;
+  cursor: pointer;
+  pointer-events: all;
+}
+
+.logistic--editorial
+  :is(.logistic__annotations, .logistic__distribution, .logistic__features) {
+  display: none;
+}
+
+.logistic-explorer {
+  border-block: 1px solid var(--editorial-rule);
+}
+
+.logistic-explorer__row {
+  display: grid;
+  grid-template-columns: 1.1rem minmax(0, 1fr) max-content;
+  align-items: center;
+  gap: clamp(0.375rem, 2.1vw, 0.875rem);
+  inline-size: 100%;
+  min-block-size: 2.875rem;
+  padding-block: 0.425rem;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--color-silver);
+  font: inherit;
+  font-size: clamp(0.75rem, 3.2vw, 0.875rem);
+  text-align: start;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.logistic-explorer__row + .logistic-explorer__row {
+  border-block-start: 1px solid var(--editorial-rule);
+}
+
+.logistic-explorer__row[aria-pressed='true'] {
+  color: var(--color-button-ivory);
+  font-weight: var(--weight-medium);
+}
+
+.logistic-explorer__key {
+  color: var(--color-gold-brand);
+  font-size: 0.6875rem;
+}
+
+.logistic-explorer__value {
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.logistic-explorer__row[aria-pressed='true']
+  :is(.logistic-explorer__key, .logistic-explorer__value) {
+  color: var(--color-champagne);
+  color: color-mix(in srgb, var(--color-champagne) 76%, var(--color-button-ivory));
+}
+
+.logistic-editorial__distribution {
+  padding-block: clamp(1.875rem, 8vw, 2.75rem) var(--space-lg);
+}
+
+.logistic-editorial__description,
+.logistic-editorial__terms dt {
+  color: var(--color-silver);
+  font-size: 0.75rem;
+}
+
+.logistic-editorial__distribution > .logistic-editorial__description {
+  margin-block-start: var(--space-sm);
+}
+
+.logistic-editorial__area,
+.logistic-editorial__terms dd {
+  font-family: var(--font-display);
+  font-size: clamp(1.1875rem, 4.8vw, 1.25rem);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-tight);
+  white-space: nowrap;
+}
+
+.logistic-editorial__area span,
+.logistic-editorial__delivery {
+  color: var(--color-champagne);
+}
+
+.logistic-editorial__area span {
+  font-size: 0.75rem;
+}
+
+.logistic-editorial__area--total {
+  margin-block: var(--space-2xs) var(--space-md);
+  font-size: clamp(2.375rem, 10.3vw, 2.6875rem);
+  letter-spacing: -0.02em;
+}
+
+.logistic-editorial__area--total span {
+  font-size: clamp(1.25rem, 5.2vw, 1.3125rem);
+  letter-spacing: normal;
+}
+
+.logistic-editorial__units,
+.logistic-editorial__terms {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--space-md);
+}
+
+.logistic-editorial__units {
+  row-gap: var(--space-md);
+  padding-block: var(--space-md);
+  border-block: 1px solid var(--editorial-rule);
+}
+
+.logistic-editorial__units .logistic-editorial__description,
+.logistic-editorial__terms dt {
+  margin-block-end: var(--space-2xs);
+}
+
+.logistic-editorial__terms {
+  margin-block-start: var(--space-md);
+  column-gap: 0;
+}
+
+.logistic-editorial__terms div + div {
+  padding-inline-start: var(--space-md);
+  border-inline-start: 1px solid var(--editorial-rule);
+}
+
+.logistic-editorial__legal {
+  margin-block-start: var(--space-sm);
+  color: var(--color-silver);
+  font-size: 0.6875rem;
+}
+
+.logistic-edge {
+  --edge-width: clamp(3.875rem, 19.2vw, 5.125rem);
+  --edge-diagonal: calc(var(--edge-width) * 0.3);
+  --edge-sweep: 0%;
+  --edge-mask: polygon(
+    calc(100% - var(--edge-width) + var(--edge-diagonal) - var(--edge-sweep)) 0,
+    100% 0,
+    100% 100%,
+    calc(100% - var(--edge-width) - var(--edge-sweep)) 100%
+  );
+
+  position: relative;
+  display: grid;
+  align-items: center;
+  inline-size: 100%;
+  min-block-size: 3.5rem;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0 17px 0 0;
+  background: var(--color-green);
+  color: var(--tone-warm);
+  font:
+    normal 400 1rem / 1.2 'Nunito Sans',
+    var(--font-brand);
+  letter-spacing: normal;
+  text-align: start;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.logistic-edge__text {
+  display: grid;
+  align-items: center;
+  padding-inline: 17px calc(var(--edge-width) + var(--space-xs));
+}
+
+.logistic-edge__color,
+.logistic-edge__text--swept {
+  position: absolute;
+  inset: 0;
+  clip-path: var(--edge-mask);
+  pointer-events: none;
+}
+
+.logistic-edge__color {
+  /* El barrido conserva su contraste durante el recorrido y se funde con el verde en ambos extremos. */
+  background: var(--color-green);
+  background: color-mix(
+    in srgb,
+    var(--color-green-deep)
+      max(0%, min(var(--edge-sweep), calc(105% - var(--edge-sweep)))),
+    var(--color-green)
+  );
+}
+
+.logistic-edge__text--swept {
+  color: var(--tone-warm);
+}
+
+.logistic-edge__arrow {
+  position: absolute;
+  inset-inline-end: calc((var(--edge-width) - var(--edge-diagonal) / 2 - 22px) / 2);
+  display: block;
+  inline-size: 22px;
+  block-size: 22px;
+  color: var(--color-champagne);
+  pointer-events: none;
+}
+
+.logistic-edge__arrow svg,
+.logistic-sheet__close svg {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+:is(
+  .logistic-edge,
+  .logistic-explorer__row,
+  .logistic-sheet__close,
+  .logistic-sheet__scroll
+):focus-visible {
+  outline: 2px solid var(--color-gold-brand);
+  outline-offset: -2px;
+}
+
+html.logistic-sheet-open {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+.logistic-sheet {
+  position: fixed;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  block-size: 100dvh;
+  max-inline-size: none;
+  max-block-size: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: transparent;
+  color: var(--color-green);
+}
+
+.logistic-sheet[open] {
+  display: grid;
+  align-items: end;
+}
+
+.logistic-sheet::backdrop {
+  background: transparent;
+}
+
+.logistic-sheet__scrim,
+.logistic-sheet__surface {
+  position: absolute;
+}
+
+.logistic-sheet__scrim {
+  inset: 0;
+  background: var(--overlay-scrim);
+}
+
+.logistic-sheet__surface {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.logistic-sheet__paper {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  max-block-size: 88vh;
+  max-block-size: 88dvh;
+  padding-block-end: env(safe-area-inset-bottom);
+  overflow: hidden;
+  border-radius: 20px 20px 0 0;
+  opacity: 0;
+}
+
+.logistic-sheet__header {
+  position: relative;
+  padding: var(--space-lg) calc(var(--gutter) + 3rem) var(--space-md)
+    max(var(--gutter), env(safe-area-inset-left));
+}
+
+.logistic-sheet__header .logistic__label {
+  color: var(--color-gold-brand-strong);
+  font-size: 0.625rem;
+}
+
+.logistic-sheet__header h2 {
+  margin-block-start: var(--space-xs);
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 6vw, 2.125rem);
+  font-weight: var(--weight-regular);
+  line-height: 1.1;
+}
+
+.logistic-sheet__close {
+  position: absolute;
+  inset-block-start: var(--space-md);
+  inset-inline-end: max(var(--gutter), env(safe-area-inset-right));
+  inline-size: 44px;
+  block-size: 44px;
+  padding: 10px;
+  border: 1px solid var(--line-champagne-strong);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-green);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.logistic-sheet__scroll {
+  padding-inline: max(var(--gutter), env(safe-area-inset-left))
+    max(var(--gutter), env(safe-area-inset-right));
+  padding-block-end: var(--space-sm);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.logistic-sheet .logistic__feature-list {
+  display: block;
+  margin: 0;
+}
+
+.logistic-sheet .logistic__feature-list li {
+  display: grid;
+  grid-template-columns: 2.625rem minmax(0, 1fr);
+  column-gap: var(--space-sm);
+  padding-block: 0.8125rem;
+  border-block-start: 1px solid var(--line-champagne-strong);
+}
+
+.logistic-sheet .logistic__detail-drawing {
+  grid-row: span 2;
+  align-self: start;
+  inline-size: 100%;
+  margin: 2px 0 0;
+  stroke: var(--color-gold-brand-strong);
+}
+
+.logistic-sheet .logistic__feature-list h4 {
+  font-size: 0.9375rem;
+}
+
+.logistic-sheet .logistic__feature-list p {
+  margin-block-start: var(--space-2xs);
+  color: var(--color-button-green);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}

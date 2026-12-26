@@ -60,7 +60,7 @@ export function createLogisticDrawing() {
         <path pathLength="1" style="--trace-delay: 1120ms; --trace-duration: 1250ms" d="M221 242 541 325 787 182M221 327 541 410 787 267" />
         <path pathLength="1" style="--trace-delay: 1370ms" d="M258 347v-43l41 11v43M262 348v-39l33 8v40m-6-23 2 .5" />
         <path pathLength="1" style="--trace-delay: 1500ms" d="M335 366v-12l157 41v12M335 354l18-10 157 41-18 10m18-10v12M385 357l-17 10m66 3-17 10m66 3-17 10" />
-        <path pathLength="1" style="--trace-delay: 1570ms" d="M566 405V344l98-57v61M575 400v-58l80-46v57M575 353l80-47m-80 58 80-47m-80 58 80-47m-80 58 80-47" />
+        <path pathLength="1" data-explorer-access style="--trace-delay: 1570ms" d="M566 405V344l98-57v61M575 400v-58l80-46v57M575 353l80-47m-80 58 80-47m-80 58 80-47m-80 58 80-47" />
         <path pathLength="1" style="--trace-delay: 1710ms" d="M563 344 665 285l18 7-102 59Zm18 7v5l102-59v-5M691 333v-45l26-15v45m-22-8v-20l17-10v20" />
         <path pathLength="1" style="--trace-delay: 1770ms" d="M744 302v-56l25-15v56m-23-36 21-12m-21 17 21-12M311 254v106M509 306v106M718 211v106" />
       </g>
@@ -68,7 +68,7 @@ export function createLogisticDrawing() {
         <path pathLength="1" data-note="1" d="M221 231 163 194H76" />
         <path pathLength="1" data-note="2" d="M627 66l43-22h81" />
         <path pathLength="1" data-note="3" d="M632 367l60 26h125" />
-        <path pathLength="1" style="--trace-delay: 1950ms" d="M221 231h-17m17 106h-17m3 0V231m-5 103 10 6m-10-112 10 6" />
+        <path pathLength="1" data-explorer-note="1" style="--trace-delay: 1950ms" d="M221 231h-17m17 106h-17m3 0V231m-5 103 10 6m-10-112 10 6" />
         <path pathLength="1" style="--trace-delay: 2380ms" d="M541 420l-41 26v24" />
         <circle data-note="1" cx="221" cy="231" r="3" /><circle data-note="2" cx="627" cy="66" r="3" /><circle data-note="3" cx="632" cy="367" r="3" />
         <g class="logistic__mobile-keys">
@@ -76,6 +76,23 @@ export function createLogisticDrawing() {
         </g>
       </g>`
   );
+}
+
+/**
+ * Superficies de enfoque tomadas de los vértices de la fachada, la cubierta y
+ * el contorno del portón del plano. Se montan como una capa bajo sus trazos.
+ * @returns {SVGGElement}
+ */
+export function createLogisticFocusSurfaces() {
+  const layer = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+  layer.setAttribute('class', 'logistic-explorer__surfaces');
+  layer.setAttribute('aria-hidden', 'true');
+  layer.innerHTML = `
+    <path class="logistic-explorer__surface" d="M221 231 541 314V420L221 337Z" />
+    <path class="logistic-explorer__surface" d="M221 231 467 88 627 66 787 171 541 314 381 209Z" />
+    <path class="logistic-explorer__surface" d="M566 405V344L664 287V348Z" />
+  `;
+  return layer;
 }
 
 const DETAILS = [
