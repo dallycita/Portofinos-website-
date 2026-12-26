@@ -158,6 +158,11 @@
   font-size: var(--text-lg);
   line-height: 1;
   cursor: pointer;
+  opacity: 0;
+}
+
+.hero__playback:is(:hover, :focus-visible) {
+  opacity: 1;
 }
 
 @media (prefers-reduced-motion: no-preference) {

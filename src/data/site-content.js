@@ -141,10 +141,12 @@ export const journeyStages = [
   },
 ];
 
+const heroVideoFullHd = `${import.meta.env.BASE_URL}videos/portofino-clip-4-1080p.mp4`;
+
 /**
  * Contenido de la portada (primera pantalla).
  * `image` muestra el primer fotograma del recorrido y sirve de respaldo estático.
- * `video` mantiene la toma frontal del showroom en bucle.
+ * `video` mantiene la vista aérea del parque en bucle.
  * @type {{ eyebrow: string, eyebrowAlt: string, title: string, titleAccent: string, lead: string, primaryCta: string, secondaryCta: string, image: string | null, imageAlt: string, video: string | null, videoTablet: string, videoMobile: string }}
  */
 export const hero = {
@@ -155,12 +157,12 @@ export const hero = {
   lead: 'Bodegas Logistic en renta sobre el Km 192.5 de la Autopista Los Altos, con conexión directa a la Interamericana (CA-1) y control de acceso perimetral.',
   primaryCta: 'Ver bodegas',
   secondaryCta: 'Agendar visita',
-  image: `${import.meta.env.BASE_URL}images/hero-portofino-dron.webp`,
+  image: `${import.meta.env.BASE_URL}images/portofino-clip-4-poster.webp`,
   imageAlt:
-    'Showroom Castelli Cerámicas frente a la vía de acceso al Parque Industrial Portofino.',
-  video: `${import.meta.env.BASE_URL}videos/hero-portofino-dron.mp4`,
-  videoTablet: `${import.meta.env.BASE_URL}videos/hero-portofino-dron-tablet.mp4`,
-  videoMobile: `${import.meta.env.BASE_URL}videos/hero-portofino-dron-mobile.mp4`,
+    'Vista aérea del Parque Industrial Portofino sobre la Autopista Los Altos: las naves de bodegas, el showroom de Castelli Cerámicas y el valle al fondo.',
+  video: heroVideoFullHd,
+  videoTablet: heroVideoFullHd,
+  videoMobile: heroVideoFullHd,
 };
 
 /**
