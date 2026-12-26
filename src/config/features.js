@@ -42,6 +42,8 @@
  * @property {boolean} scrollJourney3d - Recorrido 3D guiado por scroll.
  * @property {boolean} nearbyMap3d - Mapa 3D "Qué hay cerca" (aún no implementado).
  * @property {boolean} travelTimeCascade - Cascada de cifras al cambiar de destino.
+ * @property {boolean} securityJourney - Recorrido editorial de las ventajas en teléfono.
+ * @property {boolean} benefitsArchitecture - Beneficios desplegables con lámina arquitectónica.
  */
 
 /**
@@ -84,4 +86,6 @@ export const features = {
   flipFichas: true,
   nearbyMap3d: true,
   travelTimeCascade: true,
+  securityJourney: true,
+  benefitsArchitecture: true,
 };

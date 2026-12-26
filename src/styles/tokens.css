@@ -34,6 +34,17 @@
      aquí para que las secciones que lo necesitan no lo copien. */
   --color-gold-brand: #b49c6e;
   --color-gold-brand-strong: #9e8961;
+  /* Derivados del marfil y del verde para el formulario de contacto. No son
+     colores nuevos: son el marfil un paso más profundo (fondo de los campos),
+     el verde con un velo gris (texto secundario sobre marfil) y el verde un
+     paso más luminoso (barrido del botón al interactuar). */
+  --color-field: #e5ded0; /* Fondo de los campos sobre marfil */
+  --color-green-muted: #52625a; /* Texto secundario y ejemplos sobre marfil */
+  --color-gold-ink: #7b6134; /* Dorado oscuro legible sobre marfil */
+  --color-green-lift: #1d503e; /* Verde de interacción del botón de envío */
+  /* Un paso más hondo que el verde profundo: separa el pie de la última
+     sección sin salirse de la gama. */
+  --color-green-night: #062219; /* Fondo del pie institucional */
   --overlay-champagne: rgba(200, 176, 138, 0.14); /* Velo de champán en hover */
   --overlay-amber: rgba(212, 162, 60, 0.12); /* Relleno tenue para resaltar disponible */
   --overlay-scrim: rgba(9, 41, 31, 0.5); /* Velo verde profundo tras diálogos */
