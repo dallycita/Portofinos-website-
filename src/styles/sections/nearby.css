@@ -852,10 +852,10 @@ button.entorno__legend-item {
 /* Toda la fila es el control: nombre y línea a la izquierda, flecha al extremo. */
 .entorno-times__option {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 1.75rem;
+  grid-template-columns: minmax(0, 1fr) auto 1.75rem;
   grid-template-areas:
-    'name arrow'
-    'line arrow';
+    'name time arrow'
+    'line line arrow';
   align-items: center;
   column-gap: var(--space-md);
   row-gap: 6px;
@@ -889,6 +889,26 @@ button.entorno__legend-item {
 
 .entorno-times__option-name {
   grid-area: name;
+}
+
+/* El tiempo es el dato que se compara entre filas: dorado corporativo, cifras
+   de ancho fijo para que las unidades queden alineadas en columna, y siempre
+   visible, sin esperar al puntero. */
+.entorno-times__option-time {
+  grid-area: time;
+  justify-self: end;
+  margin-right: var(--space-xs);
+  color: var(--color-gold-brand);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  transition: color var(--duration-base) var(--ease-standard);
+}
+
+.entorno-times__option:hover .entorno-times__option-time,
+.entorno-times__option--active .entorno-times__option-time {
+  color: var(--color-amber);
 }
 
 .entorno-times__option-line {
@@ -1158,12 +1178,16 @@ button.entorno__legend-item {
 
 .entorno--integrated .entorno-times__row {
   flex: 0 0 auto;
-  max-width: min(15rem, 74vw);
+  /* La ficha creció lo justo para que el tiempo quepa junto al nombre: el
+     tiempo tiene que verse también aquí, sin tocar la ficha. */
+  max-width: min(18rem, 84vw);
 }
 
 .entorno--integrated .entorno-times__option {
   position: relative;
-  display: block;
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2xs);
   min-height: var(--touch-target);
   padding: var(--space-xs) 0;
   color: var(--color-silver);
@@ -1196,9 +1220,18 @@ button.entorno__legend-item {
 
 .entorno--integrated .entorno-times__option-name {
   display: block;
+  flex: 0 1 auto;
+  min-width: 0;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
+}
+
+/* En la tira horizontal el tiempo acompaña al nombre dentro de la misma
+   ficha: no hay sitio para una columna propia, pero sigue a la vista. */
+.entorno--integrated .entorno-times__option-time {
+  flex: 0 0 auto;
+  margin-right: 0;
 }
 
 .entorno--integrated .entorno-times__headline {
@@ -1650,4 +1683,92 @@ button.entorno__legend-item {
 
 .entorno--compass .entorno__map .maplibregl-ctrl-attrib a {
   color: var(--color-champagne);
+}
+
+/* ===========================================================================
+   Cifra protagonista del destino (Destination Monument)
+
+   Vive dentro del mapa, junto al marcador de llegada, y aparece cuando la ruta
+   termina de dibujarse. Es una pieza de lectura, no un control: no recibe
+   puntero ni foco, para no estorbar al arrastrar el mapa.
+   =========================================================================== */
+.entorno-monument {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 3;
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+  padding: var(--space-sm) var(--space-md);
+  border: 1px solid color-mix(in srgb, var(--color-gold-brand) 38%, transparent);
+  border-radius: 2px;
+  background-color: color-mix(in srgb, var(--color-green-deep) 86%, transparent);
+  backdrop-filter: blur(6px);
+  pointer-events: none;
+  opacity: 0;
+  transition:
+    opacity var(--duration-base) var(--ease-standard),
+    translate var(--duration-base) var(--ease-standard);
+}
+
+.entorno-monument--visible {
+  opacity: 1;
+}
+
+/* La cifra manda: blanca y grande. La unidad la acompaña en dorado y cursiva,
+   con cifras de ancho fijo para que no baile mientras el número sube. */
+.entorno-monument__time {
+  margin: 0;
+  color: var(--color-white);
+  font-family: var(--font-brand);
+  font-size: clamp(2rem, 1.2rem + 2.4vw, 3rem);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1;
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+
+.entorno-monument__time .entorno-times__cell--unit .entorno-times__char {
+  font-size: 0.34em;
+  font-style: italic;
+  color: var(--color-gold-brand);
+}
+
+.entorno-monument__rule {
+  display: block;
+  width: 2.5rem;
+  height: 1px;
+  background-color: var(--color-gold-brand);
+}
+
+.entorno-monument__name {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.82);
+  font-family: var(--font-brand);
+  font-size: var(--text-xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* En teléfono el mapa es pequeño: la pieza se encoge para no comerse la ruta. */
+@media (max-width: 40rem) {
+  .entorno-monument {
+    gap: 4px;
+    padding: var(--space-xs) var(--space-sm);
+  }
+
+  .entorno-monument__time {
+    font-size: 1.75rem;
+  }
+
+  .entorno-monument__rule {
+    width: 1.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .entorno-monument {
+    transition: none;
+  }
 }

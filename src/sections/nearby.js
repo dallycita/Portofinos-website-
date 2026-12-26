@@ -19,13 +19,11 @@ import { createElement, query } from '../utils/dom.js';
 import { connectivity } from '../data/site-content.js';
 import {
   travelDestinations,
-  splitTravelTime,
   formatTravelTime,
   travelLengthPercent,
   DEFAULT_TRAVEL_DESTINATION_ID,
   TRAVEL_TIME_NOTE,
 } from '../data/travel-times.js';
-import { createTimeCascade, createTimeLine } from '../animations/travel-time-cascade.js';
 import { isWebglAvailable } from '../utils/webgl.js';
 import { prefersReducedMotion } from '../utils/environment.js';
 import { features } from '../config/features.js';
@@ -36,8 +34,6 @@ const INTEGRATED_VIEW =
   '(max-width: 40rem), (max-width: 54rem) and (max-height: 31rem) and (orientation: landscape)';
 /** En teléfono las dos perspectivas viven en el selector cartográfico. */
 const COMPASS_VIEW = '(max-width: 40rem)';
-/** Rótulo del tiempo en la composición de teléfono. */
-const PHONE_TIME_CAPTION = 'Tiempo aproximado';
 /** Recorrido del punto dorado entre las dos perspectivas, en ms. */
 const SPARK_MS = 620;
 /** Curva común de la sección, la misma de la portada. */
@@ -196,17 +192,6 @@ function createLegendItem(item) {
 }
 
 /**
- * Escribe un tiempo con la cifra en grande y la unidad pequeña.
- * @param {number} minutes - Tiempo en minutos.
- * @returns {HTMLElement} Fila del tiempo, lista para insertar.
- * @example
- * value.append(createTimeValue(80)); // 1 h 20 min.
- */
-function createTimeValue(minutes) {
-  return createTimeLine(splitTravelTime(minutes));
-}
-
-/**
  * Crea la fila de un destino con su línea proporcional y tiempo accesible.
  *
  * La línea es el diagrama: todas arrancan en el mismo punto y su largo es
@@ -248,6 +233,10 @@ function createDestinationRow(destination, index) {
         children: [track],
       }),
       createElement('span', {
+        className: 'entorno-times__option-time',
+        text: formatTravelTime(destination.minutes),
+      }),
+      createElement('span', {
         className: 'entorno-times__option-arrow',
         attrs: { 'aria-hidden': 'true' },
         text: '↗',
@@ -286,22 +275,6 @@ function createTimesView() {
     ],
   });
 
-  // La vista nace ya con el destino inicial escrito: si naciera vacía, al
-  // abrirse crecería de golpe y la sección daría un salto de alto.
-  const initial =
-    travelDestinations.find((item) => item.id === DEFAULT_TRAVEL_DESTINATION_ID) ??
-    travelDestinations[0];
-  const value = createElement('p', {
-    className: 'entorno-times__value',
-    attrs: { 'data-travel-value': '' },
-    children: [createTimeValue(initial.minutes)],
-  });
-  const destination = createElement('p', {
-    className: 'entorno-times__destination',
-    attrs: { 'data-travel-name': '' },
-    text: initial.name,
-  });
-
   return createElement('div', {
     className: 'entorno__view entorno__view--times',
     attrs: { 'data-entorno-view': 'times' },
@@ -313,15 +286,6 @@ function createTimesView() {
           createElement('p', {
             className: 'entorno-times__origin',
             text: 'Desde Portofino',
-          }),
-          createElement('div', {
-            className: 'entorno-times__estimate',
-            attrs: { 'aria-live': 'polite' },
-            children: [value, destination],
-          }),
-          createElement('p', {
-            className: 'entorno-times__caption',
-            text: 'Tiempo estimado en vehículo',
           }),
           createElement('div', {
             className: 'entorno-times__navigation',
@@ -503,8 +467,6 @@ function setupTravelTimes() {
   const backButton = /** @type {HTMLButtonElement | null} */ (
     query('[data-entorno-action="back"]')
   );
-  const value = /** @type {HTMLElement | null} */ (query('[data-travel-value]'));
-  const name = /** @type {HTMLElement | null} */ (query('[data-travel-name]'));
   const section = query('#que-hay-cerca');
   const heading = query('.entorno__compact-heading');
   const intro = query('[data-entorno-view="intro"]');
@@ -518,8 +480,6 @@ function setupTravelTimes() {
     !overlay ||
     !openButton ||
     !backButton ||
-    !value ||
-    !name ||
     !section ||
     !heading ||
     !intro ||
@@ -537,9 +497,7 @@ function setupTravelTimes() {
   const lead = intro?.querySelector('.entorno__lead');
   const legend = intro?.querySelector('.entorno__legend');
   const railHeading = query('[data-travel-rail-heading]');
-  const caption = query('.entorno-times__caption');
   const navigation = query('.entorno-times__navigation');
-  const wideTimeCaption = caption?.textContent ?? '';
   const viewport = window.matchMedia(INTEGRATED_VIEW);
   const compassView = window.matchMedia(COMPASS_VIEW);
   const locationIsOpen = () => overlay.classList.contains('entorno__overlay--location');
@@ -547,9 +505,6 @@ function setupTravelTimes() {
   const options = /** @type {HTMLButtonElement[]} */ (
     Array.from(document.querySelectorAll('[data-travel-destination]'))
   );
-
-  // La cascada es un adorno: si se apaga, el tiempo se escribe igual.
-  const cascade = features.travelTimeCascade ? createTimeCascade(value) : null;
 
   /** @param {HTMLButtonElement} option @param {ScrollBehavior} behavior */
   function revealOption(option, behavior) {
@@ -569,25 +524,11 @@ function setupTravelTimes() {
    */
   function select(id) {
     const destination = travelDestinations.find((item) => item.id === id);
-    if (!destination || !value || !name) return;
-    // Al abrirse, el destino inicial ya está escrito en el HTML: volver a
-    // escribirlo solo haría parpadear las cifras. El estado de los botones y
-    // la ruta del mapa, en cambio, sí hay que ponerlos siempre.
-    const alreadyWritten = id === selectedId && value.childElementCount > 0;
+    if (!destination) return;
     selectedId = id;
-    if (!alreadyWritten) {
-      if (cascade) {
-        cascade.set(splitTravelTime(destination.minutes));
-      } else {
-        value.replaceChildren(createTimeValue(destination.minutes));
-      }
-      name.textContent = destination.name;
-      // El nombre acompaña a la cascada con un movimiento más breve: se
-      // reinicia la animación quitando y volviendo a poner la clase.
-      name.classList.remove('entorno-times__destination--enter');
-      void name.offsetWidth;
-      name.classList.add('entorno-times__destination--enter');
-    }
+    // El tiempo de cada destino vive en su propia fila y no se mueve: aquí solo
+    // se marca cuál está activo. La cifra protagonista la pone el mapa, junto
+    // al marcador de llegada, cuando la ruta termina de dibujarse.
     for (const option of options) {
       const active = option.dataset.travelDestination === id;
       option.setAttribute('aria-pressed', String(active));
@@ -690,11 +631,9 @@ function setupTravelTimes() {
         headline?.prepend(positionLabel);
         if (railHeading) headline?.after(railHeading, rail);
         else headline?.after(rail);
-        if (caption) caption.textContent = PHONE_TIME_CAPTION;
       } else {
         navigation?.append(positionLabel);
         headline?.before(rail);
-        if (caption) caption.textContent = wideTimeCaption;
       }
       overlay?.classList.add('entorno__overlay--times');
       select(selectedId);
@@ -704,7 +643,6 @@ function setupTravelTimes() {
       navigation?.append(positionLabel);
       if (railHeading) note?.before(railHeading, rail);
       else note?.before(rail);
-      if (caption) caption.textContent = wideTimeCaption;
       if (locationIsOpen()) overlay?.classList.remove('entorno__overlay--times');
     }
   }

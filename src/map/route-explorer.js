@@ -18,7 +18,9 @@
 import maplibregl from 'maplibre-gl';
 import routeData from '../data/map/tiempos-rutas.json';
 import { travelDestinations } from '../data/travel-times.js';
+import { createDestinationMonument } from './destination-monument.js';
 import { prefersReducedMotion } from '../utils/environment.js';
+import { features } from '../config/features.js';
 import { createPin } from './place-pin.js';
 import {
   applyCamera,
@@ -176,6 +178,30 @@ export function createRouteExplorer({ map, host, park, generalPins = [] }) {
   tip.setAttribute('aria-hidden', 'true');
   const tipMarker = new maplibregl.Marker({ element: tip, subpixelPositioning: true });
   let tipAttached = false;
+
+  /**
+   * Alto de la cabecera fija que pisa el mapa, en píxeles.
+   *
+   * La cabecera flota sobre el mapa: lo que tape no cuenta como sitio libre.
+   * @returns {number} Píxeles tapados desde el borde superior del mapa.
+   */
+  function headerCover() {
+    const header = document.querySelector('.site-header');
+    if (!header || header.classList.contains('site-header--hidden')) return 0;
+    const bar = header.getBoundingClientRect();
+    const area = host.getBoundingClientRect();
+    return Math.max(0, Math.min(bar.bottom - area.top, area.height));
+  }
+
+  /** Cifra protagonista: aparece junto al marcador cuando la ruta ya llegó. */
+  const monument = createDestinationMonument({
+    map,
+    host,
+    reservedLeft: () => left,
+    reservedTop: () => headerCover(),
+    park,
+    animated: features.travelTimeCascade,
+  });
 
   /** Marcadores propios del explorador, uno por destino, creados al primer uso. */
   /** @type {Map<string, { marker: import('maplibre-gl').Marker, element: HTMLElement }>} */
@@ -343,8 +369,9 @@ export function createRouteExplorer({ map, host, park, generalPins = [] }) {
    * @param {Camera} from
    * @param {Camera} target
    * @param {number} previousOpacity
+   * @param {() => void} onArrival - Qué hacer cuando la línea llega al destino.
    */
-  function drawIntegrated(path, from, target, previousOpacity) {
+  function drawIntegrated(path, from, target, previousOpacity, onArrival) {
     const fade = previousOpacity > 0 ? INTEGRATED_FADE_MS : 0;
     const start = performance.now();
     let started = false;
@@ -370,8 +397,9 @@ export function createRouteExplorer({ map, host, park, generalPins = [] }) {
           );
         }
         if (progress === 1) {
-          const route = activeId ? routes.get(activeId) : null;
-          if (route) place(framing(route));
+          const settled = activeId ? routes.get(activeId) : null;
+          if (settled) place(framing(settled));
+          onArrival();
           animating = false;
           return;
         }
@@ -419,6 +447,9 @@ export function createRouteExplorer({ map, host, park, generalPins = [] }) {
       ? Number(map.getPaintProperty(ROUTE_LAYER, 'line-opacity'))
       : 0;
     cancelAnimationFrame(frameId);
+    // Cambio rápido de destino: la cifra anterior se retira y su recorrido se
+    // cancela antes de empezar el siguiente. Nunca se acumulan dos.
+    monument.hide();
     measure();
     dimGeneralPins();
     host.classList.add('entorno__map--exploring');
@@ -443,10 +474,15 @@ export function createRouteExplorer({ map, host, park, generalPins = [] }) {
 
     const target = framing(route);
     const reduced = prefersReducedMotion();
+    /** Saca la cifra protagonista sobre el final de la ruta. */
+    const revealMonument = () => {
+      const destination = travelDestinations.find((item) => item.id === id);
+      if (destination) monument.show(destination, route.end);
+    };
     tip.style.opacity = '0';
     // En el teléfono apaisado, la vista integrada dibuja la ruta de una pieza.
     if (integratedLayout && !phoneLayout && !reduced) {
-      drawIntegrated(path, from, target, previousOpacity);
+      drawIntegrated(path, from, target, previousOpacity, revealMonument);
       return;
     }
     setGeometry(path.coordinates);
@@ -458,6 +494,7 @@ export function createRouteExplorer({ map, host, park, generalPins = [] }) {
       map.setPaintProperty(ROUTE_GLOW_LAYER, 'line-opacity', 0.5);
       destinationPin?.style.setProperty('--tour-opacity', '1');
       place(target);
+      revealMonument();
       animating = false;
       return;
     }
@@ -502,6 +539,7 @@ export function createRouteExplorer({ map, host, park, generalPins = [] }) {
     const start = performance.now();
     let previous = start;
     let trail = 0;
+    let arrived = false;
     animating = true;
 
     /** @param {number} timestamp */
@@ -526,6 +564,10 @@ export function createRouteExplorer({ map, host, park, generalPins = [] }) {
         '--tour-opacity',
         String(ease(phase(run, 0.88, 1)))
       );
+      if (run >= 1 && !arrived) {
+        arrived = true;
+        revealMonument();
+      }
 
       if (progress < prepEnd) {
         place(mixCamera(from, origin, easeOut(phase(progress, 0, prepEnd))));
@@ -558,6 +600,7 @@ export function createRouteExplorer({ map, host, park, generalPins = [] }) {
     animating = false;
     activeId = null;
     tip.style.opacity = '0';
+    monument.hide();
     map.setPaintProperty(ROUTE_LAYER, 'line-opacity', 0);
     map.setPaintProperty(ROUTE_GLOW_LAYER, 'line-opacity', 0);
     for (const entry of markers.values()) {
