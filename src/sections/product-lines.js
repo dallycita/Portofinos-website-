@@ -54,31 +54,102 @@ function createAction(action) {
 }
 
 /**
+ * Crea una fotografía del panorama. La primera se pide de inmediato; las demás
+ * esperan a que la galería las necesite, para no descargarlas todas de golpe.
+ * @param {import('../data/site-content.js').GalleryPhoto} photo - Fotografía.
+ * @param {number} index - Posición dentro de la galería.
+ * @returns {HTMLImageElement} Fotografía del panorama.
+ */
+function createPhoto(photo, index) {
+  const isFirst = index === 0;
+  return createElement('img', {
+    className: `product-card__photo${isFirst ? ' is-current' : ''}`,
+    attrs: {
+      ...(isFirst ? { src: photo.src } : { 'data-src': photo.src }),
+      alt: photo.alt,
+      width: String(photo.width),
+      height: String(photo.height),
+      loading: 'lazy',
+      decoding: 'async',
+      ...(photo.full
+        ? {
+            'data-full': photo.full.src,
+            'data-full-width': String(photo.full.width),
+            'data-full-height': String(photo.full.height),
+          }
+        : {}),
+      ...(isFirst ? {} : { 'aria-hidden': 'true' }),
+    },
+  });
+}
+
+/**
+ * Crea un control circular de la galería, visible siempre sobre la fotografía.
+ * @param {-1 | 1} step - Sentido del recorrido (atrás o adelante).
+ * @param {string} label - Etiqueta accesible del control.
+ * @returns {HTMLButtonElement} Control de la galería.
+ */
+function createGalleryControl(step, label) {
+  const arrow = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  arrow.setAttribute('viewBox', '0 0 24 24');
+  arrow.setAttribute('class', 'product-gallery__arrow');
+  arrow.setAttribute('focusable', 'false');
+  arrow.setAttribute('aria-hidden', 'true');
+  arrow.innerHTML =
+    (step === 1 ? '<path d="M9 5l7 7-7 7"' : '<path d="M15 5l-7 7 7 7"') +
+    ' fill="none" stroke="currentColor" stroke-width="1.5" ' +
+    'stroke-linecap="round" stroke-linejoin="round"/>';
+
+  return createElement('button', {
+    className: `product-gallery__control product-gallery__control--${step === 1 ? 'next' : 'prev'}`,
+    attrs: { type: 'button', 'aria-label': label, 'data-gallery-step': String(step) },
+    children: [arrow],
+  });
+}
+
+/**
  * Enmarca la foto sin deformarla y deja que el nombre emerja desde el marfil.
  * @param {import('../data/site-content.js').ProductLine} line - Tipología.
  * @param {string} titleId - Identificador del nombre.
  * @returns {HTMLDivElement} Composición de la fotografía y el nombre.
  */
 function createPanorama(line, titleId) {
-  const { src, alt, width, height } = line.photo;
+  // El marco conserva la proporción de la primera fotografía aprobada: las
+  // demás se encuadran dentro de ella, sin alterar la altura del panorama.
+  const { width, height } = line.photo;
+  const photos = [line.photo, ...(line.gallery ?? [])];
+  const hasGallery = photos.length > 1;
   return createElement('div', {
     className: 'product-card__panorama',
     children: [
       createElement('div', {
-        className: 'product-card__frame',
-        attrs: { style: `--lines-photo-ratio: ${width / height}` },
+        className: `product-card__frame${hasGallery ? ' product-gallery' : ''}`,
+        attrs: {
+          style: `--lines-photo-ratio: ${width / height}`,
+          ...(hasGallery
+            ? {
+                'data-gallery': line.id,
+                role: 'group',
+                'aria-roledescription': 'galería',
+              }
+            : {}),
+        },
         children: [
-          createElement('img', {
-            className: 'product-card__photo',
-            attrs: {
-              src,
-              alt,
-              width: String(width),
-              height: String(height),
-              loading: 'lazy',
-              decoding: 'async',
-            },
-          }),
+          ...photos.map(createPhoto),
+          ...(hasGallery
+            ? [
+                createElement('button', {
+                  className: 'product-gallery__zoom',
+                  attrs: {
+                    type: 'button',
+                    'data-gallery-zoom': '',
+                    'aria-label': `Ver la fotografía completa de ${line.name}`,
+                  },
+                }),
+                createGalleryControl(-1, `Ver la fotografía anterior de ${line.name}`),
+                createGalleryControl(1, `Ver la siguiente fotografía de ${line.name}`),
+              ]
+            : []),
         ],
       }),
       createElement('div', {

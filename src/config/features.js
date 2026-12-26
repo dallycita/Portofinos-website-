@@ -22,6 +22,7 @@
  * @property {boolean} parallax - Paralaje sutil de la foto de portada.
  * @property {boolean} splitHeadings - Titulares que suben desde una máscara (SplitText).
  * @property {boolean} productLinesReveal - Entrada escalonada de las líneas de producto.
+ * @property {boolean} productGallery - Galería fotográfica del panorama de cada tipología.
  * @property {boolean} warehousesReveal - Entrada en cascada del catálogo de bodegas.
  * @property {boolean} warehousesCarousel - Arrastre horizontal del catálogo de bodegas.
  * @property {boolean} animatedCounters - Cifras que cuentan hacia su valor.
@@ -59,6 +60,7 @@ export const features = {
   parallax: true,
   splitHeadings: true,
   productLinesReveal: true,
+  productGallery: true,
   warehousesReveal: true,
   warehousesCarousel: true,
   animatedCounters: true,

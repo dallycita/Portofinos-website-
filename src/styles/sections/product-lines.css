@@ -51,12 +51,227 @@
   overflow: hidden;
 }
 
+/* Galería: las fotografías se apilan dentro del mismo marco. La primera queda
+   en el flujo y fija la altura del panorama; las demás se superponen sobre
+   ella, así que cambiar de foto no mueve nada de la ficha. */
+.product-gallery {
+  position: relative;
+}
+
+/* Solo se funden las que van encima: la primera queda siempre debajo, opaca, y
+   es la que reaparece cuando las demás se retiran. Así la entrada editorial de
+   la ficha (que anima esa primera foto) nunca compite con la galería. */
+.product-gallery .product-card__photo:not(:first-child) {
+  position: absolute;
+  inset: 0;
+  block-size: 100%;
+  /* Cada toma viene recortada a su propia banda arquitectónica (sin exceso de
+     cielo ni de pavimento), pero la fachada sigue siendo más alta que la
+     ventana panorámica: con `contain` entra entera, nunca estirada, y el marfil
+     de la sección hace de fondo. La primera fotografía aprobada no se toca. */
+  object-fit: contain;
+  object-position: center;
+  background-color: var(--lines-surface);
+}
+
+.product-gallery .product-card__photo:not(:first-child):not(.is-current) {
+  opacity: 0;
+}
+
+.product-gallery__control {
+  --gallery-control-size: 2.75rem;
+  --gallery-arrow-size: 1.25rem;
+  --gallery-control-inset: 1.5rem;
+  position: absolute;
+  inset-block-start: 50%;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  inline-size: var(--gallery-control-size);
+  block-size: var(--gallery-control-size);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background-color: color-mix(in srgb, var(--color-green-deep) 72%, transparent);
+  color: var(--color-button-ivory);
+  cursor: pointer;
+  translate: 0 -50%;
+}
+
+.product-gallery__control--prev {
+  inset-inline-start: var(--gallery-control-inset);
+}
+
+.product-gallery__control--next {
+  inset-inline-end: var(--gallery-control-inset);
+}
+
+.product-gallery__arrow {
+  inline-size: var(--gallery-arrow-size);
+  block-size: var(--gallery-arrow-size);
+}
+
+.product-gallery__control:focus-visible {
+  outline: 2px solid var(--color-button-ivory);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .product-gallery__control:hover {
+    background-color: color-mix(in srgb, var(--color-green-deep) 88%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .product-gallery .product-card__photo:not(:first-child) {
+    transition: opacity var(--duration-base) var(--ease-standard);
+  }
+
+  .product-gallery__control {
+    transition:
+      background-color var(--duration-fast) var(--ease-standard),
+      scale var(--duration-fast) var(--ease-standard);
+  }
+
+  .product-gallery__control:active {
+    scale: 0.94;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .product-gallery__control:hover {
+    scale: 1.06;
+  }
+}
+
+/* iPad: el mismo concepto en vertical y en horizontal (de ahí la condición
+   táctil, que alcanza al iPad Pro apaisado). */
+@media (max-width: 64rem), (pointer: coarse) and (max-width: 90rem) {
+  .product-gallery__control {
+    --gallery-arrow-size: 1.125rem;
+    --gallery-control-inset: 1.125rem;
+  }
+}
+
+/* Capa que abre la fotografía completa. Invisible: el único signo es el cursor,
+   para no añadir nada encima del Architectural Panorama. */
+.product-gallery__zoom {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+}
+
+.product-gallery__zoom:focus-visible {
+  outline: 2px solid var(--color-button-ivory);
+  outline-offset: -4px;
+}
+
+/* Vista ampliada: la toma completa, con sus proporciones originales. */
+.photo-viewer {
+  position: fixed;
+  inset: 0;
+  inline-size: 100%;
+  max-inline-size: 100%;
+  block-size: 100%;
+  max-block-size: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background-color: color-mix(in srgb, var(--color-green-deep) 94%, transparent);
+}
+
+.photo-viewer::backdrop {
+  background-color: color-mix(in srgb, var(--color-green-deep) 80%, transparent);
+}
+
+.photo-viewer__figure {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+  block-size: 100%;
+  margin: 0;
+  padding: clamp(1rem, 5vw, 4.5rem);
+}
+
+/* La caja ocupa el hueco disponible y `contain` coloca dentro la toma completa
+   con sus proporciones: nunca se recorta ni se deforma, y nunca se sale. */
+.photo-viewer__photo {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
+}
+
+.photo-viewer__control,
+.photo-viewer__close {
+  position: absolute;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background-color: color-mix(in srgb, var(--color-green-deep) 72%, transparent);
+  color: var(--color-button-ivory);
+  cursor: pointer;
+}
+
+.photo-viewer__control {
+  inset-block-start: 50%;
+  translate: 0 -50%;
+}
+
+.photo-viewer__control--prev {
+  inset-inline-start: clamp(0.75rem, 2vw, 1.5rem);
+}
+
+.photo-viewer__control--next {
+  inset-inline-end: clamp(0.75rem, 2vw, 1.5rem);
+}
+
+.photo-viewer__close {
+  inset-block-start: clamp(0.75rem, 2vw, 1.5rem);
+  inset-inline-end: clamp(0.75rem, 2vw, 1.5rem);
+}
+
+.photo-viewer__control:focus-visible,
+.photo-viewer__close:focus-visible {
+  outline: 2px solid var(--color-button-ivory);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .photo-viewer__control:hover,
+  .photo-viewer__close:hover {
+    background-color: color-mix(in srgb, var(--color-green-deep) 88%, transparent);
+  }
+}
+
+/* Teléfono: área táctil completa, flecha más pequeña y margen justo. */
+@media (max-width: 30rem) {
+  .product-gallery__control {
+    --gallery-arrow-size: 1rem;
+    --gallery-control-inset: 0.75rem;
+  }
+}
+
 .product-card__photo {
   width: 100%;
   height: auto;
   aspect-ratio: calc(var(--lines-photo-ratio) / var(--lines-photo-retained));
   object-fit: cover;
   object-position: center 58%;
+}
+
+/* Una banda algo más alta en móvil deja las puertas por encima del rótulo. */
+.product-card[data-product-line='sells'] .product-card__photo {
+  aspect-ratio: calc(1.6 / var(--lines-photo-retained));
+  object-position: center 49%;
 }
 
 .product-card__nameplate {
@@ -338,5 +553,60 @@
     --lines-action-gap: 2.375rem;
     --lines-panorama-gap: 6.875rem;
     --lines-rule-duration: 1200ms;
+  }
+}
+
+/* Architectural Comparison — Sells y Logistic en paralelo.
+   Solo desde tablet y con altura suficiente: el teléfono (y el teléfono
+   apaisado, que no llega a 30rem de alto) conserva intacto su diseño aprobado,
+   porque ninguna de estas reglas llega hasta él. */
+@media (min-width: 48rem) and (height > 30rem) {
+  .product-lines {
+    /* Media anchura: la banda de la fotografía se levanta para que la fachada
+       siga leyéndose, en vez de quedar en una franja estrecha. */
+    --lines-photo-retained: 0.95;
+    --lines-panorama-gap: clamp(2rem, 4.5vw, 4.5rem);
+  }
+
+  .product-lines__panoramas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    /* Fotografía, ficha y datos comparten fila en las dos columnas: los bloques
+       equivalentes quedan a la misma altura sin tocar la tipografía. */
+    grid-template-rows: auto auto minmax(0, 1fr);
+    column-gap: var(--lines-panorama-gap);
+    row-gap: 0;
+  }
+
+  /* Conserva el marco de las dos fotos en la retícula comparativa. */
+  .product-card[data-product-line='sells'] .product-card__photo {
+    aspect-ratio: calc(1600 / 901 / var(--lines-photo-retained));
+  }
+
+  .product-card {
+    display: grid;
+    grid-row: 1 / -1;
+    grid-template-rows: subgrid;
+  }
+
+  /* En media anchura las dos columnas internas dejarían los textos demasiado
+     estrechos: las especificaciones vuelven a una sola columna. */
+  .product-card__details {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto minmax(0, 1fr);
+    grid-template-areas:
+      'metric'
+      'specifications'
+      'ideal'
+      'action';
+  }
+
+  /* Los dos botones comerciales terminan a la misma altura aunque una bodega
+     tenga una especificación más que la otra. */
+  .product-card__action {
+    align-self: end;
+  }
+
+  .product-lines__legal {
+    margin-top: 0;
   }
 }

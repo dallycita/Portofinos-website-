@@ -205,8 +205,19 @@ export const keyFigures = [
  * @property {string} status - Estado comercial o de obra.
  * @property {string[]} points - Especificaciones de la presentación general.
  * @property {string} idealFor - Uso recomendado.
- * @property {{src: string, alt: string, width: number, height: number}} photo - Vista original.
+ * @property {GalleryPhoto} photo - Vista original (la primera de la galería).
+ * @property {GalleryPhoto[]} [gallery] - Vistas adicionales, en orden de recorrido.
  * @property {{label: string, href: string}} action - Destino comercial.
+ */
+
+/**
+ * Una fotografía del panorama de una tipología.
+ * @typedef {object} GalleryPhoto
+ * @property {string} src - Ruta pública del archivo.
+ * @property {string} alt - Texto alternativo.
+ * @property {number} width - Ancho real en píxeles.
+ * @property {number} height - Alto real en píxeles.
+ * @property {{src: string, width: number, height: number}} [full] - La misma toma completa, para la vista ampliada.
  */
 
 /** Textos comunes de la presentación general de bodegas. */
