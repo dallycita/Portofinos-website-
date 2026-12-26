@@ -16,6 +16,7 @@ import { warehouses, phaseTwoSummary } from '../data/warehouses.js';
 import { legalNotice, productLines } from '../data/site-content.js';
 import { formatSquareMeters } from '../utils/format.js';
 import { prefersReducedMotion } from '../utils/environment.js';
+import { setupLogisticEditorial } from './logistic-editorial.js';
 import {
   createLogisticDrawing,
   createLogisticDetail,
@@ -33,14 +34,21 @@ const FEATURES = [
 /** @param {string} text */
 const label = (text) => createElement('p', { className: 'logistic__label', text });
 
-function createArchitecture() {
+function logisticAnnotations() {
   const specs = warehouses[0].specs;
-  const annotations = [
+  return [
     ['Altura libre al hombro', specs[0].value.replace('.00', '')],
     ['Altura a cumbrera', specs[1].value.replace('.00', '')],
     ['Acceso a tráiler', specs[2].value],
   ];
+}
 
+function logisticDeliveryYear() {
+  return productLines.find(({ id }) => id === 'logistic')?.status.match(/\b\d{4}\b/)?.[0];
+}
+
+function createArchitecture() {
+  const annotations = logisticAnnotations();
   return createElement('figure', {
     className: 'logistic__architecture',
     children: [
@@ -98,9 +106,7 @@ function createDistribution() {
   );
 
   const available = warehouses.filter(({ status }) => status === 'available').length;
-  const year = productLines
-    .find(({ id }) => id === 'logistic')
-    ?.status.match(/\b\d{4}\b/)?.[0];
+  const year = logisticDeliveryYear();
 
   return createElement('div', {
     className: 'logistic__distribution',
@@ -234,6 +240,9 @@ function revealLogisticOnce(className, finalClass, options) {
  * setupLogisticDrawing();
  */
 export function setupLogisticDrawing() {
+  const section = document.getElementById('bodegas');
+  if (section)
+    setupLogisticEditorial(section, logisticAnnotations(), logisticDeliveryYear());
   if (prefersReducedMotion() || typeof IntersectionObserver === 'undefined') return;
   revealLogisticOnce('logistic__architecture', 'drawn', { threshold: 0.16 });
   revealLogisticOnce('logistic__distribution', 'revealed', {

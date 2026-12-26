@@ -1,430 +1,342 @@
-/*
- * product-lines.css — Dos líneas de producto (Sells y Logistic) sobre fotografía.
- *
- * Composición de la referencia: la foto del parque ocupa la parte alta de la
- * sección y las dos tarjetas se apoyan sobre ella, escalonadas en vertical. El
- * borde superior de cada tarjeta es translúcido y se vuelve sólido hacia abajo,
- * para que se integren con la foto en vez de parecer dos bloques pegados.
- * El metraje es la cifra protagonista; Logistic (Fase 2) va en verde profundo.
- */
-
+/* Architectural Panorama: las dos tipologías comparten la misma superficie. */
 .product-lines {
-  /* Alto de la franja de foto, sobre la que se apoyan las tarjetas. */
-  --lines-photo-height: 54vh;
-  /* Escalón vertical entre la primera tarjeta y la segunda. */
-  --lines-stagger: 3rem;
-  /* Ancho del par de tarjetas: acotado para que no se vuelvan enormes en
-     pantallas anchas, donde la columna completa las estiraba de más. */
-  --lines-grid-max: 68rem;
+  --lines-surface: color-mix(in srgb, var(--tone-warm) 60%, var(--color-white));
+  --lines-overlap: clamp(1.875rem, 4vw, 3.5rem);
+  --lines-photo-retained: 0.88;
+  --lines-action-gap: 1.875rem;
+  --lines-panorama-gap: 3.75rem;
+  --lines-rule-duration: 800ms;
+  background-color: var(--tone-warm);
+  background-color: var(--lines-surface);
+  padding-block: clamp(2.75rem, 6vw, 5.5rem);
+}
 
-  /* Dos filas: el encabezado sobre fondo limpio y, debajo, la franja de foto
-     con las tarjetas encima compartiendo celda. */
+.product-lines__inner {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  isolation: isolate;
-  padding-block: var(--space-3xl);
-  background-color: var(--color-surface);
-  overflow: hidden;
+  gap: clamp(2.75rem, 5.75vw, 5.5rem);
 }
 
-.product-lines__header-band {
-  grid-row: 1;
-  position: relative;
-  z-index: 1;
+.product-lines__header {
+  margin-bottom: -0.5rem;
 }
 
-/* --- Fotografía de fondo, con sitio de sobra para el paralaje --- */
-
-.product-lines__backdrop {
-  grid-row: 2;
-  grid-column: 1;
-  /* Arranca justo donde arranca la fila de tarjetas, no antes. */
-  align-self: start;
-  position: relative;
-  z-index: 0;
-  height: var(--lines-photo-height);
-  overflow: hidden;
+.product-lines__panoramas {
+  display: grid;
+  gap: var(--lines-panorama-gap);
 }
 
-.product-lines__photo {
-  /* Más alta que su marco: el paralaje se mueve sin descubrir los bordes. */
-  position: absolute;
-  inset: -8% 0 auto 0;
-  width: 100%;
-  height: 116%;
-  object-fit: cover;
-}
-
-/* Velo: asienta el titular verde arriba y funde la foto con el fondo claro. */
-.product-lines__backdrop::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(to bottom, var(--color-surface) 0%, transparent 18%),
-    linear-gradient(to top, var(--color-surface) 0%, transparent 38%);
-  pointer-events: none;
-}
-
-/* La franja de foto asoma por encima de las tarjetas: se apoyan en ella. */
-.product-lines__stage {
-  grid-row: 2;
-  grid-column: 1;
-  position: relative;
-  z-index: 1;
-  padding-top: 8rem;
-}
-
-/* --- Encabezado propio: etiqueta arriba, titular y entradilla en una fila --- */
-
-.product-lines__eyebrow {
-  display: flex;
-  align-items: center;
-  gap: var(--space-sm);
-  margin: 0 0 var(--space-lg);
-  color: var(--color-green);
+.product-lines__label {
+  color: var(--color-gold-ink);
   font-size: var(--text-xs);
   font-weight: var(--weight-label);
   letter-spacing: var(--tracking-label);
   text-transform: uppercase;
-}
-
-.product-lines__cross {
-  font-size: 0.8em;
-  opacity: 0.55;
-}
-
-/* Titular a la izquierda y entradilla a la derecha, alineadas por su base. */
-.product-lines__header-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
-  gap: var(--space-xl);
-  align-items: end;
-  margin-bottom: var(--space-3xl);
 }
 
 .product-lines__title {
-  margin: 0;
-  color: var(--color-green);
-  font-size: clamp(1.9rem, 1.3rem + 2.2vw, 3.1rem);
-  font-weight: var(--weight-label);
-  line-height: var(--leading-tight);
-  letter-spacing: -0.015em;
-}
-
-/* Acento en la MISMA familia del titular, en itálica ligera (no serif). */
-.product-lines__title-accent {
-  display: block;
-  font-family: var(--font-display);
-  font-style: italic;
+  margin-top: var(--space-md);
+  color: var(--color-green-deep);
+  font-size: clamp(1.875rem, 1.2rem + 3.1vw, 3.625rem);
   font-weight: var(--weight-regular);
 }
 
-.product-lines__lead {
-  margin: 0;
-  padding-bottom: 0.35rem;
-  color: var(--color-ink-soft);
-  font-size: var(--text-base);
+.product-lines__title-accent {
+  display: block;
+  color: var(--color-gold-brand-strong);
+  font-family: var(--font-accent);
+  font-weight: var(--weight-regular);
 }
 
-/* --- Tarjetas escalonadas --- */
-
-.product-lines__grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-md);
-  align-items: start;
-  width: min(var(--lines-grid-max), 100%);
+.product-card__frame {
+  overflow: hidden;
 }
 
-/* La segunda tarjeta baja un escalón, como en la referencia. */
-.product-lines__grid > .product-card:nth-child(even) {
-  margin-top: var(--lines-stagger);
+.product-card__photo {
+  width: 100%;
+  height: auto;
+  aspect-ratio: calc(var(--lines-photo-ratio) / var(--lines-photo-retained));
+  object-fit: cover;
+  object-position: center 58%;
 }
 
-.product-card {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-md);
-  padding: var(--space-lg);
-  border: 1px solid var(--color-line);
-  /* Esquinas suavemente redondeadas, como la referencia. */
-  border-radius: 1rem;
-  /* Arriba translúcida sobre la foto y sólida hacia abajo: la tarjeta se apoya
-     en la imagen en vez de taparla de golpe. */
-  background-image: linear-gradient(
-    to bottom,
-    rgba(255, 255, 255, 0.82) 0%,
-    var(--color-white) 38%
-  );
-  backdrop-filter: blur(14px) saturate(1.1);
-  box-shadow: 0 24px 60px rgba(9, 41, 31, 0.1);
+.product-card__nameplate {
+  position: relative;
+  inline-size: fit-content;
+  max-inline-size: 100%;
+  margin-top: calc(-1 * var(--lines-overlap));
+  padding: clamp(0.375rem, 1.25vw, 0.875rem) clamp(1rem, 3vw, 2.5rem) 0 0;
+  overflow: hidden;
+  background-color: var(--tone-warm);
+  background-color: var(--lines-surface);
 }
 
-/* Tarjeta destacada: la línea Logistic en verde profundo. */
-.product-card--flagship {
-  border-color: transparent;
-  color: var(--color-white);
-  background-image: linear-gradient(
-    to bottom,
-    rgba(16, 61, 47, 0.84) 0%,
-    var(--color-green-deep) 38%
-  );
-  box-shadow: 0 24px 60px rgba(9, 41, 31, 0.26);
-}
-
-/* Cabecera: etiqueta a la izquierda, aro decorativo a la derecha. */
-.product-card__head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--space-md);
-}
-
-.product-card__eyebrow {
-  display: flex;
-  align-items: center;
-  gap: var(--space-sm);
-  margin: 0;
-  color: var(--color-champagne);
-  font-size: var(--text-xs);
-  font-weight: var(--weight-label);
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
-}
-
-.product-card__cross {
-  font-size: 0.85em;
-  opacity: 0.7;
-}
-
-/* Aro fino de la esquina: el adorno geométrico de la referencia. */
-.product-card__ring {
-  flex: none;
-  width: 3.75rem;
-  height: 3.75rem;
-  margin: calc(var(--space-xs) * -1) calc(var(--space-xs) * -1) 0 0;
-  border: 1px solid var(--color-champagne);
-  border-radius: 50%;
-  opacity: 0.3;
-}
-
-.product-card__identity {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-sm);
+.product-card__nameplate .product-lines__label {
+  font-size: clamp(0.625rem, 1.4vw, 0.75rem);
+  line-height: 1.25;
 }
 
 .product-card__name {
-  margin: 0;
-  color: var(--color-green);
-  font-size: var(--text-xl);
-  font-weight: var(--weight-label);
-  letter-spacing: -0.01em;
+  font-size: clamp(2.625rem, 1.55rem + 4.5vw, 5.25rem);
+  font-weight: var(--weight-regular);
+  line-height: 1.04;
+  color: var(--color-green-deep);
 }
 
-.product-card--flagship .product-card__name {
-  color: var(--color-white);
+.product-card__meta {
+  display: grid;
+  position: relative;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: baseline;
+  gap: var(--space-sm);
+  margin-block: clamp(1rem, 2vw, 1.5rem) clamp(1.5rem, 3vw, 2.25rem);
+  padding-bottom: calc(var(--space-sm) + 1px);
+}
+
+.product-card__meta::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 1px;
+  background-color: var(--line-champagne-strong);
+}
+
+.product-card__meta .product-lines__label,
+.product-card__status {
+  font-size: clamp(0.625rem, 1.25vw, 0.75rem);
 }
 
 .product-card__status {
-  padding: 0.25rem var(--space-sm);
-  border-radius: 999px;
-  background-color: var(--color-surface);
+  justify-self: end;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-xs);
   color: var(--color-green);
-  font-family: var(--font-data-condensed);
-  font-size: var(--text-xs);
-  letter-spacing: var(--tracking-wide);
+  font-weight: var(--weight-medium);
+  letter-spacing: 0.075em;
   text-transform: uppercase;
 }
 
-.product-card--flagship .product-card__status {
-  background-color: var(--overlay-champagne);
-  color: var(--color-champagne);
+.product-card__status-dot {
+  width: 0.4rem;
+  height: 0.4rem;
+  margin-top: 0.56em;
+  border-radius: 50%;
+  background-color: var(--color-green);
 }
 
-/* Cifra protagonista. */
-.product-card__metric {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2xs);
-  padding-block: var(--space-sm);
-  border-block: 1px solid var(--color-line);
+.product-card[data-product-line='logistic'] .product-card__status-dot {
+  background-color: var(--color-gold-brand);
 }
 
-.product-card--flagship .product-card__metric {
-  border-block-color: var(--line-champagne-soft);
+.product-card__details {
+  --lines-details-gap: 1.375rem;
+  display: grid;
+  gap: var(--lines-details-gap);
+  color: var(--color-green);
+  font-size: clamp(0.875rem, 0.8rem + 0.3vw, 1rem);
 }
 
 .product-card__area {
-  color: var(--color-green);
-  /* Sigue siendo la cifra protagonista, pero sin comerse la tarjeta. */
-  font-size: clamp(1.75rem, 1.35rem + 1.5vw, 2.5rem);
-  line-height: 1;
+  margin-block: var(--space-xs) var(--space-2xs);
+  white-space: nowrap;
+  color: var(--color-green-deep);
+  font-family: var(--font-data);
+  font-size: clamp(2.125rem, 1.75rem + 1.7vw, 3.375rem);
+  font-weight: var(--weight-regular);
+  line-height: 1.14;
 }
 
-.product-card--flagship .product-card__area {
-  color: var(--color-champagne);
+.product-card__unit {
+  margin-inline-start: 0.1em;
+  color: var(--color-gold-ink);
+  font-size: 0.56em;
 }
 
-.product-card__area-note {
-  color: var(--color-ink-soft);
-  font-size: var(--text-xs);
+.product-card__area-note,
+.product-card__ideal p:not(.product-lines__label),
+.product-lines__legal {
+  color: var(--color-green-muted);
 }
 
-.product-card--flagship .product-card__area-note {
-  color: var(--color-silver);
+.product-card__points,
+.product-card__ideal p:not(.product-lines__label) {
+  margin-top: var(--space-xs);
 }
 
 .product-card__points {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2xs);
-  margin: 0;
-  padding: 0;
-  list-style: none;
+  display: grid;
+  gap: 0.375rem;
 }
 
 .product-card__point {
-  position: relative;
-  padding-left: var(--space-md);
-  color: var(--color-ink-soft);
-  font-size: var(--text-sm);
-}
-
-.product-card--flagship .product-card__point {
-  color: var(--color-silver);
+  display: grid;
+  grid-template-columns: 0.625rem minmax(0, 1fr);
+  gap: var(--space-sm);
 }
 
 .product-card__point::before {
   content: '';
-  position: absolute;
-  top: 0.7em;
-  left: 0;
-  width: 10px;
+  align-self: start;
   height: 1px;
-  background-color: var(--color-champagne);
+  margin-top: 0.8em;
+  background-color: var(--color-gold-brand);
 }
 
-.product-card__ideal {
-  margin: 0;
-  color: var(--color-ink-soft);
+.product-lines__legal {
+  margin-top: calc(-1 * var(--space-lg));
   font-size: var(--text-xs);
 }
 
-.product-card--flagship .product-card__ideal {
-  color: var(--color-silver);
-}
-
-/* --- Acción en píldora con la flecha en su círculo --- */
-
+/* Solid Center: la flecha está fuera del cálculo del centro del texto. */
 .product-card__action {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-md);
-  /* Se ancla al pie aunque las dos tarjetas tengan distinto número de puntos. */
-  margin-top: auto;
-  padding: var(--space-2xs) var(--space-2xs) var(--space-2xs) var(--space-md);
-  border: 1px solid var(--color-line);
-  border-radius: 999px;
-  color: var(--color-green);
-  font-size: var(--text-xs);
-  font-weight: var(--weight-label);
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
-  text-decoration: none;
-  transition:
-    background-color var(--duration-base) var(--ease-standard),
-    border-color var(--duration-base) var(--ease-standard);
-}
-
-.product-card__arrow {
+  --lines-action-ease: cubic-bezier(0.22, 1, 0.36, 1);
   display: grid;
   place-items: center;
-  flex: none;
-  width: 1.9rem;
-  height: 1.9rem;
-  border-radius: 50%;
-  background-color: var(--color-surface);
-  font-size: var(--text-sm);
-  transition: transform var(--duration-base) var(--ease-standard);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 3.375rem;
+  margin-top: calc(var(--lines-action-gap) - var(--lines-details-gap));
+  padding: 0.5rem 3rem;
+  border-radius: var(--radius-sm);
+  background-color: var(--color-green);
+  color: var(--color-white);
+  font-family: 'Nunito Sans', var(--font-brand);
+  font-size: var(--text-base);
+  font-weight: var(--weight-regular);
+  text-align: center;
 }
 
-.product-card__action:hover {
-  background-color: var(--color-surface);
-  border-color: var(--color-champagne);
+.product-card__action-sweep {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-color: var(--color-green-lift);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 600ms var(--lines-action-ease);
 }
 
-.product-card__action:hover .product-card__arrow {
-  transform: translateX(3px);
-}
-
-.product-card--flagship .product-card__action {
-  border-color: var(--line-champagne-soft);
+.product-card__arrows {
+  position: absolute;
+  inset-inline-end: 1.125rem;
+  inset-block-start: 50%;
+  transform: translateY(-50%);
+  width: 1.375rem;
+  height: 1.375rem;
+  overflow: hidden;
   color: var(--color-champagne);
 }
 
-.product-card--flagship .product-card__arrow {
-  background-color: var(--overlay-champagne);
+.product-card__arrow {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transition: transform 420ms var(--lines-action-ease);
 }
 
-.product-card--flagship .product-card__action:hover {
-  background-color: var(--overlay-champagne);
-  border-color: var(--color-champagne);
+.product-card__arrow--relay {
+  transform: translateX(-140%);
+}
+
+.product-card__action:active {
+  background-color: var(--color-green-lift);
+}
+
+@media (hover: hover) {
+  .product-card__action:hover .product-card__action-sweep {
+    transform: scaleX(1);
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .product-card__action:hover .product-card__arrow {
+    transform: translateX(140%);
+  }
+
+  .product-card__action:hover .product-card__arrow--relay {
+    transform: translateX(0);
+    transition-duration: 500ms;
+    transition-delay: 110ms;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .product-card__action,
-  .product-card__arrow {
+  .product-card__action-sweep {
     transition: none;
   }
+}
 
-  .product-card__action:hover .product-card__arrow {
-    transform: none;
+@media (prefers-reduced-motion: no-preference) {
+  .product-card__meta.is-drawing-rules::after,
+  .product-card__points.is-drawing-rules .product-card__point::before {
+    transform-origin: left center;
+    animation: product-lines-draw-rule var(--lines-rule-duration)
+      cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  @keyframes product-lines-draw-rule {
+    from {
+      transform: scaleX(0);
+    }
+
+    to {
+      transform: scaleX(1);
+    }
   }
 }
 
-/* --- Pantallas angostas: una sola columna y sin escalón --- */
+@media (max-width: 30rem) {
+  .product-card__delivery {
+    display: block;
+  }
 
-@media (max-width: 52rem) {
+  .product-card__status-divider {
+    display: none;
+  }
+}
+
+@media (min-width: 42rem) and (height > 30rem) {
   .product-lines {
-    --lines-photo-height: 32vh;
+    --lines-photo-retained: 0.82;
+    --lines-panorama-gap: 5rem;
+    --lines-rule-duration: 1000ms;
   }
 
-  .product-lines__stage {
-    padding-top: 5.5rem;
-  }
-
-  .product-lines__header-row {
-    grid-template-columns: minmax(0, 1fr);
+  .product-card__details {
+    grid-template-columns: minmax(0, 45fr) minmax(0, 55fr);
+    grid-template-rows: auto 1fr auto;
+    grid-template-areas:
+      'metric specifications'
+      'ideal specifications'
+      '. action';
+    column-gap: clamp(1.5rem, 6vw, 5rem);
     align-items: start;
-    gap: var(--space-md);
-    margin-bottom: var(--space-2xl);
   }
 
-  .product-lines__grid {
-    grid-template-columns: minmax(0, 1fr);
+  .product-card__metric {
+    grid-area: metric;
   }
 
-  .product-lines__grid > .product-card:nth-child(even) {
-    margin-top: 0;
+  .product-card__ideal {
+    grid-area: ideal;
   }
 
-  .product-card__ring {
-    width: 3rem;
-    height: 3rem;
+  .product-card__specifications {
+    grid-area: specifications;
+  }
+
+  .product-card__action {
+    grid-area: action;
   }
 }
 
-/* Sin `backdrop-filter`, la tarjeta se vuelve sólida desde arriba. */
-@supports not (backdrop-filter: blur(1px)) {
-  .product-card {
-    background-image: linear-gradient(var(--color-white), var(--color-white));
-  }
-
-  .product-card--flagship {
-    background-image: linear-gradient(var(--color-green-deep), var(--color-green-deep));
+@media (min-width: 64rem) and (height > 30rem) and (hover: hover) and (pointer: fine) and (not (any-pointer: coarse)) {
+  .product-lines {
+    --lines-photo-retained: 0.77;
+    --lines-action-gap: 2.375rem;
+    --lines-panorama-gap: 6.875rem;
+    --lines-rule-duration: 1200ms;
   }
 }
