@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 240 185"
+     fill="none"
+     stroke="#9B8254"
+     stroke-width="1.1"
+     stroke-linejoin="round"
+     stroke-linecap="round"
+     aria-hidden="true">
+
+  <!-- Base -->
+  <g class="logistic-base">
+
+    <path d="M10 145L157 165L230 123L85 103Z"
+          opacity=".35"/>
+
+  </g>
+
+  <!-- Estructura principal -->
+  <g class="logistic-frame">
+
+    <path d="M34 142V39L83 11L206 30V133
+             L157 161V58L34 39
+             M157 58L206 30
+             M83 11V114"/>
+
+  </g>
+
+  <!-- Niveles de almacenamiento -->
+  <g class="logistic-shelves">
+
+    <path d="M34 72L157 91L206 63
+             M34 105L157 124L206 96
+             M34 138L157 157L206 129"/>
+
+  </g>
+
+  <!-- Divisiones verticales -->
+  <g class="logistic-divisions">
+
+    <path d="M75 45V148M116 51V155"/>
+
+  </g>
+
+  <!-- Caja 01 -->
+  <g transform="translate(40 49)">
+    <g class="logistic-cargo">
+
+      <path d="M0 0L25 4L38 -4L13 -8Z"
+            fill="#E9E0CF"/>
+
+      <path d="M0 0V18L25 22V4Z"
+            fill="#F1EADC"/>
+
+      <path d="M25 4L38 -4V14L25 22Z"
+            fill="#D9C9AA"/>
+
+    </g>
+  </g>
+
+  <!-- Caja 02 -->
+  <g transform="translate(82 88)">
+    <g class="logistic-cargo">
+
+      <path d="M0 0L25 4L38 -4L13 -8Z"
+            fill="#E9E0CF"/>
+
+      <path d="M0 0V18L25 22V4Z"
+            fill="#F1EADC"/>
+
+      <path d="M25 4L38 -4V14L25 22Z"
+            fill="#D9C9AA"/>
+
+    </g>
+  </g>
+
+  <!-- Caja 03 -->
+  <g transform="translate(123 64)">
+    <g class="logistic-cargo">
+
+      <path d="M0 0L25 4L38 -4L13 -8Z"
+            fill="#E9E0CF"/>
+
+      <path d="M0 0V18L25 22V4Z"
+            fill="#F1EADC"/>
+
+      <path d="M25 4L38 -4V14L25 22Z"
+            fill="#D9C9AA"/>
+
+    </g>
+  </g>
+
+  <!-- Caja 04 -->
+  <g transform="translate(40 115)">
+    <g class="logistic-cargo">
+
+      <path d="M0 0L25 4L38 -4L13 -8Z"
+            fill="#E9E0CF"/>
+
+      <path d="M0 0V18L25 22V4Z"
+            fill="#F1EADC"/>
+
+      <path d="M25 4L38 -4V14L25 22Z"
+            fill="#D9C9AA"/>
+
+    </g>
+  </g>
+
+  <!-- Caja 05 -->
+  <g transform="translate(123 129)">
+    <g class="logistic-cargo">
+
+      <path d="M0 0L25 4L38 -4L13 -8Z"
+            fill="#E9E0CF"/>
+
+      <path d="M0 0V18L25 22V4Z"
+            fill="#F1EADC"/>
+
+      <path d="M25 4L38 -4V14L25 22Z"
+            fill="#D9C9AA"/>
+
+    </g>
+  </g>
+
+  <!-- Anotaciones técnicas -->
+  <g class="logistic-dimensions" opacity=".5">
+
+    <path d="M22 39V142
+             M18 39H26
+             M18 142H26
+             M34 155L157 174"/>
+
+  </g>
+
+</svg>

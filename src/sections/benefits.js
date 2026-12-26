@@ -15,6 +15,7 @@
 
 import { createElement } from '../utils/dom.js';
 import { benefits } from '../data/site-content.js';
+import { features } from '../config/features.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const DURATION = 8500;
@@ -32,6 +33,25 @@ function svgElement(tag, attrs) {
   return node;
 }
 
+/** @param {string} variant @param {string} viewBox @param {string} fill @param {string} trim */
+function createEdge(variant, viewBox, fill, trim) {
+  const edge = svgElement('svg', {
+    class: `benefits__edge benefits__edge--${variant}`,
+    viewBox,
+    preserveAspectRatio: 'none',
+    'aria-hidden': 'true',
+  });
+  edge.append(
+    svgElement('path', { d: fill }),
+    svgElement('path', {
+      class: 'benefits__edge-trim',
+      d: trim,
+      'vector-effect': 'non-scaling-stroke',
+    })
+  );
+  return edge;
+}
+
 /**
  * Crea la sección de beneficios con su hilo y sus estaciones.
  * @returns {HTMLElement} Elemento `<section>`.
@@ -39,16 +59,6 @@ function svgElement(tag, attrs) {
  * document.querySelector('#contenido')?.append(createBenefitsSection());
  */
 export function createBenefitsSection() {
-  const edge = svgElement('svg', {
-    class: 'benefits__edge',
-    viewBox: '0 0 1000 100',
-    preserveAspectRatio: 'none',
-    'aria-hidden': 'true',
-  });
-  edge.append(
-    svgElement('path', { d: 'M0 0H1000V10C791 11 669 34 498 60S161 92 0 100Z' })
-  );
-
   const thread = svgElement('svg', {
     class: 'benefits__thread',
     'aria-hidden': 'true',
@@ -87,14 +97,32 @@ export function createBenefitsSection() {
               }),
             ],
           }),
-          edge,
+          createEdge(
+            'phone',
+            '0 0 1000 100',
+            'M0 0H1000V10C791 11 669 34 498 60S161 92 0 100Z',
+            'M1000 10C791 11 669 34 498 60S161 92 0 100'
+          ),
+          createEdge(
+            'split',
+            '0 0 100 1000',
+            'M0 0H43C85 159 87 294 63 475S26 727 56 1000H0Z',
+            'M43 0C85 159 87 294 63 475S26 727 56 1000'
+          ),
+          createEdge(
+            'gallery',
+            '0 0 1000 100',
+            'M0 0H1000V21C784 20 678 67 490 69S176 60 0 77Z',
+            'M1000 21C784 20 678 67 490 69S176 60 0 77'
+          ),
         ],
       }),
       createElement('div', {
         className: 'benefits__entries container',
-        children: benefits.map(({ name, text }) =>
+        children: benefits.map(({ name, text }, index) =>
           createElement('div', {
             className: 'benefits__entry',
+            attrs: { 'data-benefit': String(index) },
             children: [
               createElement('h3', {
                 className: 'benefits__name',
@@ -127,10 +155,18 @@ export function createBenefitsSection() {
                   }),
                 ],
               }),
-              createElement('p', {
-                children: text.map((part, index) =>
-                  index % 2 ? createElement('strong', { text: part }) : part
-                ),
+              // El contenido queda disponible también con la lámina desactivada.
+              createElement('div', {
+                className: 'benefits__panel',
+                attrs: { id: `beneficio-panel-${index}` },
+                children: [
+                  createElement('p', {
+                    className: 'benefits__text',
+                    children: text.map((part, position) =>
+                      position % 2 ? createElement('strong', { text: part }) : part
+                    ),
+                  }),
+                ],
               }),
             ],
           })
@@ -171,11 +207,11 @@ function curveSegments(points, narrow) {
  * No hace nada si la sección no está montada, de modo que su falla nunca
  * arrastra al resto del sitio.
  *
- * @returns {void}
+ * @returns {(() => void) | undefined} Limpieza del recorrido.
  * @example
  * setupBenefits();
  */
-export function setupBenefits() {
+function mountBenefitsFlow() {
   const section = document.querySelector('#beneficios');
   const header = section?.querySelector('.benefits__header');
   const edge = header?.querySelector('.benefits__edge');
@@ -212,6 +248,9 @@ export function setupBenefits() {
   let progress = 0;
   let started = false;
   let finished = false;
+  let closed = false;
+  const listeners = new AbortController();
+  const options = { signal: listeners.signal };
 
   const layout = () => {
     const bounds = section.getBoundingClientRect();
@@ -341,7 +380,7 @@ export function setupBenefits() {
     const start = performance.now();
     /** @param {number} now */
     function frame(now) {
-      if (finished) return;
+      if (finished || closed) return;
       const phase = Math.min(1, (now - start) / DURATION);
       progress = (1 - Math.cos(Math.PI * phase)) / 2;
       render();
@@ -354,7 +393,9 @@ export function setupBenefits() {
   layout();
   const geometry = new ResizeObserver(layout);
   geometry.observe(section);
-  document.fonts.ready.then(layout);
+  document.fonts.ready.then(() => {
+    if (!closed) layout();
+  });
 
   const viewport = new IntersectionObserver(
     ([entry]) => {
@@ -382,19 +423,30 @@ export function setupBenefits() {
   );
 
   entries.forEach((entry, index) => {
-    entry.addEventListener('animationend', (event) => {
-      if (
-        !(event instanceof AnimationEvent) ||
-        event.animationName !== 'benefits-title-enter'
-      )
-        return;
-      states[index].entered = true;
-      sweep(index);
-    });
-    headings[index].addEventListener('animationend', (event) => {
-      if (event instanceof AnimationEvent && event.animationName === 'benefits-ink-shift')
-        headings[index].classList.remove('benefits__name--swept');
-    });
+    entry.addEventListener(
+      'animationend',
+      (event) => {
+        if (
+          !(event instanceof AnimationEvent) ||
+          event.animationName !== 'benefits-title-enter'
+        )
+          return;
+        states[index].entered = true;
+        sweep(index);
+      },
+      options
+    );
+    headings[index].addEventListener(
+      'animationend',
+      (event) => {
+        if (
+          event instanceof AnimationEvent &&
+          event.animationName === 'benefits-ink-shift'
+        )
+          headings[index].classList.remove('benefits__name--swept');
+      },
+      options
+    );
   });
 
   if (reduced.matches) complete();
@@ -404,12 +456,35 @@ export function setupBenefits() {
     viewport.observe(header);
   }
 
-  reduced.addEventListener('change', (event) => {
-    if (!event.matches) return;
+  reduced.addEventListener(
+    'change',
+    (event) => {
+      if (!event.matches) return;
+      viewport.disconnect();
+      entrance.disconnect();
+      section.classList.remove('benefits--editorial-entry');
+      headings.forEach((heading) => heading.classList.remove('benefits__name--swept'));
+      complete();
+    },
+    options
+  );
+
+  return () => {
+    closed = true;
+    listeners.abort();
+    geometry.disconnect();
     viewport.disconnect();
     entrance.disconnect();
-    section.classList.remove('benefits--editorial-entry');
-    headings.forEach((heading) => heading.classList.remove('benefits__name--swept'));
-    complete();
-  });
+    section.classList.remove('benefits--running', 'benefits--editorial-entry');
+    for (const entry of entries) entry.classList.remove('benefits__entry--entering');
+    for (const heading of headings) heading.classList.remove('benefits__name--swept');
+    for (const connection of connections)
+      connection.classList.remove('benefits__connection--reached');
+    pulse.style.removeProperty('translate');
+  };
+}
+
+/** Activa el hilo en las composiciones que lo utilizan. */
+export function setupBenefits() {
+  if (!features.benefitsArchitecture) mountBenefitsFlow();
 }

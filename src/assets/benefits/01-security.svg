@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 230 155"
+     fill="none"
+     stroke="#9B8254"
+     stroke-width="1.05"
+     stroke-linejoin="round"
+     stroke-linecap="round"
+     aria-hidden="true">
+
+  <!-- Base arquitectónica -->
+  <g class="security-base">
+    <path d="M12 96L99 43L217 91L132 143Z"
+          opacity=".45"/>
+  </g>
+
+  <!-- Perímetro auxiliar -->
+  <g class="security-perimeter">
+    <path d="M7 96L99 38L223 91L132 148Z"
+          stroke-dasharray="4 4"
+          opacity=".55"/>
+  </g>
+
+  <!-- Volumen de la garita -->
+  <g class="security-building">
+
+    <!-- Cubierta -->
+    <path d="M37 59L77 37L118 54L77 77Z"
+          fill="#B59C701A"/>
+
+    <!-- Fachada izquierda -->
+    <path d="M37 59V103L77 121V77Z"
+          fill="#B59C7010"/>
+
+    <!-- Fachada derecha -->
+    <path d="M77 77L118 54V98L77 121Z"
+          fill="#B59C7026"/>
+
+  </g>
+
+  <!-- Ventanas -->
+  <g class="security-windows">
+
+    <path d="M45 68L68 78V96L45 86Z
+             M85 81L110 67V86L85 100Z"
+          fill="#103C3020"/>
+
+    <path d="M56 73V91M98 74V93"/>
+
+  </g>
+
+  <!-- Soporte de la barrera -->
+  <g class="barrier-support">
+
+    <path d="M118 111V90L125 86L132 90V107
+             M118 90L125 94L132 90"
+          fill="#B59C7033"/>
+
+  </g>
+
+  <!-- Punto de articulación de la barrera -->
+  <g transform="translate(125 92)">
+
+    <g class="security-barrier">
+
+      <path d="M0 0L69 25"
+            stroke-width="3"/>
+
+      <path d="M12 4L17 6
+               M29 10L34 12
+               M46 17L51 19"
+            stroke="#F8F6F1"
+            stroke-width="3.2"/>
+
+    </g>
+
+  </g>
+
+  <!-- Anotaciones técnicas -->
+  <g class="security-dimensions" opacity=".5">
+
+    <path d="M12 143H102
+             M12 139V147
+             M102 139V147
+             M151 141H217"/>
+
+  </g>
+
+</svg>

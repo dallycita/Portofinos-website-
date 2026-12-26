@@ -366,3 +366,426 @@
     transition: none;
   }
 }
+
+/* --- Láminas arquitectónicas de los beneficios --- */
+
+.benefit-drawing {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  color: var(--color-gold-brand);
+  overflow: visible;
+}
+
+.benefits__edge-trim {
+  display: none;
+}
+
+/* --- Índice desplegable --- */
+
+.benefits--architecture {
+  --benefits-icon-size: clamp(1.625rem, 1.3rem + 1.4vw, 1.875rem);
+  --benefits-icon-gap: var(--space-md);
+  --benefits-label-inset: clamp(1.25rem, 5.65vw, 1.5rem);
+  --benefits-description-gap: clamp(1.5rem, 6.67vw, 1.75rem);
+  --benefits-rule: color-mix(in srgb, var(--color-gold-brand) 28%, transparent);
+}
+
+.benefits--architecture .benefits__edge-trim {
+  display: block;
+  fill: none;
+  stroke: var(--color-gold-brand);
+  stroke-width: 1;
+}
+
+/* El hilo enhebra el zigzag; aquí no hay zigzag que enhebrar. */
+.benefits--architecture .benefits__thread {
+  display: none;
+}
+
+/* La barra del menú va fija encima: el encabezado necesita su propio aire. */
+.benefits--architecture .benefits__header {
+  padding-block-start: clamp(4.5rem, 13vw, 5.5rem);
+}
+
+.benefits--architecture .benefits__title {
+  font-size: clamp(2rem, 1.55rem + 2.9vw, 2.35rem);
+}
+
+.benefits--architecture .benefits__entries {
+  display: block;
+  padding-block: clamp(2rem, 7vw, 2.75rem) clamp(2.25rem, 7vw, 3rem);
+  padding-inline: var(--gutter);
+}
+
+.benefits--architecture .benefits__entry {
+  position: relative;
+  border-block-start: 1px solid var(--benefits-rule);
+}
+
+.benefits--architecture .benefits__entry:last-child {
+  border-block-end: 1px solid var(--benefits-rule);
+}
+
+/* --- Fila cerrada: icono, nombre y signo --- */
+
+.benefits__trigger {
+  display: flex;
+  align-items: center;
+  inline-size: 100%;
+  min-block-size: 4.75rem;
+  padding: var(--space-sm) 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.benefits__trigger:focus-visible {
+  outline: 2px solid var(--color-gold-brand);
+  outline-offset: 3px;
+}
+
+/* Fuera del flujo: así el nombre puede ocupar su sitio cuando el icono se va. */
+.benefits__icon {
+  position: absolute;
+  inset-inline-start: 0;
+  z-index: 1;
+  display: block;
+  inline-size: var(--benefits-icon-size);
+  pointer-events: none;
+  color: var(--color-gold-brand);
+}
+
+.benefits__icon svg {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+}
+
+.benefits--architecture .benefits__name {
+  display: block;
+  font-size: clamp(1.5625rem, 1.25rem + 1.6vw, 1.75rem);
+}
+
+.benefits--architecture .benefits__title-content {
+  flex: 1;
+  margin-inline-start: calc(var(--benefits-icon-size) + var(--benefits-icon-gap));
+}
+
+/* El signo: una barra fija y otra que gira hasta desaparecer. */
+.benefits__sign {
+  position: relative;
+  flex: none;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  margin-inline-start: var(--space-sm);
+  color: var(--color-gold-brand);
+}
+
+.benefits__sign::before,
+.benefits__sign::after {
+  position: absolute;
+  inset: 50% 0 auto;
+  block-size: 1px;
+  background-color: currentcolor;
+  content: '';
+}
+
+.benefits__sign::after {
+  transform: rotate(90deg);
+  transition: transform 450ms var(--benefits-ease);
+}
+
+.benefits__entry--open .benefits__sign::after {
+  transform: rotate(0deg);
+}
+
+/* --- Beneficio abierto --- */
+
+.benefits--architecture .benefits__panel {
+  overflow: hidden;
+}
+
+.benefits__figure {
+  display: grid;
+  /* Columna fija para la etiqueta: el dibujo se queda con el resto, que es
+     lo que necesita para que se aprecie el detalle. */
+  grid-template-columns: 5.5rem minmax(0, 1fr);
+  align-items: end;
+  column-gap: var(--space-sm);
+  padding-block-end: var(--benefits-description-gap);
+}
+
+/* Con la sección delante: `.benefits__entry p` también la alcanza y, sin
+   esto, el verde del párrafo le gana al dorado. */
+.benefits--architecture .benefits__figure-label {
+  max-inline-size: 5.5rem;
+  margin-block-end: var(--benefits-label-inset);
+  color: var(--color-gold-brand);
+  font-family: var(--font-data);
+  font-size: 0.625rem;
+  font-weight: var(--weight-medium);
+  letter-spacing: 0.1em;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+
+.benefits--architecture .benefit-drawing {
+  block-size: auto;
+  max-block-size: 10rem;
+}
+
+.benefits__plate {
+  position: relative;
+  display: grid;
+  justify-items: end;
+  max-inline-size: 14.25rem;
+  min-inline-size: 0;
+  justify-self: end;
+  padding-block-start: calc(var(--benefits-icon-size) * 0.75);
+}
+
+/* Hueco del icono: no dibuja nada, solo dice dónde termina su viaje. */
+.benefits__seal {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  display: block;
+  inline-size: calc(var(--benefits-icon-size) * var(--benefits-seal-ratio, 0.8));
+  aspect-ratio: 1;
+}
+
+.benefits--architecture .benefits__text {
+  max-inline-size: none;
+  /* Redistribuir el espacio del panel entre la lámina y la descripción. */
+  margin-block: 0
+    calc(var(--space-lg) + var(--space-xs) - var(--benefits-description-gap));
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+
+/* En teléfonos pequeños la etiqueta pasa encima del dibujo antes que
+   estrecharlo hasta perder el detalle. */
+@media (max-width: 23.5rem) {
+  .benefits__figure {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--space-2xs);
+  }
+
+  .benefits--architecture .benefits__figure-label {
+    max-inline-size: none;
+    margin-block-end: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .benefits__sign::after {
+    transition: none;
+  }
+}
+
+.benefits__panel-content {
+  display: flow-root;
+}
+
+.benefits__body {
+  display: contents;
+}
+
+.benefits__edge--split,
+.benefits__edge--gallery,
+.benefits__gallery[hidden],
+.benefits__figure[hidden] {
+  display: none;
+}
+
+/* Architectural Split: la lámina permanece dentro de la fila. */
+.benefits--architecture[data-benefits-layout='split'] {
+  --benefits-icon-size: 1.875rem;
+  --benefits-split-edge: clamp(1.5rem, 3.6vw, 3.5rem);
+
+  display: grid;
+  grid-template-columns: minmax(0, 40%) minmax(0, 1fr);
+}
+
+.benefits--architecture[data-benefits-layout='split'] .benefits__header {
+  display: flex;
+  align-items: center;
+  padding-block: var(--space-xl);
+}
+
+.benefits--architecture[data-benefits-layout='split'] .benefits__header::before {
+  inset: 0 calc(var(--benefits-split-edge) - 1px) 0 0;
+}
+
+.benefits--architecture[data-benefits-layout='split'] .benefits__header .container {
+  padding-inline-start: clamp(1.75rem, 4.5vw, 4.5rem);
+  padding-inline-end: calc(var(--benefits-split-edge) + var(--space-sm));
+}
+
+.benefits--architecture[data-benefits-layout='split'] .benefits__edge--split {
+  position: absolute;
+  inset: 0 0 0 auto;
+  display: block;
+  width: var(--benefits-split-edge);
+  height: 100%;
+}
+
+.benefits--architecture[data-benefits-layout='split'] .benefits__title {
+  font-size: clamp(2rem, 3.55vw, 3.15rem);
+  text-wrap: balance;
+}
+
+.benefits--architecture[data-benefits-layout='split'] .benefits__entries {
+  min-inline-size: 0;
+  padding-block: clamp(3.75rem, 7vw, 6.75rem) clamp(3.5rem, 6vw, 5.75rem);
+  padding-inline: clamp(1.375rem, 3vw, 3.25rem) clamp(1.75rem, 4.5vw, 4.5rem);
+}
+
+.benefits--architecture[data-benefits-layout='split'] .benefits__trigger {
+  min-block-size: clamp(4.25rem, 7vw, 5.25rem);
+}
+
+.benefits--architecture[data-benefits-layout='split'] .benefits__name {
+  font-size: clamp(1.625rem, 2.55vw, 2.1rem);
+}
+
+.benefits--architecture[data-benefits-layout='split'] .benefits__plate {
+  max-inline-size: clamp(14.25rem, 28vw, 18rem);
+}
+
+.benefits--architecture[data-benefits-layout='split'] .benefit-drawing {
+  max-block-size: 11.75rem;
+}
+
+.benefits--architecture[data-benefits-layout='split'] .benefits__text {
+  max-inline-size: 58ch;
+  font-size: clamp(0.9375rem, 1.45vw, 1rem);
+}
+
+/* Open Gallery: un índice y un escenario, alineados por la primera fila. */
+.benefits--architecture[data-benefits-layout='gallery'] {
+  --benefits-curve: 2.75rem;
+  --benefits-icon-size: 2rem;
+}
+
+.benefits--architecture[data-benefits-layout='gallery'] .benefits__header {
+  padding-block: clamp(4rem, 7.2vw, 6.75rem) calc(var(--benefits-curve) + var(--space-lg));
+}
+
+.benefits--architecture[data-benefits-layout='gallery'] .benefits__edge--gallery {
+  display: block;
+}
+
+.benefits--architecture:is(
+    [data-benefits-layout='split'],
+    [data-benefits-layout='gallery']
+  )
+  .benefits__edge--phone {
+  display: none;
+}
+
+.benefits--architecture[data-benefits-layout='gallery'] .benefits__title {
+  max-inline-size: 100%;
+  font-size: clamp(2.65rem, 3.55vw, 3.5rem);
+}
+
+.benefits--architecture[data-benefits-layout='gallery'] .benefits__body {
+  display: grid;
+  grid-template-columns: minmax(0, 48fr) minmax(0, 45fr);
+  column-gap: 7%;
+  align-items: start;
+  max-inline-size: var(--content-max);
+  margin-inline: auto;
+  padding: clamp(2rem, 3.7vw, 3.5rem) var(--gutter) clamp(3.75rem, 6vw, 6rem);
+}
+
+.benefits--architecture[data-benefits-layout='gallery'] .benefits__entries {
+  padding: 0;
+}
+
+.benefits--architecture[data-benefits-layout='gallery'] .benefits__trigger {
+  min-block-size: clamp(4.25rem, 5.2vw, 5rem);
+}
+
+.benefits--architecture[data-benefits-layout='gallery'] .benefits__name {
+  font-size: clamp(1.75rem, 2.45vw, 2.125rem);
+}
+
+.benefits--architecture[data-benefits-layout='gallery'] .benefits__text {
+  max-inline-size: 50ch;
+  margin-block: 0 var(--space-lg);
+  font-size: 1rem;
+}
+
+.benefits__gallery {
+  position: relative;
+  min-block-size: clamp(20rem, 26vw, 24rem);
+}
+
+.benefits__gallery-reference,
+.benefits__gallery .benefits__figure {
+  position: absolute;
+  inset: 0;
+  margin-inline: auto;
+}
+
+.benefits__gallery-reference {
+  display: grid;
+  place-items: center;
+  inline-size: 62%;
+  color: var(--color-gold-brand);
+  opacity: 0.35;
+  transition: opacity 260ms var(--benefits-ease);
+  pointer-events: none;
+}
+
+.benefits__gallery--active .benefits__gallery-reference {
+  opacity: 0;
+}
+
+.benefits__gallery-reference svg {
+  inline-size: 100%;
+}
+
+.benefits__gallery .benefits__figure {
+  grid-template: 'plate' minmax(0, 1fr) 'label' auto / minmax(0, 1fr);
+  align-items: center;
+  inline-size: min(100%, 25rem);
+  padding-block: var(--space-lg) var(--space-sm);
+}
+
+.benefits__gallery .benefits__plate {
+  grid-area: plate;
+  grid-template-rows: minmax(0, 1fr);
+  align-items: center;
+  justify-items: center;
+  align-self: stretch;
+  inline-size: 100%;
+  max-inline-size: none;
+}
+
+.benefits--architecture .benefits__gallery .benefit-drawing {
+  max-block-size: clamp(12.5rem, 17vw, 16rem);
+}
+
+.benefits--architecture .benefits__gallery .benefits__figure-label {
+  grid-area: label;
+  max-inline-size: none;
+  margin: 0;
+}
+
+.benefits__seal > .benefits__icon {
+  inset-block-start: 0;
+  inline-size: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .benefits__gallery-reference {
+    transition: none;
+  }
+}
