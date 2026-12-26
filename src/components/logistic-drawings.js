@@ -37,62 +37,120 @@ function makeDrawing(viewBox, className, drawing) {
  * figure.append(createLogisticDrawing());
  */
 export function createLogisticDrawing() {
-  // Perspectiva esquemática de la cubierta a dos aguas, el alero y el acceso
-  // a nivel de piso que se observan en los renders del proyecto.
+  // La geometría del alzado se conserva. Las marcas de tiempo acercan el
+  // trazado de los portones entre sí. Sus láminas heredan el avance por
+  // grupos pequeños para reducir el número de animaciones simultáneas.
   return makeDrawing(
-    '0 0 1000 470',
-    'logistic__drawing',
+    '0 0 1500 660',
+    'logistic__drawing facade',
     `
-      <g class="logistic__structure">
-        <path pathLength="1" d="M221 337V231L467 88 627 66 787 171V277L541 420Z" />
-        <path pathLength="1" style="--trace-delay: 380ms; --trace-duration: 1350ms" d="M221 231 381 209 541 314 787 171" />
-        <path pathLength="1" style="--trace-delay: 620ms; --trace-duration: 1100ms" d="M381 209 627 66" />
-        <path pathLength="1" style="--trace-delay: 900ms; --trace-duration: 750ms" d="M541 314V420" />
-      </g>
-      <g class="logistic__details">
-        <path pathLength="1" style="--trace-delay: 920ms" d="M235 227 481 84M407 228 653 85" />
-        <path pathLength="1" style="--trace-delay: 1060ms" d="M262 225 508 82" />
-        <path pathLength="1" style="--trace-delay: 1120ms" d="M298 220 544 77" />
-        <path pathLength="1" style="--trace-delay: 1180ms" d="M338 215 584 72" />
-        <path pathLength="1" style="--trace-delay: 1240ms" d="M421 237 667 94" />
-        <path pathLength="1" style="--trace-delay: 1300ms" d="M461 263 707 120" />
-        <path pathLength="1" style="--trace-delay: 1360ms" d="M501 289 747 146" />
-        <path pathLength="1" style="--trace-delay: 1120ms; --trace-duration: 1250ms" d="M221 242 541 325 787 182M221 327 541 410 787 267" />
-        <path pathLength="1" style="--trace-delay: 1370ms" d="M258 347v-43l41 11v43M262 348v-39l33 8v40m-6-23 2 .5" />
-        <path pathLength="1" style="--trace-delay: 1500ms" d="M335 366v-12l157 41v12M335 354l18-10 157 41-18 10m18-10v12M385 357l-17 10m66 3-17 10m66 3-17 10" />
-        <path pathLength="1" data-explorer-access style="--trace-delay: 1570ms" d="M566 405V344l98-57v61M575 400v-58l80-46v57M575 353l80-47m-80 58 80-47m-80 58 80-47m-80 58 80-47" />
-        <path pathLength="1" style="--trace-delay: 1710ms" d="M563 344 665 285l18 7-102 59Zm18 7v5l102-59v-5M691 333v-45l26-15v45m-22-8v-20l17-10v20" />
-        <path pathLength="1" style="--trace-delay: 1770ms" d="M744 302v-56l25-15v56m-23-36 21-12m-21 17 21-12M311 254v106M509 306v106M718 211v106" />
-      </g>
-      <g class="logistic__dimensions">
-        <path pathLength="1" data-note="1" d="M221 231 163 194H76" />
-        <path pathLength="1" data-note="2" d="M627 66l43-22h81" />
-        <path pathLength="1" data-note="3" d="M632 367l60 26h125" />
-        <path pathLength="1" data-explorer-note="1" style="--trace-delay: 1950ms" d="M221 231h-17m17 106h-17m3 0V231m-5 103 10 6m-10-112 10 6" />
-        <path pathLength="1" style="--trace-delay: 2380ms" d="M541 420l-41 26v24" />
-        <circle data-note="1" cx="221" cy="231" r="3" /><circle data-note="2" cx="627" cy="66" r="3" /><circle data-note="3" cx="632" cy="367" r="3" />
-        <g class="logistic__mobile-keys">
-          <text data-note="1" x="148" y="187">A</text><text data-note="2" x="677" y="34">B</text><text data-note="3" x="697" y="387">C</text>
-        </g>
+        <g class="facade__plan" transform="translate(46 -30)">
+          <path d="M0 162L1408 110 M0 169L1408 118 M0 340L1408 312 M0 586L1408 593" stroke-width="3" pathLength="1" style="--trace-at:0s;--trace-for:1.9s"/>
+          <path d="M0 227L1408 185 M0 292L1408 258 M271 156L270 332 M490 148L490 282 M563 211L562 328 M853 135L854 321 M1218 118L1227 314 M1383 112V185" stroke-width="1.3" pathLength="1" style="--trace-at:.32s;--trace-for:1.7s"/>
+          <path d="M67 340L246 336L242 582 M294 335L512 331L510 584 M563 329L612 328L611 583 M843 324L896 322L895 586 M1111 318L1161 317L1161 587 M1227 314L1335 312L1335 588" stroke-width="1.8" pathLength="1" style="--trace-at:.60s;--trace-for:1.75s"/>
+          <path d="M74 389L240 387L239 580L71 580Z" stroke-width="2.8" pathLength="1" style="--trace-at:.91s;--trace-for:1.88s"/>
+          <g class="facade__trace" style="--trace-at:1.160s;--trace-for:1.12s">
+            <path d="M73.9 394.5L240.0 392.5" stroke-width="0.85" pathLength="1"/>
+            <path d="M73.8 399.9L239.9 398.0" stroke-width="0.85" pathLength="1"/>
+            <path d="M73.7 405.4L239.9 403.5" stroke-width="0.85" pathLength="1"/>
+            <path d="M73.7 410.8L239.9 409.1" stroke-width="0.85" pathLength="1"/>
+            <path d="M73.6 416.3L239.9 414.6" stroke-width="0.85" pathLength="1"/>
+            <path d="M73.5 421.7L239.8 420.1" stroke-width="0.85" pathLength="1"/>
+          </g>
+          <g class="facade__trace" style="--trace-at:1.262s;--trace-for:1.12s">
+            <path d="M73.4 427.2L239.8 425.6" stroke-width="0.85" pathLength="1"/>
+            <path d="M73.3 432.7L239.8 431.1" stroke-width="0.85" pathLength="1"/>
+            <path d="M73.2 438.1L239.7 436.6" stroke-width="0.85" pathLength="1"/>
+            <path d="M73.1 443.6L239.7 442.1" stroke-width="0.85" pathLength="1"/>
+            <path d="M73.1 449.0L239.7 447.7" stroke-width="0.85" pathLength="1"/>
+            <path d="M73.0 454.5L239.7 453.2" stroke-width="0.85" pathLength="1"/>
+          </g>
+          <g class="facade__trace" style="--trace-at:1.364s;--trace-for:1.12s">
+            <path d="M72.9 459.9L239.6 458.7" stroke-width="0.85" pathLength="1"/>
+            <path d="M72.8 465.4L239.6 464.2" stroke-width="0.85" pathLength="1"/>
+            <path d="M72.7 470.9L239.6 469.7" stroke-width="0.85" pathLength="1"/>
+            <path d="M72.6 476.3L239.5 475.2" stroke-width="0.85" pathLength="1"/>
+            <path d="M72.5 481.8L239.5 480.7" stroke-width="0.85" pathLength="1"/>
+            <path d="M72.5 487.2L239.5 486.3" stroke-width="0.85" pathLength="1"/>
+          </g>
+          <g class="facade__trace" style="--trace-at:1.466s;--trace-for:1.12s">
+            <path d="M72.4 492.7L239.5 491.8" stroke-width="0.85" pathLength="1"/>
+            <path d="M72.3 498.1L239.4 497.3" stroke-width="0.85" pathLength="1"/>
+            <path d="M72.2 503.6L239.4 502.8" stroke-width="0.85" pathLength="1"/>
+            <path d="M72.1 509.1L239.4 508.3" stroke-width="0.85" pathLength="1"/>
+            <path d="M72.0 514.5L239.3 513.8" stroke-width="0.85" pathLength="1"/>
+            <path d="M71.9 520.0L239.3 519.3" stroke-width="0.85" pathLength="1"/>
+          </g>
+          <g class="facade__trace" style="--trace-at:1.568s;--trace-for:1.12s">
+            <path d="M71.9 525.4L239.3 524.9" stroke-width="0.85" pathLength="1"/>
+            <path d="M71.8 530.9L239.3 530.4" stroke-width="0.85" pathLength="1"/>
+            <path d="M71.7 536.3L239.2 535.9" stroke-width="0.85" pathLength="1"/>
+            <path d="M71.6 541.8L239.2 541.4" stroke-width="0.85" pathLength="1"/>
+            <path d="M71.5 547.3L239.2 546.9" stroke-width="0.85" pathLength="1"/>
+            <path d="M71.4 552.7L239.1 552.4" stroke-width="0.85" pathLength="1"/>
+          </g>
+          <g class="facade__trace" style="--trace-at:1.670s;--trace-for:1.12s">
+            <path d="M71.3 558.2L239.1 557.9" stroke-width="0.85" pathLength="1"/>
+            <path d="M71.3 563.6L239.1 563.5" stroke-width="0.85" pathLength="1"/>
+            <path d="M71.2 569.1L239.1 569.0" stroke-width="0.85" pathLength="1"/>
+            <path d="M71.1 574.5L239.0 574.5" stroke-width="0.85" pathLength="1"/>
+          </g>
+          <path d="M144 579V503H172V579Z M148 575V508H168V575Z" stroke-width="2.5" pathLength="1" style="--trace-at:1.86s;--trace-for:1.25s"/>
+          <path d="M619 381L835 378L835 581L618 581Z" stroke-width="2.8" pathLength="1" style="--trace-at:.91s;--trace-for:1.88s"/>
+          <g class="facade__trace" style="--trace-at:1.300s;--trace-for:1.12s">
+            <path d="M619.0 386.6L835.0 383.6" stroke-width="0.85" pathLength="1"/>
+            <path d="M618.9 392.1L835.0 389.3" stroke-width="0.85" pathLength="1"/>
+            <path d="M618.9 397.7L835.0 394.9" stroke-width="0.85" pathLength="1"/>
+            <path d="M618.9 403.2L835.0 400.6" stroke-width="0.85" pathLength="1"/>
+            <path d="M618.9 408.8L835.0 406.2" stroke-width="0.85" pathLength="1"/>
+            <path d="M618.8 414.3L835.0 411.8" stroke-width="0.85" pathLength="1"/>
+          </g>
+          <g class="facade__trace" style="--trace-at:1.402s;--trace-for:1.12s">
+            <path d="M618.8 419.9L835.0 417.5" stroke-width="0.85" pathLength="1"/>
+            <path d="M618.8 425.4L835.0 423.1" stroke-width="0.85" pathLength="1"/>
+            <path d="M618.8 431.0L835.0 428.8" stroke-width="0.85" pathLength="1"/>
+            <path d="M618.7 436.6L835.0 434.4" stroke-width="0.85" pathLength="1"/>
+            <path d="M618.7 442.1L835.0 440.0" stroke-width="0.85" pathLength="1"/>
+            <path d="M618.7 447.7L835.0 445.7" stroke-width="0.85" pathLength="1"/>
+          </g>
+          <g class="facade__trace" style="--trace-at:1.504s;--trace-for:1.12s">
+            <path d="M618.6 453.2L835.0 451.3" stroke-width="0.85" pathLength="1"/>
+            <path d="M618.6 458.8L835.0 456.9" stroke-width="0.85" pathLength="1"/>
+            <path d="M618.6 464.3L835.0 462.6" stroke-width="0.85" pathLength="1"/>
+            <path d="M618.6 469.9L835.0 468.2" stroke-width="0.85" pathLength="1"/>
+            <path d="M618.5 475.4L835.0 473.9" stroke-width="0.85" pathLength="1"/>
+            <path d="M618.5 481.0L835.0 479.5" stroke-width="0.85" pathLength="1"/>
+          </g>
+          <g class="facade__trace" style="--trace-at:1.606s;--trace-for:1.12s">
+            <path d="M618.5 486.6L835.0 485.1" stroke-width="0.85" pathLength="1"/>
+            <path d="M618.4 492.1L835.0 490.8" stroke-width="0.85" pathLength="1"/>
+            <path d="M618.4 497.7L835.0 496.4" stroke-width="0.85" pathLength="1"/>
+            <path d="M618.4 503.2L835.0 502.1" stroke-width="0.85" pathLength="1"/>
+            <path d="M618.4 508.8L835.0 507.7" stroke-width="0.85" pathLength="1"/>
+            <path d="M618.3 514.3L835.0 513.3" stroke-width="0.85" pathLength="1"/>
+          </g>
+          <g class="facade__trace" style="--trace-at:1.708s;--trace-for:1.12s">
+            <path d="M618.3 519.9L835.0 519.0" stroke-width="0.85" pathLength="1"/>
+            <path d="M618.3 525.4L835.0 524.6" stroke-width="0.85" pathLength="1"/>
+            <path d="M618.2 531.0L835.0 530.2" stroke-width="0.85" pathLength="1"/>
+            <path d="M618.2 536.6L835.0 535.9" stroke-width="0.85" pathLength="1"/>
+            <path d="M618.2 542.1L835.0 541.5" stroke-width="0.85" pathLength="1"/>
+            <path d="M618.2 547.7L835.0 547.2" stroke-width="0.85" pathLength="1"/>
+          </g>
+          <g class="facade__trace" style="--trace-at:1.810s;--trace-for:1.12s">
+            <path d="M618.1 553.2L835.0 552.8" stroke-width="0.85" pathLength="1"/>
+            <path d="M618.1 558.8L835.0 558.4" stroke-width="0.85" pathLength="1"/>
+            <path d="M618.1 564.3L835.0 564.1" stroke-width="0.85" pathLength="1"/>
+            <path d="M618.1 569.9L835.0 569.7" stroke-width="0.85" pathLength="1"/>
+            <path d="M618.0 575.4L835.0 575.4" stroke-width="0.85" pathLength="1"/>
+          </g>
+          <path d="M710 581V502H742V581Z M714 577V507H738V577Z" stroke-width="2.5" pathLength="1" style="--trace-at:1.86s;--trace-for:1.25s"/>
+          <path d="M301 385L503 383L503 581L301 581Z M376 384V581 M426 384V581 M301 432L503 430 M301 478L503 477 M301 531H376 M426 531H503 M377 478H425V581H377Z M383 485H419V575H383Z" stroke-width="2.3" pathLength="1" style="--trace-at:.91s;--trace-for:1.88s"/>
+          <path d="M905 375L1102 373L1104 584L905 584Z M975 374V584 M1031 374L1032 584 M905 425L1103 423 M905 475L1103 474 M905 530H975 M1032 530H1104 M975 475H1031L1032 584H975Z M982 482H1025L1026 577H982Z" stroke-width="2.3" pathLength="1" style="--trace-at:.91s;--trace-for:1.88s"/>
+          <path d="M1396 375L1408 375 M1396 375V542" stroke-width="1.5" pathLength="1" style="--trace-at:1.86s;--trace-for:1.25s"/>
+          <path d="M220 590L510 590L562 598 M895 591L1408 598 M0 603L1408 609" stroke-width="1.3" pathLength="1" style="--trace-at:2.38s;--trace-for:2.25s"/>
       </g>`
   );
-}
-
-/**
- * Superficies de enfoque tomadas de los vértices de la fachada, la cubierta y
- * el contorno del portón del plano. Se montan como una capa bajo sus trazos.
- * @returns {SVGGElement}
- */
-export function createLogisticFocusSurfaces() {
-  const layer = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-  layer.setAttribute('class', 'logistic-explorer__surfaces');
-  layer.setAttribute('aria-hidden', 'true');
-  layer.innerHTML = `
-    <path class="logistic-explorer__surface" d="M221 231 541 314V420L221 337Z" />
-    <path class="logistic-explorer__surface" d="M221 231 467 88 627 66 787 171 541 314 381 209Z" />
-    <path class="logistic-explorer__surface" d="M566 405V344L664 287V348Z" />
-  `;
-  return layer;
 }
 
 const DETAILS = [
@@ -100,7 +158,16 @@ const DETAILS = [
   '<path d="M7 37V15L19 8l13 7v22Zm25 0V15l13-7 13 7v22ZM12 37v-9h13v9m13 0v-9h13v9M24 19h15m-12-3-3 3 3 3m9-6 3 3-3 3"/>',
   '<path d="M7 6h50v33H7ZM28 6v16h29M28 31v8M7 27h12m-4-13h7v6h-7zm22 15h14v5H37zM46 6v16m3-12h5v6h-5zM28 31a9 9 0 0 0 9-9"/>',
   '<path d="M6 31h24a13 13 0 0 0 13-13V9m-4 4 4-4 4 4M21 39h17a15 15 0 0 0 15-15V6M7 15h17v10H7Zm17 3h7l4 3v4H24m-11 0v3m16-3v3"/>',
-  '<path d="M5 8h54M9 8v24m12-24v24M33 8v24M45 8v24m12-24v24M5 39h54"/><rect x="24" y="13" width="6" height="14" rx="2"/><rect x="48" y="13" width="6" height="14" rx="2"/>',
+  // Parqueo lateral: bodega en tres cuartos y dos autos de perfil a su costado.
+  // El orden de los subtrazados es el del dibujo: contorno, cubierta y pared,
+  // marcas del parqueo, siluetas y, al final, ventanas y ruedas.
+  '<path d="M3 39V18H20V39Z M8 39V28H16V39' +
+    ' M3 18L8 5H25L20 18 M25 5V25L20 39' +
+    ' M20 39H46 M25 25H62 M30 11H62' +
+    ' M22 36V32H27L31 27H39L43 32H44V36Z M38 22V18H43L47 13H55L59 18H60V22Z' +
+    ' M27 32H43 M35 32V27 M43 18H59 M51 18V13' +
+    ' M25.5 37a2 2 0 1 0 4 0a2 2 0 1 0-4 0 M36.5 37a2 2 0 1 0 4 0a2 2 0 1 0-4 0' +
+    ' M41.5 23a2 2 0 1 0 4 0a2 2 0 1 0-4 0 M52.5 23a2 2 0 1 0 4 0a2 2 0 1 0-4 0"/>',
   '<path d="M5 39h54M9 39V15L32 6l23 9v24M17 39V24h21v15m-24-15h28l-3-4H17zM19 29h17m-17 4h17m-17 4h17m9 2V28h5v11"/>',
 ];
 

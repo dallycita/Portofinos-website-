@@ -4,7 +4,7 @@
  * warehouses.js — Sección «Bodegas», como lámina técnica de la línea Logistic.
  *
  * En vez de una cuadrícula de tarjetas, la sección se lee como un plano: la
- * nave dibujada con sus medidas acotadas, el cuadro de bodegas de la fase y
+ * nave dibujada, las especificaciones superiores, el cuadro de bodegas de la fase y
  * las características de la línea. Los metrajes y las alturas salen de
  * `data/warehouses.js`, y el aviso legal los acompaña.
  *
@@ -27,14 +27,17 @@ const FEATURES = [
   ['Diseño modular', 'Posibilidad de unir unidades según las necesidades operativas.'],
   ['Espacios adaptables', 'Oficinas, salas de ventas y servicios sanitarios.'],
   ['Circulación y maniobras', 'Calles amplias para transporte pesado y plataformas.'],
-  ['Parqueo frontal', 'Áreas de estacionamiento frente a las bodegas.'],
+  [
+    'Parqueo lateral',
+    'Áreas de parqueo a un costado de las bodegas, adaptable para motos.',
+  ],
   ['Acceso a nivel de piso', 'Ingreso directo para tráileres y operaciones de carga.'],
 ];
 
 /** @param {string} text */
 const label = (text) => createElement('p', { className: 'logistic__label', text });
 
-function logisticAnnotations() {
+function logisticSpecifications() {
   const specs = warehouses[0].specs;
   return [
     ['Altura libre al hombro', specs[0].value.replace('.00', '')],
@@ -48,35 +51,31 @@ function logisticDeliveryYear() {
 }
 
 function createArchitecture() {
-  const annotations = logisticAnnotations();
   return createElement('figure', {
     className: 'logistic__architecture',
     children: [
-      createLogisticDrawing(),
       createElement('figcaption', {
-        className: 'logistic__annotations',
         children: [
           createElement('dl', {
             className: 'logistic__measurements',
-            children: annotations.map(([name, value], i) =>
+            children: logisticSpecifications().map(([name, value]) =>
               createElement('div', {
                 className: 'logistic__measurement',
-                attrs: { 'data-note': String(i + 1) },
                 children: [
-                  createElement('dt', {
-                    children: [
-                      createElement('span', {
-                        className: 'logistic__note-key',
-                        attrs: { 'aria-hidden': 'true' },
-                        text: ['A', 'B', 'C'][i],
-                      }),
-                      name,
-                    ],
-                  }),
+                  createElement('dt', { text: name }),
                   createElement('dd', { text: value }),
                 ],
               })
             ),
+          }),
+        ],
+      }),
+      createElement('div', {
+        className: 'facade__viewport',
+        children: [
+          createElement('div', {
+            className: 'facade__camera',
+            children: [createLogisticDrawing()],
           }),
         ],
       }),
@@ -241,8 +240,7 @@ function revealLogisticOnce(className, finalClass, options) {
  */
 export function setupLogisticDrawing() {
   const section = document.getElementById('bodegas');
-  if (section)
-    setupLogisticEditorial(section, logisticAnnotations(), logisticDeliveryYear());
+  if (section) setupLogisticEditorial(section, logisticDeliveryYear());
   if (prefersReducedMotion() || typeof IntersectionObserver === 'undefined') return;
   revealLogisticOnce('logistic__architecture', 'drawn', { threshold: 0.16 });
   revealLogisticOnce('logistic__distribution', 'revealed', {
