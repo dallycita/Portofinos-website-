@@ -301,6 +301,39 @@ export const productLines = [
  */
 
 /**
+ * Una fase del parque en la lámina de obra.
+ * @typedef {object} ProjectPhase
+ * @property {string} title - Rótulo visible de la fase.
+ * @property {GalleryPhoto} photo - Fotografía de la fase, con sus medidas reales.
+ */
+
+/**
+ * Las dos fases del parque, en orden, para la lámina posterior a las
+ * tipologías. Solo se ven los rótulos: la fotografía cuenta el resto.
+ * @type {ProjectPhase[]}
+ */
+export const projectPhases = [
+  {
+    title: 'Fase 1',
+    photo: {
+      src: `${import.meta.env.BASE_URL}images/galeria-bodega-01-parqueo.webp`,
+      alt: 'Bodega 01 de Portofino con su portón abierto y el parqueo frontal señalizado.',
+      width: 1600,
+      height: 1067,
+    },
+  },
+  {
+    title: 'Fase 2',
+    photo: {
+      src: `${import.meta.env.BASE_URL}images/fase-02-entrada-complejo.webp`,
+      alt: 'Entrada del complejo logístico de Portofino con tráileres maniobrando frente a los andenes.',
+      width: 1672,
+      height: 941,
+    },
+  },
+];
+
+/**
  * Ventajas estratégicas de ubicación, talento y conectividad.
  * @type {SecurityFeature[]}
  */

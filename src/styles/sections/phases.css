@@ -1,0 +1,171 @@
+/* Lámina de fases: el mismo marfil de la sección de tipologías, para que las
+   dos páginas se lean como una sola superficie, y nada más que las dos fotos. */
+.phases {
+  --phases-surface: color-mix(in srgb, var(--tone-warm) 60%, var(--color-white));
+  --phases-gap: clamp(2rem, 5vw, 4.5rem);
+  --phases-row-gap: clamp(0.75rem, 1.6vw, 1.25rem);
+  --phases-stagger: 120ms;
+  --phases-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  background-color: var(--phases-surface);
+  padding-block: clamp(3.5rem, 8vw, 7rem);
+}
+
+.phases__list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  /* La separación ancha es solo entre columnas: con subgrid, las filas de cada
+     fase heredan la del contenedor, y el filete quedaría lejos de su foto. */
+  gap: var(--phases-row-gap) var(--phases-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Las tres piezas de cada columna comparten pauta: así los dos rótulos y los
+   dos filetes quedan a la misma altura aunque las fotos midan distinto. */
+.phases__item {
+  display: grid;
+  grid-template-rows: auto auto auto;
+  gap: var(--phases-row-gap);
+}
+
+@supports (grid-template-rows: subgrid) {
+  .phases__list {
+    grid-template-rows: auto auto auto;
+  }
+
+  .phases__item {
+    grid-row: span 3;
+    grid-template-rows: subgrid;
+  }
+}
+
+.phases__title {
+  margin: 0;
+  color: var(--color-green);
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2.5rem);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-tight);
+}
+
+.phases__line {
+  display: block;
+  block-size: 1px;
+  inline-size: 100%;
+  background-color: var(--color-gold-brand);
+  transform-origin: left;
+}
+
+/* Sin sombras ni esquinas redondeadas: la foto se recorta en seco. */
+.phases__frame {
+  margin: 0;
+  overflow: clip;
+}
+
+.phases__photo {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+}
+
+@media (max-width: 48rem) {
+  .phases__list {
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(2.5rem, 8vw, 3.5rem);
+  }
+
+  @supports (grid-template-rows: subgrid) {
+    .phases__list {
+      grid-template-rows: none;
+    }
+
+    .phases__item {
+      grid-row: auto;
+      grid-template-rows: auto auto auto;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .phases--prepared .phases__title {
+    opacity: 0;
+    translate: 0 14px;
+  }
+
+  .phases--prepared .phases__line {
+    scale: 0 1;
+  }
+
+  .phases--prepared .phases__frame {
+    clip-path: inset(0 100% 0 0);
+  }
+
+  .phases--prepared .phases__photo {
+    scale: 1.036;
+  }
+
+  .phases--revealed .phases__title {
+    animation: phases-text-in 560ms var(--phases-ease)
+      calc(var(--phase-index) * var(--phases-stagger)) both;
+  }
+
+  .phases--revealed .phases__line {
+    animation: phases-rule-in 640ms var(--phases-ease)
+      calc(140ms + var(--phase-index) * var(--phases-stagger)) both;
+  }
+
+  .phases--revealed .phases__frame {
+    animation: phases-frame-in 1100ms var(--phases-ease)
+      calc(260ms + var(--phase-index) * var(--phases-stagger)) both;
+  }
+
+  .phases--revealed .phases__photo {
+    animation: phases-photo-in 1200ms var(--phases-ease)
+      calc(260ms + var(--phase-index) * var(--phases-stagger)) both;
+  }
+}
+
+@keyframes phases-text-in {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+  }
+
+  to {
+    opacity: 1;
+    translate: none;
+  }
+}
+
+@keyframes phases-rule-in {
+  from {
+    scale: 0 1;
+  }
+
+  to {
+    scale: 1 1;
+  }
+}
+
+@keyframes phases-frame-in {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes phases-photo-in {
+  from {
+    scale: 1.036;
+  }
+
+  to {
+    scale: 1;
+  }
+}

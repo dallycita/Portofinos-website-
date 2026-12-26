@@ -23,6 +23,7 @@ import {
   setupCinematicCredits,
 } from './sections/cinematic-credits.js';
 import { createNearbySection, setupNearby } from './sections/nearby.js';
+import { createPhasesSection, setupPhases } from './sections/phases.js';
 import { createSecuritySection } from './sections/security.js';
 import { setupSecurityJourney } from './animations/security-journey.js';
 import { setupBenefitsArchitecture } from './animations/benefits-architecture.js';
@@ -76,8 +77,8 @@ function safeRun(label, enabled, run) {
 
 /**
  * Monta el menú, las secciones y el pie en el orden narrativo: portada ·
- * fases · ubicación · seguridad · tipos de bodega · fichas por bodega ·
- * contacto. Primero dónde está y por qué conviene, luego qué se ofrece, y al
+ * fases · ubicación · seguridad · tipos de bodega · fases de obra · fichas
+ * por bodega · contacto. Primero dónde está y por qué conviene, luego qué se ofrece, y al
  * final cómo pedir la visita. El recorrido 3D ya no se impone al bajar: vive en
  * su propia página y se entra desde el mapa.
  * @param {HTMLElement} main - Contenedor principal `<main>`.
@@ -93,6 +94,7 @@ function mountStructure(main) {
     createSecuritySection(),
     createBenefitsSection(),
     createProductLinesSection(),
+    createPhasesSection(),
     createWarehousesSection(),
     createContactSection()
   );
@@ -148,6 +150,7 @@ function setupInteractions(header, hasSignature, continuousHero) {
     setupProductLinesReveal
   );
   safeRun('galería de panoramas', features.productGallery, setupProductGallery);
+  safeRun('lámina de fases', true, setupPhases);
   safeRun('lámina Logistic', true, setupLogisticDrawing);
   safeRun('cifras animadas', features.animatedCounters, setupCounters);
   safeRun('botones magnéticos', features.magneticButtons, setupMagneticButtons);
