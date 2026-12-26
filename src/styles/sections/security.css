@@ -233,7 +233,12 @@
 
 /* --- Pantallas angostas: una sola columna, sin recorrido fijado --- */
 
-@media (max-width: 60rem) {
+/* Apilado: ventanas estrechas y todo el territorio táctil (el recorrido de
+   teléfono se usa también en iPad, en las dos orientaciones). */
+@media (max-width: 60rem),
+  (max-width: 40rem),
+  (max-width: 64rem) and (orientation: portrait),
+  (pointer: coarse) and (max-width: 90rem) {
   .security {
     --security-lead-in: 10vh;
     --security-lead-out: 12vh;
@@ -288,5 +293,291 @@
 @supports not (backdrop-filter: blur(1px)) {
   .security-card {
     background-color: rgba(9, 41, 31, 0.82);
+  }
+}
+
+/* El índice y la línea pertenecen al recorrido: fuera de él, no existen. */
+.security__index,
+.security-card__rule {
+  display: none;
+}
+
+/* --- Recorrido editorial sobre la fotografía: teléfono y tablet --- */
+
+/*
+ * Aquí no hay tarjetas. La fotografía del acceso se queda detrás de todo el
+ * recorrido y las cuatro ventajas pasan por delante como las páginas de una
+ * publicación: número grande en dorado, icono al extremo, una línea que se
+ * traza sola y, debajo, el título y el texto completo. El índice inferior dice
+ * en todo momento por dónde va la lectura.
+ */
+
+@media (max-width: 40rem),
+  (max-width: 64rem) and (orientation: portrait),
+  (pointer: coarse) and (max-width: 90rem) {
+  .security {
+    --security-lead-in: 2vh;
+    --security-lead-out: 4vh;
+    --security-card-gap: 0px;
+    /* Alto del índice fijo: lo que hay que dejar libre al pie del recorrido. */
+    --security-index-space: 4.5rem;
+  }
+
+  /* --- Fotografía: reencuadre vertical y movimiento muy lento --- */
+
+  /* El original es apaisado y en vertical entra entero, con demasiado cielo.
+     El punto de origen bajo deja fuera la franja alta y centra la lectura en
+     las bodegas, el acceso y la calle de maniobra. */
+  .security__photo {
+    /* Un encuadre vertical solo deja ver una franja del original apaisado: se
+       elige la del acceso a la bodega 01, con el remolque en el andén, el muro
+       y la calle de maniobra marcando la profundidad. */
+    object-position: 82% 50%;
+    transform: scale(var(--security-pan-scale, 1.18))
+      translateY(var(--security-pan-shift, 0%));
+    transform-origin: 50% 74%;
+    will-change: transform;
+  }
+
+  /* Velos por tramos: verde firme arriba, foto con presencia en el centro y
+     verde de nuevo abajo, donde van el índice y el paso a Beneficios. */
+  .security__backdrop-sticky::after {
+    background: linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--color-green-deep) 88%, transparent) 0%,
+      color-mix(in srgb, var(--color-green-deep) 62%, transparent) 20%,
+      color-mix(in srgb, var(--color-green-deep) 44%, transparent) 50%,
+      color-mix(in srgb, var(--color-green-deep) 64%, transparent) 76%,
+      color-mix(in srgb, var(--color-green-deep) 92%, transparent) 100%
+    );
+  }
+
+  /* --- Encabezado editorial --- */
+
+  .security__aside {
+    padding-top: var(--space-3xl);
+    padding-bottom: var(--space-xl);
+  }
+
+  .security__header {
+    gap: var(--space-sm);
+  }
+
+  .security__title {
+    font-size: clamp(1.75rem, 1.1rem + 4.2vw, 2.25rem);
+    line-height: 1.12;
+  }
+
+  .security__lead {
+    font-size: 0.9375rem;
+    line-height: var(--leading-normal);
+  }
+
+  /* --- Las cuatro ventajas, sin tarjeta --- */
+
+  .security__cards {
+    padding-bottom: calc(var(--security-index-space) + var(--space-md));
+  }
+
+  .security-card {
+    display: block;
+    /* Ritmo del recorrido: cada ventaja ocupa su propio tramo de página. */
+    min-block-size: 23.75rem;
+    padding: 0 0 var(--space-3xl);
+    border: 0;
+    border-radius: 0;
+    background: none;
+    backdrop-filter: none;
+  }
+
+  /* El número manda; el icono acompaña al extremo opuesto. */
+  /* La última no necesita tramo propio: el recorrido ya termina en ella. */
+  .security-card:last-child {
+    min-block-size: 0;
+    padding-bottom: var(--space-xl);
+  }
+
+  .security-card__header {
+    flex-direction: row-reverse;
+    align-items: flex-end;
+    margin-bottom: 0;
+  }
+
+  .security-card__index {
+    color: var(--color-gold-brand);
+    font-size: clamp(5rem, 2rem + 17vw, 7rem);
+    line-height: 0.82;
+    letter-spacing: -0.03em;
+  }
+
+  .security-card__icon {
+    width: clamp(2.5rem, 2rem + 2vw, 2.875rem);
+    margin-bottom: 0.375rem;
+  }
+
+  /* Línea dorada: base tenue siempre visible y trazo que la recorre. */
+  .security-card__rule {
+    display: block;
+    overflow: hidden;
+    block-size: 1px;
+    margin-block: var(--space-md) var(--space-lg);
+    background-color: color-mix(in srgb, var(--color-gold-brand) 22%, transparent);
+  }
+
+  .security-card__rule-fill {
+    display: block;
+    block-size: 100%;
+    background-color: var(--color-gold-brand);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 2500ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .security-card--read .security-card__rule-fill {
+    transform: scaleX(1);
+  }
+
+  .security-card__title {
+    display: block;
+    margin-bottom: var(--space-sm);
+    color: var(--color-button-ivory);
+    font-size: clamp(1.5rem, 1rem + 2.6vw, 1.8125rem);
+    line-height: 1.16;
+  }
+
+  .security-card__description {
+    font-size: 0.9375rem;
+    line-height: var(--leading-relaxed, 1.6);
+  }
+
+  /* Revelado editorial: solo con el recorrido encendido, para que sin JavaScript
+     el texto siga a la vista. */
+  .security--journey .security-card__title,
+  .security--journey .security-card__description,
+  .security--journey .security-card__header {
+    opacity: 0;
+    transform: translateY(8px);
+    transition:
+      opacity 800ms var(--ease-reveal),
+      transform 800ms var(--ease-reveal);
+  }
+
+  .security--journey .security-card__description {
+    transition-delay: 90ms;
+  }
+
+  .security--journey .security-card--read .security-card__title,
+  .security--journey .security-card--read .security-card__description,
+  .security--journey .security-card--read .security-card__header {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* --- Índice del recorrido, anclado al pie de la sección --- */
+
+  .security__index {
+    display: block;
+    grid-column: 1;
+    /* Encabezado y recorrido como marco: así el índice se queda al pie
+       mientras dura la sección y se suelta al terminarla. (No vale `1 / -1`:
+       sin filas explícitas, esa línea final es la primera.) */
+    grid-row: 1 / span 2;
+    align-self: end;
+    position: sticky;
+    inset-block-end: 0;
+    z-index: 2;
+    margin-inline: calc(var(--gutter) * -1);
+    padding: var(--space-sm) var(--gutter)
+      calc(var(--space-sm) + env(safe-area-inset-bottom));
+    background: linear-gradient(
+      to top,
+      var(--color-green-deep) 0%,
+      color-mix(in srgb, var(--color-green-deep) 86%, transparent) 62%,
+      transparent 100%
+    );
+  }
+
+  .security-index {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-sm);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .security-index__link {
+    display: grid;
+    gap: 0.25rem;
+    align-content: center;
+    min-block-size: var(--touch-target);
+    text-decoration: none;
+  }
+
+  .security-index__rule {
+    display: block;
+    block-size: 1px;
+    background-color: color-mix(in srgb, var(--color-button-ivory) 26%, transparent);
+    transition: background-color 320ms var(--ease-reveal);
+  }
+
+  .security-index__number {
+    color: color-mix(in srgb, var(--color-button-ivory) 52%, transparent);
+    font-family: var(--font-data);
+    font-size: 0.625rem;
+    letter-spacing: 0.1em;
+    transition: color 320ms var(--ease-reveal);
+  }
+
+  .security-index__name {
+    color: color-mix(in srgb, var(--color-button-ivory) 52%, transparent);
+    font-size: 0.75rem;
+    transition: color 320ms var(--ease-reveal);
+  }
+
+  .security-index__link--active .security-index__rule {
+    background-color: var(--color-gold-brand);
+  }
+
+  .security-index__link--active .security-index__number,
+  .security-index__link--active .security-index__name {
+    color: var(--color-gold-brand);
+  }
+
+  /* Tablet: el recorrido es el mismo, solo deja de estirarse. La columna se
+     centra y conserva una medida de lectura cómoda; nada crece de tamaño. */
+  @media (min-width: 40.0625rem) {
+    .security__stage {
+      max-inline-size: min(100%, 52rem);
+      margin-inline: auto;
+    }
+
+    .security {
+      --security-index-space: 5.25rem;
+    }
+  }
+
+  /* En horizontal la pantalla es baja: el telón no puede comérsela entera. */
+  @media (orientation: landscape) {
+    .security {
+      --security-stage-height: 100svh;
+    }
+
+    .security-card {
+      min-block-size: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .security__photo {
+      transform: none;
+    }
+
+    .security-card__rule-fill,
+    .security--journey .security-card__title,
+    .security--journey .security-card__description,
+    .security--journey .security-card__header {
+      transition: none;
+    }
   }
 }

@@ -33,6 +33,9 @@ const BACKDROP_IMAGE = `${import.meta.env.BASE_URL}images/entrada-complejo-logis
 /** Identificador del titular, al que apunta `aria-labelledby` de la sección. */
 const TITLE_ID = 'seguridad-title';
 
+/** Raíz de los identificadores de cada ventaja, a los que salta el índice. */
+const ADVANTAGE_ID = 'ventaja-';
+
 /**
  * Crea una tarjeta de ventaja estratégica.
  *
@@ -61,6 +64,14 @@ function createFeatureCard(feature, index) {
     children: [iconSlot, number],
   });
 
+  // La línea dorada solo entra en la composición de teléfono: es la que marca
+  // el paso de una ventaja a la siguiente en el recorrido editorial.
+  const rule = createElement('span', {
+    className: 'security-card__rule',
+    attrs: { 'aria-hidden': 'true' },
+    children: [createElement('span', { className: 'security-card__rule-fill' })],
+  });
+
   const title = createElement('h3', {
     className: 'security-card__title',
     text: feature.title,
@@ -73,7 +84,8 @@ function createFeatureCard(feature, index) {
   return /** @type {HTMLLIElement} */ (
     createElement('li', {
       className: 'security-card',
-      children: [header, title, description],
+      attrs: { id: `${ADVANTAGE_ID}${index + 1}` },
+      children: [header, rule, title, description],
     })
   );
 }
@@ -115,6 +127,51 @@ function createSecurityHeader() {
   return createElement('header', {
     className: 'security__header',
     children: [eyebrow, title, lead],
+  });
+}
+
+/**
+ * Crea el índice del recorrido: cuatro accesos con su filete, su número y su
+ * nombre corto.
+ *
+ * Solo se ve en teléfono, donde el recorrido es vertical y continuo; en
+ * pantalla ancha las ventajas se leen de un vistazo y el índice sobra.
+ * @returns {HTMLElement} Índice del recorrido.
+ */
+function createSecurityIndex() {
+  const items = securityFeatures.map((feature, index) =>
+    createElement('li', {
+      className: 'security-index__item',
+      children: [
+        createElement('a', {
+          className: 'security-index__link',
+          attrs: {
+            href: `#${ADVANTAGE_ID}${index + 1}`,
+            'data-security-step': String(index),
+          },
+          children: [
+            createElement('span', {
+              className: 'security-index__rule',
+              attrs: { 'aria-hidden': 'true' },
+            }),
+            createElement('span', {
+              className: 'security-index__number',
+              text: String(index + 1).padStart(2, '0'),
+            }),
+            createElement('span', {
+              className: 'security-index__name',
+              text: feature.short,
+            }),
+          ],
+        }),
+      ],
+    })
+  );
+
+  return createElement('nav', {
+    className: 'security__index',
+    attrs: { 'aria-label': 'Ventajas estratégicas' },
+    children: [createElement('ol', { className: 'security-index', children: items })],
   });
 }
 
@@ -161,7 +218,7 @@ export function createSecuritySection() {
   });
   const stage = createElement('div', {
     className: 'security__stage container',
-    children: [aside, list],
+    children: [aside, list, createSecurityIndex()],
   });
   // Telón y escenario comparten celda: la capa mide lo que mide el recorrido.
   const layers = createElement('div', {
