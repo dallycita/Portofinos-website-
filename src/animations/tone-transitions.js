@@ -28,7 +28,6 @@ const TONE_SEQUENCE = [
   { selector: '#conectividad', tone: '--color-white' },
   { selector: '#seguridad', tone: '--tone-warm' },
   { selector: '#bodegas', tone: '--tone-cool' },
-  { selector: '#contacto', tone: '--color-white' },
 ];
 
 /**

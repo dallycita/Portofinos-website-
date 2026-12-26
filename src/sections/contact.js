@@ -1,281 +1,376 @@
 // @ts-check
 
 /**
- * contact.js — Sección "Contacto": formulario y canales de contacto.
+ * contact.js — Sección "Contacto": la invitación y el formulario estructurado.
  *
- * El formulario pide lo mínimo (nombre, teléfono y correo) y, al enviarlo, abre
- * WhatsApp con el mensaje ya escrito hacia el número del parque, para que el
- * lead llegue de inmediato sin backend. Mientras el número de WhatsApp esté
- * `[POR CONFIRMAR]`, NO se finge un envío: se muestra un aviso honesto. Basta
- * confirmar `contact.whatsapp` en `data/site-content.js` para activarlo.
+ * El bloque editorial y el formulario comparten la superficie marfil.
+ * CSS dispone las dos columnas del portal o las bandas de la portada móvil.
+ *
+ * El formulario pide nombre, teléfono y correo (el mensaje es opcional) y, al
+ * enviarlo, abre WhatsApp con la consulta ya escrita hacia el número del parque.
+ * NO hay backend: por eso ningún texto afirma que la consulta fue recibida, solo
+ * que quedó lista para enviarse. Mientras `contact.whatsapp` esté
+ * `[POR CONFIRMAR]` tampoco se finge un envío: se avisa con honestidad.
  *
  * @module sections/contact
  */
 
-import { applyButtonLayers } from '../components/button.js';
 import { createElement } from '../utils/dom.js';
-import { createSectionHeading } from '../components/section-heading.js';
-import { createPendingTag } from '../components/pending-tag.js';
-import { contact } from '../data/site-content.js';
+import { contact, contactFields, contactSection } from '../data/site-content.js';
 import { isPending } from '../data/warehouses.js';
 import { buildWhatsappUrl } from '../utils/whatsapp.js';
 
+/** Cantidad mínima y máxima de dígitos aceptados en un teléfono internacional. */
+const PHONE_DIGITS = { min: 8, max: 15 };
+
+/** Forma mínima de un correo: algo, arroba, dominio y extensión. */
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+/** Caracteres que un teléfono puede llevar además de los dígitos. */
+const PHONE_ALLOWED = /^\+?[\d\s().-]+$/;
+
 /**
- * Crea un campo de formulario (etiqueta + control) accesible.
- * @param {object} field - Definición del campo.
- * @param {string} field.id - Id del control (también usado por el `for` de la etiqueta).
- * @param {string} field.label - Texto de la etiqueta.
- * @param {string} field.type - Tipo del `input` (o 'textarea').
- * @param {boolean} [field.required] - Si el campo es obligatorio.
- * @param {string} [field.autocomplete] - Valor de `autocomplete` para el navegador.
- * @param {string} [field.placeholder] - Texto de ejemplo dentro del control.
- * @returns {HTMLDivElement} Grupo etiqueta + control.
+ * Indica si un texto tiene contenido real (no solo espacios).
+ * @param {string} value - Texto a evaluar.
+ * @returns {boolean} `true` si queda algo después de recortar espacios.
  */
-function createField(field) {
-  const label = createElement('label', {
-    className: 'contact-form__label',
-    text: field.label,
-    attrs: { for: field.id },
-  });
-
-  /** @type {HTMLInputElement | HTMLTextAreaElement} */
-  const control =
-    field.type === 'textarea'
-      ? createElement('textarea', {
-          className: 'contact-form__control',
-          attrs: { id: field.id, name: field.id, rows: '4' },
-        })
-      : createElement('input', {
-          className: 'contact-form__control',
-          attrs: { id: field.id, name: field.id, type: field.type },
-        });
-
-  if (field.required) {
-    control.required = true;
-    label.append(
-      createElement('span', {
-        className: 'contact-form__required',
-        text: ' *',
-        attrs: { 'aria-hidden': 'true' },
-      })
-    );
-  }
-  if (field.autocomplete) {
-    control.setAttribute('autocomplete', field.autocomplete);
-  }
-  if (field.placeholder) {
-    control.setAttribute('placeholder', field.placeholder);
-  }
-
-  return createElement('div', {
-    className: 'contact-form__field',
-    children: [label, control],
-  });
+function hasContent(value) {
+  return value.trim().length > 0;
 }
 
 /**
- * Arma el texto del lead que se envía por WhatsApp.
- * @param {{ nombre: string, telefono: string, correo: string, mensaje: string }} lead - Datos.
+ * Valida un teléfono admitiendo numeración internacional.
+ * @param {string} value - Teléfono tal como lo escribió la persona.
+ * @returns {boolean} `true` si el formato es razonable.
+ */
+function isValidPhone(value) {
+  const trimmed = value.trim();
+  if (!PHONE_ALLOWED.test(trimmed)) return false;
+  const digits = trimmed.replace(/\D/g, '').length;
+  return digits >= PHONE_DIGITS.min && digits <= PHONE_DIGITS.max;
+}
+
+/**
+ * Valida la forma de un correo electrónico.
+ * @param {string} value - Correo tal como lo escribió la persona.
+ * @returns {boolean} `true` si tiene forma de correo.
+ */
+function isValidEmail(value) {
+  return EMAIL_PATTERN.test(value.trim());
+}
+
+/**
+ * Devuelve el mensaje de error de un campo, o `null` si el dato es válido.
+ * @param {import('../data/site-content.js').ContactField} field - Definición del campo.
+ * @param {string} value - Valor escrito.
+ * @returns {string | null} Mensaje a mostrar bajo el campo, o `null`.
+ */
+function validateField(field, value) {
+  if (field.required && !hasContent(value)) {
+    return field.errorRequired ?? 'Completa este dato para continuar.';
+  }
+  if (!hasContent(value)) return null;
+  if (field.type === 'tel' && !isValidPhone(value)) {
+    return field.errorFormat ?? null;
+  }
+  if (field.type === 'email' && !isValidEmail(value)) {
+    return field.errorFormat ?? null;
+  }
+  return null;
+}
+
+/**
+ * Un campo montado: su definición, su control y su hueco de error.
+ * @typedef {object} MountedField
+ * @property {import('../data/site-content.js').ContactField} definition - Definición del campo.
+ * @property {HTMLInputElement | HTMLTextAreaElement} control - Control editable.
+ * @property {HTMLElement} error - Párrafo donde aparece el error.
+ * @property {HTMLElement} root - Contenedor del campo.
+ */
+
+/**
+ * Crea un campo del formulario: etiqueta visible, control y hueco de error.
+ *
+ * La etiqueta nunca se sustituye por el texto de ejemplo: sigue visible después
+ * de escribir, como pide el diseño aprobado.
+ * @param {import('../data/site-content.js').ContactField} definition - Definición del campo.
+ * @returns {MountedField} El campo montado.
+ */
+function createField(definition) {
+  const label = createElement('label', {
+    className: 'contact-form__label',
+    text: definition.label,
+    attrs: { for: definition.id },
+  });
+
+  const errorId = `${definition.id}-error`;
+  /** @type {Record<string, string>} */
+  const attrs = {
+    id: definition.id,
+    name: definition.id,
+    placeholder: definition.placeholder,
+    'aria-describedby': errorId,
+  };
+  if (definition.autocomplete) attrs.autocomplete = definition.autocomplete;
+
+  const control =
+    definition.type === 'textarea'
+      ? createElement('textarea', {
+          className: 'contact-form__control contact-form__control--message',
+          attrs: { ...attrs, rows: '4' },
+        })
+      : createElement('input', {
+          className: 'contact-form__control',
+          attrs: { ...attrs, type: definition.type },
+        });
+
+  if (definition.required) control.required = true;
+
+  const error = createElement('p', {
+    className: 'contact-form__error',
+    attrs: { id: errorId },
+  });
+
+  const modifier = definition.wide ? ' contact-form__field--wide' : '';
+  const root = createElement('div', {
+    className: `contact-form__field${modifier}`,
+    children: [label, control, error],
+  });
+
+  return { definition, control, error, root };
+}
+
+/**
+ * Muestra u oculta el error de un campo, sin alterar lo que ya se escribió.
+ * @param {MountedField} field - Campo montado.
+ * @param {string | null} message - Mensaje a mostrar, o `null` para limpiarlo.
+ * @returns {void}
+ */
+function showFieldError(field, message) {
+  field.error.textContent = message ?? '';
+  field.root.classList.toggle('contact-form__field--invalid', Boolean(message));
+  if (message) {
+    field.control.setAttribute('aria-invalid', 'true');
+  } else {
+    field.control.removeAttribute('aria-invalid');
+  }
+}
+
+/**
+ * Arma el texto de la consulta que se envía por WhatsApp.
+ * @param {Record<string, string>} values - Valores del formulario por id de campo.
  * @returns {string} Mensaje listo para WhatsApp.
  */
-function buildLeadMessage(lead) {
+function buildLeadMessage(values) {
   const lines = [
-    'Hola, quiero información sobre las bodegas del Parque Industrial Portofino.',
+    contactSection.messageIntro,
     '',
-    `Nombre: ${lead.nombre}`,
-    `Teléfono: ${lead.telefono}`,
-    `Correo: ${lead.correo}`,
+    `Nombre: ${values.nombre.trim()}`,
+    `Teléfono: ${values.telefono.trim()}`,
+    `Correo: ${values.correo.trim()}`,
   ];
-  if (lead.mensaje.trim()) {
-    lines.push('', lead.mensaje.trim());
+  if (hasContent(values.mensaje)) {
+    lines.push(`Mensaje: ${values.mensaje.trim()}`);
   }
   return lines.join('\n');
 }
 
 /**
- * Crea el formulario de contacto con su manejo de envío.
+ * Crea la flecha dorada del botón de envío.
+ * @returns {SVGSVGElement} Flecha horizontal hacia la derecha.
+ */
+function createSubmitArrow() {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('focusable', 'false');
+  svg.classList.add('contact-form__arrow');
+  svg.innerHTML =
+    '<path d="M3 12h17M14 6l6 6-6 6" fill="none" stroke="currentColor" ' +
+    'stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>';
+  return svg;
+}
+
+/**
+ * Crea el botón de envío (Classic Submit): verde, texto centrado y flecha
+ * dorada que se releva al pasar el cursor.
+ * @returns {HTMLButtonElement} Botón de envío.
+ */
+function createSubmitButton() {
+  const relay = createSubmitArrow();
+  relay.classList.add('contact-form__arrow--relay');
+
+  return createElement('button', {
+    className: 'contact-form__submit',
+    attrs: { type: 'submit' },
+    children: [
+      createElement('span', {
+        className: 'contact-form__submit-sweep',
+        attrs: { 'aria-hidden': 'true' },
+      }),
+      createElement('span', {
+        className: 'contact-form__submit-label',
+        text: contactSection.submitLabel,
+      }),
+      createElement('span', {
+        className: 'contact-form__arrows',
+        attrs: { 'aria-hidden': 'true' },
+        children: [createSubmitArrow(), relay],
+      }),
+    ],
+  });
+}
+
+/**
+ * Crea el formulario estructurado con su validación y su envío por WhatsApp.
  * @returns {HTMLFormElement} Formulario de contacto.
  */
 function createContactForm() {
+  const heading = createElement('p', {
+    className: 'contact-form__heading',
+    text: contactSection.formHeading,
+  });
+
+  const fields = contactFields.map(createField);
+
+  const grid = createElement('div', {
+    className: 'contact-form__grid',
+    children: fields.map((field) => field.root),
+  });
+
+  const note = createElement('p', {
+    className: 'contact-form__note',
+    text: contactSection.note,
+  });
+
   const status = createElement('p', {
     className: 'contact-form__status',
-    attrs: { role: 'status', 'aria-live': 'polite' },
+    attrs: { id: 'contacto-form-status', role: 'status', 'aria-live': 'polite' },
   });
 
-  const nombre = createField({
-    id: 'nombre',
-    label: 'Nombre',
-    type: 'text',
-    required: true,
-    autocomplete: 'name',
-  });
-  const telefono = createField({
-    id: 'telefono',
-    label: 'Teléfono',
-    type: 'tel',
-    required: true,
-    autocomplete: 'tel',
-    placeholder: '+502 0000 0000',
-  });
-  const correo = createField({
-    id: 'correo',
-    label: 'Correo',
-    type: 'email',
-    required: true,
-    autocomplete: 'email',
-  });
-  const mensaje = createField({
-    id: 'mensaje',
-    label: 'Mensaje (opcional)',
-    type: 'textarea',
-    placeholder: '¿Qué bodega o metraje te interesa?',
-  });
-
-  // El envío es por WhatsApp (entrega inmediata, sin backend). El botón dice lo
-  // que hace; si aún no hay número, invita a enviar y se avisa al intentar.
-  const whatsappReady = !isPending(contact.whatsapp);
-  const submit = applyButtonLayers(
-    createElement('button', {
-      className: 'button button--primary',
-      attrs: { type: 'submit' },
-    }),
-    whatsappReady ? 'Enviar por WhatsApp' : 'Enviar solicitud'
-  );
-
+  // `novalidate` deja que los mensajes se muestren bajo cada campo en vez de en
+  // los globos del navegador; los atributos nativos siguen puestos para la
+  // accesibilidad y el autocompletado.
   const form = createElement('form', {
     className: 'contact-form',
-    attrs: { 'aria-describedby': 'contact-form-status' },
-    children: [nombre, telefono, correo, mensaje, submit, status],
+    attrs: { novalidate: '', 'aria-describedby': 'contacto-form-status' },
+    children: [heading, grid, createSubmitButton(), note, status],
   });
-  status.id = 'contact-form-status';
+
+  /**
+   * Limpia el estado publicado bajo el formulario.
+   * @returns {void}
+   */
+  function clearStatus() {
+    status.replaceChildren();
+    status.classList.remove('contact-form__status--alert');
+  }
+
+  /**
+   * Publica un aviso bajo el formulario.
+   * @param {string} message - Texto del aviso.
+   * @param {boolean} [alert] - `true` si pide atención (error o bloqueo).
+   * @returns {void}
+   */
+  function setStatus(message, alert = false) {
+    status.textContent = message;
+    status.classList.toggle('contact-form__status--alert', alert);
+  }
+
+  // Los errores aparecen al enviar, nunca al salir de un campo: un mensaje que
+  // brota al perder el foco empuja el contenido justo cuando el dedo va hacia
+  // el botón y le hace fallar el toque. Una vez marcado, el campo sí se corrige
+  // en vivo mientras se escribe.
+  for (const field of fields) {
+    field.control.addEventListener('input', () => {
+      if (!field.root.classList.contains('contact-form__field--invalid')) return;
+      showFieldError(field, validateField(field.definition, field.control.value));
+    });
+  }
 
   form.addEventListener('submit', (event) => {
     event.preventDefault();
-    if (!form.checkValidity()) {
-      form.reportValidity();
+    clearStatus();
+
+    /** @type {MountedField[]} */
+    const invalid = [];
+    for (const field of fields) {
+      const message = validateField(field.definition, field.control.value);
+      showFieldError(field, message);
+      if (message) invalid.push(field);
+    }
+
+    if (invalid.length > 0) {
+      setStatus(contactSection.statusInvalid, true);
+      invalid[0].control.focus();
       return;
     }
 
-    // Mientras el número de WhatsApp esté sin confirmar, no se finge un envío.
+    // Sin número confirmado no se finge un envío.
     if (isPending(contact.whatsapp)) {
-      status.textContent =
-        'El canal de contacto está en configuración. En breve quedará activo el envío directo.';
-      status.classList.add('contact-form__status--pending');
+      setStatus(contactSection.statusPending, true);
       return;
     }
 
-    const data = new FormData(form);
-    const url = buildWhatsappUrl(
-      contact.whatsapp,
-      buildLeadMessage({
-        nombre: String(data.get('nombre') ?? ''),
-        telefono: String(data.get('telefono') ?? ''),
-        correo: String(data.get('correo') ?? ''),
-        mensaje: String(data.get('mensaje') ?? ''),
+    /** @type {Record<string, string>} */
+    const values = {};
+    for (const field of fields) values[field.definition.id] = field.control.value;
+
+    const url = buildWhatsappUrl(contact.whatsapp, buildLeadMessage(values));
+    const opened = window.open(url, '_blank', 'noopener');
+
+    if (opened) {
+      setStatus(contactSection.statusOpened);
+      return;
+    }
+
+    // Si el navegador bloquea la ventana, se deja un enlace real: nunca se
+    // afirma que la consulta salió.
+    setStatus(contactSection.statusBlocked, true);
+    status.append(
+      ' ',
+      createElement('a', {
+        className: 'contact-form__status-link',
+        text: contactSection.statusBlockedLink,
+        attrs: { href: url, target: '_blank', rel: 'noopener noreferrer' },
       })
     );
-    window.open(url, '_blank', 'noopener');
-    status.classList.remove('contact-form__status--pending');
-    status.textContent =
-      'Te abrimos WhatsApp con tu solicitud lista para enviar. Te contactamos enseguida.';
   });
 
   return form;
 }
 
-/** Íconos de línea para cada canal de contacto. */
-const CHANNEL_ICONS = {
-  phone:
-    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>',
-  whatsapp:
-    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 21l1.6-4.6A8 8 0 1 1 8 20z"/><path d="M8.5 9c.3 2.5 3.9 6.1 6.4 6.4l1.4-1.6 2 .9-.2 1.8c-3.5.8-8.9-4.6-8.1-8.1L11.8 8l.9 2z"/></svg>',
-  mail: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M4 7l8 6 8-6"/></svg>',
-  pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 22s7-6.3 7-12a7 7 0 1 0-14 0c0 5.7 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>',
-};
-
 /**
- * Deja solo los dígitos de un número (para enlaces `tel:` y `wa.me`).
- * @param {string} value - Número con símbolos y espacios.
- * @returns {string} Solo los dígitos.
+ * Crea el encabezado editorial de la columna verde.
+ * @returns {HTMLDivElement} Bloque editorial.
  */
-function onlyDigits(value) {
-  return value.replace(/\D/g, '');
-}
-
-/**
- * Crea una fila de canal: ícono + etiqueta sobre el valor (o "pendiente").
- * @param {keyof typeof CHANNEL_ICONS} icon - Ícono del canal.
- * @param {string} label - Nombre del canal (p. ej. "WhatsApp").
- * @param {string} value - Valor a mostrar, o el marcador de pendiente.
- * @param {string | null} href - Enlace del valor, o `null` si no enlaza.
- * @returns {HTMLDivElement} Fila del canal.
- */
-function createChannelRow(icon, label, value, href) {
-  const iconEl = createElement('span', {
-    className: 'contact-channel__icon',
-    attrs: { 'aria-hidden': 'true' },
+function createEditorial() {
+  const title = createElement('h2', {
+    className: 'contact__title',
+    text: `${contactSection.titleLead} `,
+    attrs: { id: 'contacto-title' },
   });
-  iconEl.innerHTML = CHANNEL_ICONS[icon];
-
-  const labelEl = createElement('span', {
-    className: 'contact-channel__label',
-    text: label,
-  });
-
-  let valueEl;
-  if (isPending(value)) {
-    valueEl = createElement('span', { className: 'contact-channel__value' });
-    valueEl.append(createPendingTag());
-  } else if (href) {
-    valueEl = createElement('a', {
-      className: 'contact-channel__value',
-      text: value,
-      attrs: { href },
-    });
-  } else {
-    valueEl = createElement('span', { className: 'contact-channel__value', text: value });
-  }
-
-  const body = createElement('div', {
-    className: 'contact-channel__body',
-    children: [labelEl, valueEl],
-  });
+  title.append(
+    createElement('span', {
+      className: 'contact__title-accent',
+      text: contactSection.titleAccent,
+    })
+  );
 
   return createElement('div', {
-    className: 'contact-channel',
-    children: [iconEl, body],
-  });
-}
-
-/**
- * Crea el bloque de canales de contacto y ubicación.
- * @returns {HTMLElement} Bloque de detalles de contacto.
- */
-function createContactDetails() {
-  const title = createElement('h3', {
-    className: 'contact__channels-title',
-    text: 'O escríbenos directo',
-  });
-
-  const phoneHref = isPending(contact.phone) ? null : `tel:${onlyDigits(contact.phone)}`;
-  const waHref = isPending(contact.whatsapp)
-    ? null
-    : `https://wa.me/${onlyDigits(contact.whatsapp)}`;
-  const mailHref = isPending(contact.email) ? null : `mailto:${contact.email}`;
-
-  const channels = createElement('div', {
-    className: 'contact-channels',
+    className: 'contact__editorial',
     children: [
-      createChannelRow('phone', 'Teléfono', contact.phone, phoneHref),
-      createChannelRow('whatsapp', 'WhatsApp', contact.whatsapp, waHref),
-      createChannelRow('mail', 'Correo', contact.email, mailHref),
-      createChannelRow('pin', 'Ubicación', contact.addressLine, null),
+      createElement('p', {
+        className: 'eyebrow contact__eyebrow',
+        text: contactSection.eyebrow,
+      }),
+      title,
+      createElement('span', {
+        className: 'contact__rule',
+        attrs: { 'aria-hidden': 'true' },
+      }),
+      createElement('p', { className: 'contact__lead', text: contactSection.lead }),
     ],
-  });
-
-  return createElement('div', {
-    className: 'contact__details',
-    children: [title, channels],
   });
 }
 
@@ -286,35 +381,19 @@ function createContactDetails() {
  * document.querySelector('#contenido')?.append(createContactSection());
  */
 export function createContactSection() {
-  const heading = createSectionHeading({
-    eyebrow: 'Contacto',
-    title: 'Déjanos tus datos y te',
-    titleAccent: 'contactamos',
-    id: 'contacto-title',
-    intro:
-      'Déjanos tu nombre, teléfono y correo. Al enviar, tu solicitud llega directo por WhatsApp y te contactamos con la disponibilidad y las fichas técnicas.',
-    onDark: true,
-  });
-
-  // El formulario vive en una tarjeta clara que resalta sobre el verde.
-  const formCard = createElement('div', {
-    className: 'contact__form-card',
+  const formArea = createElement('div', {
+    className: 'contact__form-area',
     children: [createContactForm()],
   });
 
-  const layout = createElement('div', {
-    className: 'contact__layout',
-    children: [formCard, createContactDetails()],
-  });
-
-  const inner = createElement('div', {
-    className: 'container',
-    children: [heading, layout],
+  const canvas = createElement('div', {
+    className: 'contact__canvas',
+    children: [createEditorial(), formArea],
   });
 
   return createElement('section', {
-    className: 'section section--green contact',
+    className: 'contact',
     attrs: { id: 'contacto', 'aria-labelledby': 'contacto-title' },
-    children: [inner],
+    children: [canvas],
   });
 }

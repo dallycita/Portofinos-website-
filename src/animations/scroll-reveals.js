@@ -27,7 +27,6 @@ const REVEAL_SELECTOR = [
   '.entorno__overlay',
   '.security-card',
   '.contact-form',
-  '.contact__details',
 ].join(', ');
 
 /** Desplazamiento vertical inicial del revelado, en píxeles. */
