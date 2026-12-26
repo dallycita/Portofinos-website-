@@ -1,12 +1,28 @@
 <svg xmlns="http://www.w3.org/2000/svg"
-     viewBox="0 0 32 32"
+     viewBox="0 0 24 24"
      fill="none"
      stroke="currentColor"
      stroke-width="1.5"
      stroke-linecap="round"
      stroke-linejoin="round"
      aria-hidden="true">
-
-  <path d="M18 3L6 19H15L13 29L27 12H17Z"/>
-
+  <!--
+    Infraestructura logística: módulos industriales con sus accesos y la calle
+    de circulación. Geometría del icono aprobado (lienzo 80x70), encajada en el
+    lienzo de 24 de la familia con una escala uniforme; el grosor se compensa
+    para que pese igual que los demás iconos.
+  -->
+  <g transform="translate(0 1.5) scale(0.3)" stroke-width="5">
+    <path d="M8 14H72V43H8Z"/>
+    <path d="M29 14V43"/>
+    <path d="M51 14V43"/>
+    <path d="M14 32H23V43"/>
+    <path d="M35 32H45V43"/>
+    <path d="M57 32H66V43"/>
+    <path d="M8 51H72"/>
+    <path d="M8 63H72"/>
+    <path d="M18 57H29"/>
+    <path d="M35 57H46"/>
+    <path d="M52 57H63"/>
+  </g>
 </svg>

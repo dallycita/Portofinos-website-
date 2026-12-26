@@ -112,24 +112,39 @@ function flexibility(svg) {
 /** @param {SVGSVGElement} svg */
 function efficiency(svg) {
   const part = parts(svg);
-  const grid = part('.efficiency-grid');
-  const axis = part('.efficiency-axis');
-  const bars = part('.efficiency-bar');
-  const trend = part('.efficiency-trend');
-  const arrow = part('.efficiency-arrow');
-  // Todas las barras de la referencia tocan el eje en y=130.
-  const barTransform = (/** @type {number} */ scale) =>
-    `translate(0 130) scale(1 ${scale}) translate(0 -130)`;
+  const base = part('.infra-base path');
+  const modules = part('.infra-module');
+  const connections = part('.infra-connections path:not(.infra-dashed)');
+  const roads = part('.infra-roads path:not(.infra-dashed)');
+  const parking = part('.infra-parking path');
+  // Las discontinuas conservan su patrón: entran por opacidad, nunca con
+  // `stroke-dasharray`, que borraría sus guiones.
+  const dashed = part('.infra-dashed');
 
-  gsap.set([...grid, ...arrow], { opacity: 0 });
-  gsap.set(bars, { attr: { transform: barTransform(0) } });
-  prepareStroke([...axis, ...trend]);
-  return timeline()
-    .to(axis, { strokeDashoffset: 0, duration: 0.7 }, 0.3)
-    .to(grid, { opacity: 1, duration: 0.6 }, 0.35)
-    .to(bars, { attr: { transform: barTransform(1) }, duration: 1.1, stagger: 0.2 }, 0.6)
-    .to(trend, { strokeDashoffset: 0, duration: 1.8, ease: 'power2.inOut' }, 0.65)
-    .to(arrow, { opacity: 1, duration: 0.25 }, 2.45);
+  /** @param {Element} module @returns {Element[]} Contornos en orden de dibujo. */
+  const outlines = (module) => [...module.querySelectorAll('.infra-outlines path')];
+  /** @param {Element} module @returns {Element[]} Superficies de relleno. */
+  const surfaces = (module) => [...module.querySelectorAll('.infra-surfaces path')];
+
+  const todosLosContornos = modules.flatMap(outlines);
+  prepareStroke([...base, ...todosLosContornos, ...connections, ...roads, ...parking]);
+  gsap.set([...modules.flatMap(surfaces), ...dashed], { opacity: 0 });
+
+  const linea = timeline().to(base, { strokeDashoffset: 0, duration: 0.9 }, 0.2);
+
+  // Los módulos se solapan: el siguiente arranca antes de que acabe el anterior.
+  modules.forEach((module, i) => {
+    const t = 0.5 + i * 0.45;
+    linea
+      .to(outlines(module), { strokeDashoffset: 0, duration: 0.75, stagger: 0.05 }, t)
+      .to(surfaces(module), { opacity: 1, duration: 0.5, stagger: 0.04 }, t + 0.5);
+  });
+
+  return linea
+    .to(connections, { strokeDashoffset: 0, duration: 0.45, stagger: 0.05 }, 1.95)
+    .to(dashed, { opacity: 1, duration: 0.5 }, 2.05)
+    .to(roads, { strokeDashoffset: 0, duration: 0.7, stagger: 0.08 }, 2.15)
+    .to(parking, { strokeDashoffset: 0, duration: 0.6, stagger: 0.05 }, 2.4);
 }
 
 /** @param {string} name @param {SVGSVGElement} svg */

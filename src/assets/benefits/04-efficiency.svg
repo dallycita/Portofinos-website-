@@ -1,85 +1,125 @@
 <svg xmlns="http://www.w3.org/2000/svg"
-     viewBox="0 0 205 150"
+     viewBox="20 35 600 295"
      fill="none"
-     aria-hidden="true">
+     stroke="#A58A54"
+     stroke-width="1.9"
+     stroke-linejoin="round"
+     stroke-linecap="round"
+     preserveAspectRatio="xMidYMid meet"
+     aria-hidden="true"
+     class="infrastructure-art">
 
-  <!-- Cuadrícula secundaria -->
-  <g class="efficiency-grid"
-     stroke="#103C30"
-     stroke-opacity=".09"
-     stroke-width=".7">
+  <!--
+    Infraestructura eficiente: tres módulos en perspectiva, sus conexiones, las
+    calles de maniobra y el parqueo. Geometría y colores del dibujo aprobado.
 
-    <path d="M12 30H195
-             M12 55H195
-             M12 80H195
-             M12 105H195
+    Cada módulo separa `infra-surfaces` (los rellenos, detrás) de
+    `infra-outlines` (los contornos, delante): el trazado progresivo recorre los
+    contornos y los rellenos entran después, por opacidad.
+  -->
 
-             M45 25V130
-             M80 25V130
-             M115 25V130
-             M150 25V130
-             M185 25V130"/>
-
+  <!-- 01. Base arquitectónica -->
+  <g class="infra-base">
+    <path d="M35 205L265 65L610 175L380 315Z" stroke="#D1C3A7"/>
   </g>
 
-  <!-- Ejes -->
-  <path class="efficiency-axis"
-        d="M12 25V130H197"
-        stroke="#9B8254"
-        stroke-width=".9"/>
-
-  <!-- Barras -->
-  <g stroke="#9B8254"
-     stroke-width=".8"
-     fill="#B59C7033">
-
-    <rect class="efficiency-bar"
-          x="25"
-          y="105"
-          width="23"
-          height="25"/>
-
-    <rect class="efficiency-bar"
-          x="61"
-          y="91"
-          width="23"
-          height="39"/>
-
-    <rect class="efficiency-bar"
-          x="97"
-          y="72"
-          width="23"
-          height="58"/>
-
-    <rect class="efficiency-bar"
-          x="133"
-          y="52"
-          width="23"
-          height="78"/>
-
-    <rect class="efficiency-bar"
-          x="169"
-          y="34"
-          width="23"
-          height="96"
-          fill="#B59C7055"/>
-
+  <!-- 02-04. Los tres módulos -->
+  <g class="infra-module" transform="translate(0 0)">
+    <g class="infra-surfaces" stroke="none">
+      <path d="M60 105L125 65L205 90L140 130Z" fill="#EEE7D8"/>
+      <path d="M60 105V180L140 205V130Z" fill="#F3EDDF"/>
+      <path d="M140 130L205 90V165L140 205Z" fill="#DDD0B3"/>
+      <path d="M70 183V131L119 146V198Z" fill="#E4D8BF"/>
+      <path d="M151 146L191 122V148L151 172Z" fill="#F5F0E5"/>
+    </g>
+    <g class="infra-outlines">
+      <path d="M60 105L125 65L205 90L140 130Z"/>
+      <path d="M60 105V180L140 205V130"/>
+      <path d="M140 205L205 165V90"/>
+      <path d="M70 183V131L119 146V198"/>
+      <g stroke-width="1.3">
+        <path d="M70 140L119 155"/>
+        <path d="M70 149L119 164"/>
+        <path d="M70 158L119 173"/>
+        <path d="M70 167L119 182"/>
+        <path d="M70 176L119 191"/>
+      </g>
+      <path d="M151 146L191 122V148L151 172Z"/>
+      <path d="M60 105L92 78L125 65 M92 78L172 103L205 90" stroke-width="1.3"/>
+    </g>
+  </g>
+  <g class="infra-module" transform="translate(146 36)">
+    <g class="infra-surfaces" stroke="none">
+      <path d="M60 105L125 65L205 90L140 130Z" fill="#EEE7D8"/>
+      <path d="M60 105V180L140 205V130Z" fill="#F3EDDF"/>
+      <path d="M140 130L205 90V165L140 205Z" fill="#DDD0B3"/>
+      <path d="M70 183V131L119 146V198Z" fill="#E4D8BF"/>
+      <path d="M151 146L191 122V148L151 172Z" fill="#F5F0E5"/>
+    </g>
+    <g class="infra-outlines">
+      <path d="M60 105L125 65L205 90L140 130Z"/>
+      <path d="M60 105V180L140 205V130"/>
+      <path d="M140 205L205 165V90"/>
+      <path d="M70 183V131L119 146V198"/>
+      <g stroke-width="1.3">
+        <path d="M70 140L119 155"/>
+        <path d="M70 149L119 164"/>
+        <path d="M70 158L119 173"/>
+        <path d="M70 167L119 182"/>
+        <path d="M70 176L119 191"/>
+      </g>
+      <path d="M151 146L191 122V148L151 172Z"/>
+      <path d="M60 105L92 78L125 65 M92 78L172 103L205 90" stroke-width="1.3"/>
+    </g>
+  </g>
+  <g class="infra-module" transform="translate(292 72)">
+    <g class="infra-surfaces" stroke="none">
+      <path d="M60 105L125 65L205 90L140 130Z" fill="#EEE7D8"/>
+      <path d="M60 105V180L140 205V130Z" fill="#F3EDDF"/>
+      <path d="M140 130L205 90V165L140 205Z" fill="#DDD0B3"/>
+      <path d="M70 183V131L119 146V198Z" fill="#E4D8BF"/>
+      <path d="M151 146L191 122V148L151 172Z" fill="#F5F0E5"/>
+    </g>
+    <g class="infra-outlines">
+      <path d="M60 105L125 65L205 90L140 130Z"/>
+      <path d="M60 105V180L140 205V130"/>
+      <path d="M140 205L205 165V90"/>
+      <path d="M70 183V131L119 146V198"/>
+      <g stroke-width="1.3">
+        <path d="M70 140L119 155"/>
+        <path d="M70 149L119 164"/>
+        <path d="M70 158L119 173"/>
+        <path d="M70 167L119 182"/>
+        <path d="M70 176L119 191"/>
+      </g>
+      <path d="M151 146L191 122V148L151 172Z"/>
+      <path d="M60 105L92 78L125 65 M92 78L172 103L205 90" stroke-width="1.3"/>
+    </g>
   </g>
 
-  <!-- Línea ascendente -->
-  <path class="efficiency-trend"
-        d="M25 92L72 76L108 53L144 58L181 15"
-        stroke="#9B8254"
-        stroke-width="1.8"
-        stroke-linecap="round"
-        stroke-linejoin="round"/>
+  <!-- 05. Conexiones entre módulos -->
+  <g class="infra-connections">
+    <path class="infra-dashed" d="M205 137L235 145 M351 173L381 181" stroke-dasharray="4 4" stroke-width="2"/>
+    <path d="M211 131L205 137L212 144"/>
+    <path d="M228 138L235 145L227 150"/>
+    <path d="M357 167L351 173L358 180"/>
+    <path d="M374 174L381 181L373 186"/>
+  </g>
 
-  <!-- Flecha final -->
-  <path class="efficiency-arrow"
-        d="M169 15H181V27"
-        stroke="#9B8254"
-        stroke-width="1.5"
-        stroke-linecap="round"
-        stroke-linejoin="round"/>
+  <!-- 06. Calles de circulación -->
+  <g class="infra-roads" stroke="#B8A57D">
+    <path d="M45 222L345 315"/>
+    <path d="M83 202L383 295"/>
+    <path class="infra-dashed" d="M64 212L364 305" stroke-dasharray="16 11"/>
+  </g>
+
+  <!-- 07. Espacios de parqueo -->
+  <g class="infra-parking" stroke="#B8A57D">
+    <path d="M400 270l32 10l-30 18l-32 -10Z"/>
+    <path d="M435 250l32 10l-30 18l-32 -10Z"/>
+    <path d="M470 230l32 10l-30 18l-32 -10Z"/>
+    <path d="M505 210l32 10l-30 18l-32 -10Z"/>
+    <path d="M410 276L545 199"/>
+  </g>
 
 </svg>
