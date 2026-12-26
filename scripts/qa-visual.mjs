@@ -21,6 +21,7 @@ const profiles = [
 ];
 const sections = [
   ['01-portada', '#inicio', 0],
+  ['01c-cinematic-credits', '#fases-portofino', 0],
   ['02-masterplan', '#desarrollo', 0.95],
   ['03-conectividad', '#que-hay-cerca', 0],
   ['04-mapa', '[data-entorno-map]', 0],
@@ -255,6 +256,10 @@ async function capture(profile, browser) {
       }
       if (filename === '03-conectividad') {
         await waitForPanel(page, '#que-hay-cerca-title');
+      } else if (filename === '01c-cinematic-credits') {
+        await page.waitForTimeout(420);
+        await shot('01c-cinematic-credits-entrada');
+        await page.waitForTimeout(1050);
       } else if (filename === '08-logistic') {
         await page.waitForTimeout(480);
         await shot('08-logistic-trazado');
