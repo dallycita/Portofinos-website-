@@ -3,9 +3,7 @@
 /**
  * site-content.js — Textos y datos de contacto del sitio de Portofino.
  *
- * ÚNICA fuente de verdad para los textos. Mantener aquí todo el contenido deja
- * el sitio listo para una futura versión en inglés (bastaría con un segundo
- * objeto) y evita textos sueltos en el HTML.
+ * ÚNICA fuente de verdad para los textos del sitio, que se presentan en español.
  *
  * NUNCA se inventan datos. Teléfono, WhatsApp, correo, coordenadas y el nombre
  * del desarrollador están pendientes y se marcan con `TBD`. La capa de
@@ -59,15 +57,33 @@ export const chapters = [
   { number: '04', label: 'Visita', targetId: 'contacto' },
 ];
 
-/**
- * Idiomas disponibles. El contenido en inglés se agrega después; por ahora solo
- * se deja lista la estructura del selector (ver BRIEF §4.2).
- * @type {Array<{ code: string, label: string, available: boolean }>}
- */
-export const languages = [
-  { code: 'es', label: 'ES', available: true },
-  { code: 'en', label: 'EN', available: false },
-];
+/** Destinos editoriales del menú, en el orden real del recorrido. */
+export const editorialMenu = {
+  eyebrow: 'Descubre Portofino',
+  spaces: 'Nuestros espacios',
+  city: 'Salcajá, Quetzaltenango',
+  country: 'Guatemala',
+  photo: {
+    src: `${import.meta.env.BASE_URL}images/portofino-masterplan-2400.webp`,
+    srcset: [960, 1600, 2400, 3840]
+      .map(
+        (width) =>
+          `${import.meta.env.BASE_URL}images/portofino-masterplan-${width}.webp ${width}w`
+      )
+      .join(', '),
+    sizes: '(max-width: 40rem) 65vh, (orientation: portrait) 120vh, 100vw',
+  },
+  links: [
+    { label: 'Inicio', targetId: 'inicio' },
+    { label: 'Masterplan', targetId: 'desarrollo' },
+    { label: 'Ubicación estratégica', targetId: 'que-hay-cerca' },
+    { label: 'Ventajas estratégicas', targetId: 'seguridad' },
+    { label: 'Beneficios', targetId: 'beneficios' },
+    { label: 'Bodegas Sells', targetId: 'lineas' },
+    { label: 'Bodegas Logistic', targetId: 'bodegas' },
+    { label: 'Contacto', targetId: 'contacto' },
+  ],
+};
 
 /**
  * Textos de la barra superior.
@@ -183,16 +199,29 @@ export const keyFigures = [
  * @property {string} id - Identificador estable.
  * @property {string} phase - Fase a la que pertenece ("Fase 1").
  * @property {string} name - Nombre del tipo de bodega ("Sells").
- * @property {string} area - Metraje destacado (cifra grande).
+ * @property {string} area - Metraje destacado, sin unidad.
+ * @property {string} areaLabel - Etiqueta del metraje.
  * @property {string} areaNote - Aclaración breve bajo la cifra.
- * @property {string} sizes - Rango de metrajes.
  * @property {string} status - Estado comercial o de obra.
- * @property {string[]} points - Características clave confirmadas.
- * @property {string} idealFor - Para qué operación es ideal.
+ * @property {string[]} points - Especificaciones de la presentación general.
+ * @property {string} idealFor - Uso recomendado.
+ * @property {{src: string, alt: string, width: number, height: number}} photo - Vista original.
+ * @property {{label: string, href: string}} action - Destino comercial.
  */
 
+/** Textos comunes de la presentación general de bodegas. */
+export const productLinesContent = {
+  eyebrow: 'Nuestros espacios',
+  title: 'El espacio que necesitas.',
+  titleAccent: 'La dimensión que buscas.',
+  category: 'Bodegas',
+  areaUnit: 'm²',
+  specifications: 'Especificaciones',
+  ideal: 'Ideal para',
+};
+
 /**
- * Las dos líneas de producto del parque (información oficial, dic. 2026).
+ * Las dos líneas de producto del parque.
  * @type {ProductLine[]}
  */
 export const productLines = [
@@ -200,38 +229,54 @@ export const productLines = [
     id: 'sells',
     phase: 'Fase 1',
     name: 'Sells',
-    area: '335 m²',
-    areaNote: 'por bodega · módulos combinables',
-    sizes: 'Bodegas de 335 m²',
-    status: '1 disponible',
+    area: '335',
+    areaLabel: 'Superficie por bodega',
+    areaNote: 'Módulos combinables.',
+    status: '1 bodega disponible',
     points: [
-      'Altura libre al hombro 6.00 m',
-      'Opción de unir módulos',
-      'Acceso a trailer a nivel de piso',
-      'Adaptable para oficina o sala de ventas',
-      'Servicios sanitarios',
-      'Parqueo para clientes',
+      'Altura libre al hombro de 6.00 m.',
+      'Opción de unir módulos.',
+      'Acceso a tráiler a nivel de piso.',
+      'Adaptable para oficina o sala de ventas.',
+      'Adaptable para motos.',
+      'Servicios sanitarios.',
+      'Parqueo para clientes.',
     ],
     idealFor: 'Operaciones ágiles y empresas en crecimiento.',
+    photo: {
+      src: '/images/galeria-bodega-01-parqueo.webp',
+      alt: 'Fachada de bodega en Portofino con parqueo frontal',
+      width: 1600,
+      height: 1067,
+    },
+    action: { label: 'Consultar Sells', href: '#contacto' },
   },
   {
     id: 'logistic',
     phase: 'Fase 2',
     name: 'Logistic',
-    area: '4,960.50 m²',
-    areaNote: 'hasta · modular desde 1,146.50 m²',
-    sizes: 'Desde 1,146.50 hasta 4,960.50 m²',
+    area: '4,960.50',
+    areaLabel: 'Superficie hasta',
+    areaNote: 'Modular desde 1,146.50 m².',
     status: 'En construcción · entrega 2027',
     points: [
-      'Altura libre al hombro 5.00 m',
-      'Capacidad de almacenamiento en altura',
-      'Diseño modular para unir bodegas',
-      'Acceso a trailer a nivel de piso',
-      'Adaptable para oficina o sala de ventas',
-      'Servicios sanitarios',
-      'Calles de maniobra y parqueo',
+      'Altura libre al hombro de 5.00 m.',
+      'Capacidad de almacenamiento en altura.',
+      'Diseño modular para unir bodegas.',
+      'Acceso a tráiler a nivel de piso.',
+      'Adaptable para oficina o sala de ventas.',
+      'Adaptable para motos.',
+      'Servicios sanitarios.',
+      'Calles de maniobra y parqueo.',
     ],
     idealFor: 'Centros de distribución y almacenamiento de alto volumen.',
+    photo: {
+      src: '/images/galeria-bodega-02-operacion.webp',
+      alt: 'Fachada de bodega en Portofino con acceso para tráiler',
+      width: 1600,
+      height: 901,
+    },
+    action: { label: 'Explorar Logistic', href: '#bodegas' },
   },
 ];
 
@@ -240,6 +285,7 @@ export const productLines = [
  * @typedef {object} SecurityFeature
  * @property {string} title - Nombre de la característica.
  * @property {string} description - Explicación breve orientada al cliente.
+ * @property {string} short - Nombre corto, el del índice del recorrido en teléfono.
  * @property {import('../components/security-icons.js').SecurityIconName} icon -
  *   Icono de línea que la acompaña.
  */
@@ -251,24 +297,28 @@ export const productLines = [
 export const securityFeatures = [
   {
     title: 'Entorno industrial en crecimiento',
+    short: 'Industria',
     icon: 'factory',
     description:
       'Zona con alta proyección de expansión, que se consolida como el nuevo núcleo industrial del occidente.',
   },
   {
     title: 'Fuerza laboral calificada',
+    short: 'Talento',
     icon: 'people',
     description:
       'Ubicación privilegiada con acceso inmediato a la fuerza laboral de todo el occidente.',
   },
   {
     title: 'Accesibilidad óptima',
+    short: 'Acceso',
     icon: 'truck',
     description:
       'Acceso directo para transporte pesado, con visibilidad en ambas direcciones de la autopista.',
   },
   {
     title: 'Mercado regional',
+    short: 'Mercado',
     icon: 'network',
     description:
       'Punto de distribución hacia Quetzaltenango, San Marcos, Totonicapán, Huehuetenango, Sololá, Retalhuleu y la frontera con México.',
@@ -283,6 +333,9 @@ export const securityFeatures = [
  * @property {string[]} text - Párrafo partido en tramos. Los impares se
  *   destacan en negrita y los pares son texto corriente: así el dato no
  *   necesita llevar HTML dentro.
+ * @property {import('../components/benefit-icons.js').BenefitIconName} icon -
+ *   Icono de línea del beneficio, el mismo cerrado y abierto.
+ * @property {string} label - Etiqueta editorial de su lámina desplegada.
  */
 
 /**
@@ -296,6 +349,8 @@ export const securityFeatures = [
 export const benefits = [
   {
     name: 'Seguridad',
+    icon: 'shield',
+    label: 'Control y protección',
     title: 'Seguridad y accesibilidad',
     text: [
       'Control de acceso, garita y vigilancia. Un área de amortiguación logística diseñada para facilitar la ',
@@ -305,6 +360,8 @@ export const benefits = [
   },
   {
     name: 'Logística',
+    icon: 'racks',
+    label: 'Capacidad operativa',
     title: 'Parque logístico e industrial',
     text: [
       'Infraestructura optimizada para almacenamiento en racks, manejo de plataformas y ',
@@ -314,6 +371,8 @@ export const benefits = [
   },
   {
     name: 'Flexibilidad',
+    icon: 'modules',
+    label: 'Espacios adaptables',
     title: 'Tipos de bodegas',
     text: [
       'Bodegas Sells de ',
@@ -325,6 +384,8 @@ export const benefits = [
   },
   {
     name: 'Eficiencia',
+    icon: 'performance',
+    label: 'Optimización operativa',
     title: 'Infraestructura eficiente',
     text: [
       'Un ',
@@ -366,6 +427,120 @@ export const contact = {
 };
 
 /**
+ * Un campo del formulario de contacto.
+ * @typedef {object} ContactField
+ * @property {string} id - Id del control y nombre del dato.
+ * @property {string} label - Etiqueta visible sobre el campo.
+ * @property {string} type - Tipo del control (`text`, `tel`, `email`, `textarea`).
+ * @property {string} placeholder - Texto de ejemplo dentro del campo.
+ * @property {string} [autocomplete] - Valor de `autocomplete` del navegador.
+ * @property {boolean} [required] - `true` si el campo es obligatorio.
+ * @property {boolean} [wide] - `true` si ocupa todo el ancho del formulario.
+ * @property {string} [errorRequired] - Mensaje cuando falta el dato.
+ * @property {string} [errorFormat] - Mensaje cuando el formato no es válido.
+ */
+
+/**
+ * Campos del formulario de contacto, en el orden en que se muestran.
+ *
+ * Teléfono y correo comparten fila en escritorio y tablet (no llevan `wide`).
+ * @type {ContactField[]}
+ */
+export const contactFields = [
+  {
+    id: 'nombre',
+    label: 'Nombre completo',
+    type: 'text',
+    placeholder: 'Nombre y apellido',
+    autocomplete: 'name',
+    required: true,
+    wide: true,
+    errorRequired: 'Escribe tu nombre completo.',
+  },
+  {
+    id: 'telefono',
+    label: 'Teléfono',
+    type: 'tel',
+    placeholder: '+502',
+    autocomplete: 'tel',
+    required: true,
+    errorRequired: 'Escribe un teléfono donde podamos llamarte.',
+    errorFormat:
+      'Revisa el teléfono: usa entre 8 y 15 dígitos, con código de país si es internacional.',
+  },
+  {
+    id: 'correo',
+    label: 'Correo electrónico',
+    type: 'email',
+    placeholder: 'Tu correo',
+    autocomplete: 'email',
+    required: true,
+    errorRequired: 'Escribe tu correo electrónico.',
+    errorFormat: 'Revisa el correo: debe tener la forma nombre@empresa.com.',
+  },
+  {
+    id: 'mensaje',
+    label: 'Mensaje (opcional)',
+    type: 'textarea',
+    placeholder: '¿Cómo podemos ayudarte?',
+    wide: true,
+  },
+];
+
+/**
+ * Textos de la sección "Contacto" (encabezado editorial y formulario).
+ *
+ * El formulario abre WhatsApp con la consulta ya escrita: por eso ningún texto
+ * afirma que la consulta fue recibida, solo que quedó lista para enviarse.
+ * @type {{
+ *   eyebrow: string,
+ *   titleLead: string,
+ *   titleAccent: string,
+ *   lead: string,
+ *   formHeading: string,
+ *   submitLabel: string,
+ *   note: string,
+ *   messageIntro: string,
+ *   statusInvalid: string,
+ *   statusOpened: string,
+ *   statusBlocked: string,
+ *   statusBlockedLink: string,
+ *   statusPending: string,
+ * }}
+ */
+export const contactSection = {
+  eyebrow: 'Contacto',
+  titleLead: 'Aquí comienza',
+  titleAccent: 'tu próxima gran operación.',
+  lead: 'Encontremos el espacio que tu empresa necesita.',
+  formHeading: 'Tus datos',
+  submitLabel: 'Enviar consulta',
+  note: 'Continuaremos la conversación por WhatsApp.',
+  messageIntro:
+    '¡Hola, Portofino! Me gustaría recibir más información sobre sus bodegas.',
+  statusInvalid: 'Revisa los datos marcados para continuar.',
+  statusOpened:
+    'Abrimos WhatsApp con tu consulta escrita. Revísala y envíala para que nos llegue.',
+  statusBlocked: 'El navegador bloqueó la ventana de WhatsApp.',
+  statusBlockedLink: 'Abrir WhatsApp con mi consulta',
+  statusPending:
+    'El canal de contacto está en configuración. En breve quedará activo el envío directo.',
+};
+
+/**
+ * La dirección postal partida en líneas, como se imprime en el pie.
+ *
+ * Es el mismo dato de `contact.addressLine`, solo que maquetado: el pie la
+ * necesita en tres renglones y ningún archivo de presentación debe escribirla.
+ * @type {string[]}
+ */
+export const addressLines = [
+  'Km 192.5, Autopista Los Altos',
+  'Salcajá, Quetzaltenango',
+  'Guatemala',
+];
+
+/**
  * Ubicación del parque para mapas y mapa 3D.
  * Coordenadas pendientes de confirmación.
  * @type {{ locality: string, latitude: string, longitude: string }}
@@ -377,10 +552,34 @@ export const location = {
 };
 
 /**
- * Datos del pie de página. Desarrollador y año.
- * @type {{ developer: string, year: number }}
+ * Textos y datos del pie de página institucional.
+ *
+ * El año se calcula al cargar la página para no tener que actualizarlo a mano
+ * cada enero. `holder` es la denominación legal del proyecto, que no cambia
+ * aunque la marca se escriba corta en la cabecera.
+ *
+ * @type {{
+ *   brandName: string,
+ *   brandKicker: string,
+ *   holder: string,
+ *   locationHeading: string,
+ *   contactHeading: string,
+ *   directionsLabel: string,
+ *   whatsappLabel: string,
+ *   developerLabel: string,
+ *   developer: string,
+ *   year: number,
+ * }}
  */
 export const footer = {
-  developer: TBD,
+  brandName: 'Portofino',
+  brandKicker: 'Parque Logístico',
+  holder: 'Parque Industrial Portofino',
+  locationHeading: 'Ubicación',
+  contactHeading: 'Contacto',
+  directionsLabel: 'Cómo llegar',
+  whatsappLabel: 'WhatsApp',
+  developerLabel: 'Desarrolla:',
+  developer: 'Cerámicas Castelli',
   year: new Date().getFullYear(),
 };
