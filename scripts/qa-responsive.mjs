@@ -137,7 +137,7 @@ async function interact(page, url, engine, touch) {
   await menu[activate]();
   assert.equal(await menu.getAttribute('aria-expanded'), 'true');
   await page.waitForFunction(
-    () => document.activeElement?.matches('.site-menu__close'),
+    () => document.activeElement?.matches('#menu-principal .site-menu__link'),
     {},
     { timeout: 3000 }
   );
@@ -200,9 +200,9 @@ async function interact(page, url, engine, touch) {
     await page.locator('.product-card__name').filter({ hasText: 'Sells' }).count(),
     1
   );
-  await page.getByRole('link', { name: 'Consultar bodegas Sells' })[activate]();
+  await page.getByRole('link', { name: 'Consultar Sells' })[activate]();
   await page.waitForURL('**/#contacto');
-  await page.getByRole('link', { name: 'Ver bodegas Logistic' })[activate]();
+  await page.getByRole('link', { name: 'Explorar Logistic' })[activate]();
   await page.waitForURL('**/#bodegas');
   assert.equal(await page.locator('.logistic__unit').count(), 4);
   assert.equal(await page.locator('.logistic__feature-list > li').count(), 6);

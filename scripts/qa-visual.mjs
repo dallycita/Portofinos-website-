@@ -26,7 +26,8 @@ const sections = [
   ['04-mapa', '[data-entorno-map]', 0],
   ['05-ventajas', '#seguridad', 0.42],
   ['06-beneficios', '#beneficios', 0.28],
-  ['07-sells', '.product-card', -0.12],
+  ['07-sells', '[data-product-line="sells"]', -0.12],
+  ['07b-logistic-panorama', '[data-product-line="logistic"]', -0.12],
   ['08-logistic', '#bodegas', 0],
   ['09-unidades-y-caracteristicas', '.logistic__distribution', -0.05],
   ['09b-caracteristicas', '.logistic__features', -0.1],
@@ -161,9 +162,11 @@ async function capture(profile, browser) {
         await shot(filename);
         const menu = page.locator('.site-header__menu-toggle');
         await menu[touch]();
-        await page.waitForTimeout(800);
+        await page.locator('.site-menu--open').waitFor();
+        await page.waitForTimeout(2500);
         await shot('01b-menu');
-        await page.locator('.site-menu__close')[touch]();
+        await menu[touch]();
+        await page.waitForTimeout(760);
         await go(page, '#inicio', 1.1);
         await page.waitForTimeout(1000);
         await shot('01c-portada-anclada');

@@ -7,7 +7,7 @@ del alcance es `docs/BRIEF.md`; aquí se explica cómo está construido.
 
 1. **Los datos y textos viven solo en `src/data/`.** Metrajes, estados, textos,
    destinos y documentos se editan en un solo lugar y se reflejan en tarjetas,
-   fichas, comparador, mapa 3D y recorrido. Deja listo el sitio para ES/EN.
+   fichas, comparador, mapa 3D y recorrido.
 2. **Nunca se inventan datos.** Lo no confirmado se marca con `[POR CONFIRMAR]`
    (constante `TBD`) o `null` y la UI muestra una etiqueta de pendiente, nunca
    un valor supuesto. Por eso el mapa de entorno 3D espera coordenadas reales.
@@ -70,4 +70,3 @@ del alcance es `docs/BRIEF.md`; aquí se explica cómo está construido.
   a afinar visualmente.
 - **Foto de portada e imágenes** (WebP/AVIF, `srcset`): ruta cableada en
   `hero.image`.
-- **Contenido en inglés:** la estructura ES/EN está lista en `data/` y la barra.

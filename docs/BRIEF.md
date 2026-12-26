@@ -46,7 +46,7 @@ Menú en verde profundo → foto de portada a color real a pantalla completa (`o
 
 ## 3. Estructura propuesta (puede ajustarse)
 
-Página principal: Barra superior (menú, ES/EN, Agendar visita) · Portada · Cifras clave · Frase de marca · **01 Ubicación y conectividad** (recorrido 3D por scroll + "Qué hay cerca") · **02 Seguridad y operación** · **03 Bodegas** (galería horizontal + fichas) · **04 Experiencia 3D** (avance que lleva a `/experiencia-3d`) · Ideal para · Respaldo (fase existente en operación) · Documentos y condiciones · **05 Visita** (formulario, WhatsApp, ubicación) · Pie (datos y aviso legal).
+Página principal: Barra superior (menú, Agendar visita) · Portada · Cifras clave · Frase de marca · **01 Ubicación y conectividad** (recorrido 3D por scroll + "Qué hay cerca") · **02 Seguridad y operación** · **03 Bodegas** (galería horizontal + fichas) · **04 Experiencia 3D** (avance que lleva a `/experiencia-3d`) · Ideal para · Respaldo (fase existente en operación) · Documentos y condiciones · **05 Visita** (formulario, WhatsApp, ubicación) · Pie (datos y aviso legal).
 
 Página `/experiencia-3d`: mapa 3D a pantalla completa con selección de bodegas, ficha lateral y botón de agendar visita.
 
@@ -108,7 +108,7 @@ Adaptar su lógica, NO copiar diseño, textos ni recursos:
 - **Grandes frases tipográficas** entre secciones (Nunito Sans 800, muy grandes, SplitText), alternando con imágenes a pantalla completa.
 - **Botón "Agendar visita" siempre visible** en la barra superior.
 - **Menú a pantalla completa** al abrir "Menú": fondo verde profundo, enlaces grandes numerados, transición con máscara.
-- **Selector de idioma ES / EN** en la barra (contenido inglés después; deja la estructura lista desde `src/data/`).
+- **El sitio se presenta en español.**
 - **"Qué hay cerca"**: mapa 3D de entorno (sección 4.3).
 - **Página propia de Experiencia 3D** (`/experiencia-3d`) con el mapa a pantalla completa, enlazada varias veces ("Explorar en 3D"). En la portada queda el recorrido guiado por scroll; la exploración libre vive en esta página.
 - **Sección de documentos y condiciones**: ficha técnica PDF por bodega y documentos del proyecto cuando existan.
@@ -179,7 +179,7 @@ portofino-web/
 └── README.md             cómo instalar, correr, construir y publicar
 ```
 
-Regla central: **los datos y los textos viven solo en `src/data/`**. Un cambio de metraje, estado o texto se hace en un solo lugar y se refleja en tarjetas, fichas, mapa 3D y comparador. También deja listo el sitio para una versión en inglés.
+Regla central: **los datos y los textos viven solo en `src/data/`**. Un cambio de metraje, estado o texto se hace en un solo lugar y se refleja en tarjetas, fichas, mapa 3D y comparador.
 
 ## 6. Convenciones (escribe el código como lo haría un ingeniero de software humano y cuidadoso)
 

@@ -21,6 +21,8 @@ import { createHeroSection } from './sections/hero.js';
 import { createMasterplanSection } from './sections/masterplan.js';
 import { createNearbySection, setupNearby } from './sections/nearby.js';
 import { createSecuritySection } from './sections/security.js';
+import { setupSecurityJourney } from './animations/security-journey.js';
+import { setupBenefitsArchitecture } from './animations/benefits-architecture.js';
 import { createBenefitsSection, setupBenefits } from './sections/benefits.js';
 import { createProductLinesSection } from './sections/product-lines.js';
 import { createWarehousesSection, setupLogisticDrawing } from './sections/warehouses.js';
@@ -110,6 +112,7 @@ function setupInteractions(header, hasSignature, continuousHero) {
     setupHeroScrollReveal(header)
   );
   safeRun('recorrido del desarrollo', true, setupMasterplanScroll);
+  safeRun('ventajas estrategicas', features.securityJourney, setupSecurityJourney);
   safeRun('toma de fondo de portada', features.heroBackgroundVideo, setupHeroBackground);
   safeRun('cursor personalizado', features.customCursor, setupCustomCursor);
   safeRun('transiciones de tono', features.toneTransitions, setupToneTransitions);
@@ -122,6 +125,11 @@ function setupInteractions(header, hasSignature, continuousHero) {
   safeRun('comparador', true, setupComparator);
   safeRun('qué hay cerca', true, setupNearby);
   safeRun('beneficios', true, setupBenefits);
+  safeRun(
+    'beneficios desplegables',
+    features.benefitsArchitecture,
+    setupBenefitsArchitecture
+  );
 
   safeRun('revelado al scroll', features.scrollReveals, setupScrollReveals);
   safeRun('paralaje de la portada', features.parallax, setupParallax);
