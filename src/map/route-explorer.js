@@ -208,9 +208,8 @@ export function createRouteExplorer({ map, host, park, generalPins = [] }) {
   const trackingPad = () => ({ top: 0, right: 0, bottom: 0, left });
 
   function measure() {
-    const wide = host.clientWidth >= 768 && !integrated();
     const panel = host.parentElement?.querySelector('.entorno__overlay');
-    compact = !wide || !panel;
+    compact = integrated() || !panel;
     phoneLayout = phone();
     const margin = Math.min(64, host.clientWidth * 0.1);
     left = compact
@@ -445,8 +444,7 @@ export function createRouteExplorer({ map, host, park, generalPins = [] }) {
     const target = framing(route);
     const reduced = prefersReducedMotion();
     tip.style.opacity = '0';
-    // El teléfono conserva la coreografía completa: solo el encuadre intermedio
-    // de la tableta se dibuja de una pieza.
+    // En el teléfono apaisado, la vista integrada dibuja la ruta de una pieza.
     if (integratedLayout && !phoneLayout && !reduced) {
       drawIntegrated(path, from, target, previousOpacity);
       return;

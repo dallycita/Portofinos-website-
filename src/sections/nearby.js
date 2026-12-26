@@ -31,7 +31,9 @@ import { prefersReducedMotion } from '../utils/environment.js';
 import { features } from '../config/features.js';
 import { createLocationView, setupLocationView } from './nearby-location.js';
 
-const INTEGRATED_VIEW = '(max-width: 54rem)';
+// Conserva el modo de teléfono apaisado sin activar la vista integrada en tablets.
+const INTEGRATED_VIEW =
+  '(max-width: 40rem), (max-width: 54rem) and (max-height: 31rem) and (orientation: landscape)';
 /** En teléfono las dos perspectivas viven en el selector cartográfico. */
 const COMPASS_VIEW = '(max-width: 40rem)';
 /** Rótulo del tiempo en la composición de teléfono. */

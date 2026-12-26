@@ -26,7 +26,8 @@ import { createPin } from './place-pin.js';
 import { createLocationCamera, readLocationView } from './location-camera.js';
 import { enableNavigationFeedback } from './navigation-feedback.js';
 
-const COMPACT_VIEWPORT = '(max-width: 48rem)';
+const COMPACT_LABELS_VIEW =
+  '(max-width: 40rem), (max-width: 48rem) and (max-height: 31rem) and (orientation: landscape)';
 const START_ZOOM = 7.5;
 const ENTRANCE_MS = 3600;
 const REVEAL_ZOOM_PROGRESS = 0.86;
@@ -104,9 +105,7 @@ function playEntrance(
   }
 
   function getTarget() {
-    const compact =
-      Boolean(host.closest('.entorno--integrated')) ||
-      window.matchMedia(COMPACT_VIEWPORT).matches;
+    const compact = Boolean(host.closest('.entorno--integrated'));
     return {
       center,
       zoom: compact ? 10.35 : 11,
@@ -239,7 +238,7 @@ function toMapTime(time) {
  * @returns {void}
  */
 function addPlaceLabels(map, places) {
-  const viewport = window.matchMedia(COMPACT_VIEWPORT);
+  const viewport = window.matchMedia(COMPACT_LABELS_VIEW);
   /** @returns {import('maplibre-gl').ExpressionSpecification} Anclajes de las etiquetas. */
   const anchorOffsets = () => [
     'match',
@@ -363,6 +362,16 @@ export async function createEntornoMap({ host }) {
     pitch: 8,
     bearing: 5,
     attributionControl: { compact: true },
+    locale: {
+      'AttributionControl.ToggleAttribution': 'Mostrar u ocultar las atribuciones',
+      'AttributionControl.MapFeedback': 'Enviar comentarios sobre el mapa',
+      'Map.Title': 'Mapa',
+      'Marker.Title': 'Marcador del mapa',
+      'NavigationControl.ResetBearing': 'Orientar el mapa hacia el norte',
+      'NavigationControl.ZoomIn': 'Acercar',
+      'NavigationControl.ZoomOut': 'Alejar',
+      'Popup.Close': 'Cerrar ventana',
+    },
     fadeDuration: reducedMotion ? 0 : 460,
   });
 

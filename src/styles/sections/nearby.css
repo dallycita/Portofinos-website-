@@ -601,7 +601,8 @@ button.entorno__legend-item {
 }
 
 /* En móvil el panel deja toda la altura del mapa disponible para los pines. */
-@media (max-width: 48rem) {
+@media (max-width: 40rem),
+  (max-width: 48rem) and (max-height: 31rem) and (orientation: landscape) {
   .entorno {
     min-height: 0;
   }

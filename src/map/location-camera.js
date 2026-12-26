@@ -29,7 +29,6 @@ const PARK_VIEW = {
 };
 /** Parte del ancho del mapa que el panel puede ocupar como mucho. */
 const PANEL_SHARE = 0.56;
-const COMPACT_VIEWPORT = '(max-width: 48rem)';
 
 /**
  * Frena al llegar, sin rebote: el acercamiento se posa sobre el parque.
@@ -89,9 +88,7 @@ export function createLocationCamera(map, host, park) {
     previous = view;
     const reduced = prefersReducedMotion();
     const panel = host.parentElement?.querySelector('.entorno__overlay');
-    const compact =
-      Boolean(host.closest('.entorno--integrated')) ||
-      window.matchMedia(COMPACT_VIEWPORT).matches;
+    const compact = Boolean(host.closest('.entorno--integrated'));
     // En pantalla ancha el parque se encuadra junto al panel, no debajo de él.
     const left = compact
       ? 0
