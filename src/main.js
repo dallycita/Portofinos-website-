@@ -18,7 +18,10 @@ import { features } from './config/features.js';
 import { createSiteHeader } from './components/site-header.js';
 import { createSiteFooter } from './components/site-footer.js';
 import { createHeroSection } from './sections/hero.js';
-import { createMasterplanSection } from './sections/masterplan.js';
+import {
+  createCinematicCreditsSection,
+  setupCinematicCredits,
+} from './sections/cinematic-credits.js';
 import { createNearbySection, setupNearby } from './sections/nearby.js';
 import { createSecuritySection } from './sections/security.js';
 import { setupSecurityJourney } from './animations/security-journey.js';
@@ -38,13 +41,13 @@ import { setupCustomCursor } from './animations/custom-cursor.js';
 import { setupHeroIntro } from './animations/hero-intro.js';
 import { setupHeroBackground } from './animations/hero-background.js';
 import { setupHeroScrollReveal } from './animations/hero-scroll-reveal.js';
-import { setupMasterplanScroll } from './animations/masterplan-scroll.js';
 import { getActiveLenis, setupSmoothScroll } from './animations/smooth-scroll.js';
 import { setupToneTransitions } from './animations/tone-transitions.js';
 import { setupScrollReveals } from './animations/scroll-reveals.js';
 import { setupParallax } from './animations/parallax.js';
 import { setupSplitHeadings } from './animations/split-headings.js';
 import { setupProductLinesReveal } from './animations/product-lines-reveal.js';
+import { setupProductGallery } from './animations/product-gallery.js';
 import { setupCounters } from './animations/counters.js';
 import { setupMagneticButtons } from './animations/magnetic-buttons.js';
 import { setupCardTilt } from './animations/card-tilt.js';
@@ -73,7 +76,7 @@ function safeRun(label, enabled, run) {
 
 /**
  * Monta el menú, las secciones y el pie en el orden narrativo: portada ·
- * desarrollo · ubicación · seguridad · tipos de bodega · fichas por bodega ·
+ * fases · ubicación · seguridad · tipos de bodega · fichas por bodega ·
  * contacto. Primero dónde está y por qué conviene, luego qué se ofrece, y al
  * final cómo pedir la visita. El recorrido 3D ya no se impone al bajar: vive en
  * su propia página y se entra desde el mapa.
@@ -85,7 +88,7 @@ function mountStructure(main) {
   document.body.prepend(header);
   main.append(
     createHeroSection(),
-    createMasterplanSection({ showFront: !features.heroScrollReveal }),
+    createCinematicCreditsSection(),
     createNearbySection(),
     createSecuritySection(),
     createBenefitsSection(),
@@ -111,7 +114,7 @@ function setupInteractions(header, hasSignature, continuousHero) {
   safeRun('recorrido cinematográfico de portada', continuousHero, () =>
     setupHeroScrollReveal(header)
   );
-  safeRun('recorrido del desarrollo', true, setupMasterplanScroll);
+  safeRun('créditos de las fases', true, setupCinematicCredits);
   safeRun('ventajas estrategicas', features.securityJourney, setupSecurityJourney);
   safeRun('toma de fondo de portada', features.heroBackgroundVideo, setupHeroBackground);
   safeRun('cursor personalizado', features.customCursor, setupCustomCursor);
@@ -144,6 +147,7 @@ function setupInteractions(header, hasSignature, continuousHero) {
     features.productLinesReveal,
     setupProductLinesReveal
   );
+  safeRun('galería de panoramas', features.productGallery, setupProductGallery);
   safeRun('lámina Logistic', true, setupLogisticDrawing);
   safeRun('cifras animadas', features.animatedCounters, setupCounters);
   safeRun('botones magnéticos', features.magneticButtons, setupMagneticButtons);

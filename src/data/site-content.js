@@ -75,7 +75,6 @@ export const editorialMenu = {
   },
   links: [
     { label: 'Inicio', targetId: 'inicio' },
-    { label: 'Masterplan', targetId: 'desarrollo' },
     { label: 'Ubicación estratégica', targetId: 'que-hay-cerca' },
     { label: 'Ventajas estratégicas', targetId: 'seguridad' },
     { label: 'Beneficios', targetId: 'beneficios' },

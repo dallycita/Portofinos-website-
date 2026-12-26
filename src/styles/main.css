@@ -29,7 +29,7 @@
 
 /* Secciones */
 @import './sections/hero.css';
-@import './sections/masterplan.css';
+@import './sections/cinematic-credits.css';
 @import './sections/stats.css';
 @import './sections/scroll-journey.css';
 /* connectivity.css aporta los estilos del plano SVG (floor-plan) que aún usan el

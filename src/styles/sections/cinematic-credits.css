@@ -1,0 +1,221 @@
+.cinematic-credits {
+  position: relative;
+  isolation: isolate;
+  container-type: inline-size;
+  overflow: clip;
+  display: grid;
+  align-items: end;
+  min-block-size: min(100svh, 56.25vw);
+  background: var(--color-green-deep);
+  color: var(--color-button-ivory);
+}
+
+.cinematic-credits__poster,
+.cinematic-credits__video {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  object-position: center;
+  pointer-events: none;
+}
+
+.cinematic-credits__video {
+  opacity: 0;
+}
+
+.cinematic-credits--playing .cinematic-credits__video {
+  opacity: 1;
+}
+
+.cinematic-credits__copy {
+  --credits-row-gap: clamp(0.5rem, 1.1vw, 1.125rem);
+  --credits-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  align-items: start;
+  gap: var(--credits-row-gap) clamp(1rem, 4.5vw, 4rem);
+  padding-block: 1rem clamp(1.5rem, 4.1vw, 4.25rem);
+}
+
+.cinematic-credits__copy::before {
+  position: absolute;
+  z-index: -1;
+  inset: auto auto 0 50%;
+  inline-size: 100cqw;
+  translate: -50% 0;
+  block-size: calc(100% + clamp(2rem, 6vw, 6rem));
+  background: linear-gradient(
+    to top,
+    rgb(0 0 0 / 0.87),
+    rgb(0 0 0 / 0.73) 52%,
+    rgb(0 0 0 / 0.38) 78%,
+    transparent
+  );
+  pointer-events: none;
+  content: '';
+}
+
+.cinematic-credits__phase {
+  display: grid;
+  align-items: start;
+  gap: var(--credits-row-gap);
+}
+
+@supports (grid-template-rows: subgrid) {
+  .cinematic-credits__phase {
+    grid-row: span 4;
+    grid-template-rows: subgrid;
+  }
+}
+
+.cinematic-credits__label {
+  color: var(--color-champagne);
+  font-family: var(--font-brand);
+  font-size: clamp(0.6875rem, 0.62rem + 0.27vw, 0.875rem);
+  font-weight: var(--weight-label);
+  letter-spacing: clamp(0.055em, 0.14vw, 0.14em);
+  line-height: var(--leading-snug);
+  text-transform: uppercase;
+}
+
+.cinematic-credits__name {
+  color: inherit;
+  font-family: var(--font-accent);
+  font-size: clamp(1.625rem, 1.05rem + 3.12vw, 3.5rem);
+  font-style: italic;
+  font-weight: var(--weight-regular);
+  line-height: 1.12;
+}
+
+.cinematic-credits__line {
+  display: block;
+  block-size: 1px;
+  margin-block-start: 0.2rem;
+  background: var(--color-gold-brand);
+  transform-origin: left;
+}
+
+.cinematic-credits__phase--sells .cinematic-credits__line {
+  inline-size: clamp(2rem, 6.2vw, 5rem);
+}
+
+/* Los dos datos de Logistic van en una sola línea, separados por un filete
+   dorado vertical. Mismo cuerpo de letra para los dos: ninguno manda. */
+.cinematic-credits__details {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 clamp(0.5rem, 1.5vw, 1rem);
+  margin: 0;
+  color: var(--color-button-ivory);
+  font-size: clamp(0.75rem, 0.7rem + 0.26vw, 0.9375rem);
+  line-height: var(--leading-snug);
+}
+
+.cinematic-credits__divider {
+  inline-size: 1px;
+  block-size: 1.05em;
+  background: var(--color-gold-brand);
+}
+
+.cinematic-credits__mode {
+  color: var(--color-gold-brand);
+}
+
+@media (max-width: 64rem) and (orientation: portrait) {
+  .cinematic-credits {
+    min-block-size: min(82svh, 67vw);
+  }
+}
+
+@media (max-width: 40rem) {
+  .cinematic-credits {
+    min-block-size: min(84svh, max(17rem, 80vw));
+  }
+
+  .cinematic-credits__copy {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2.65fr);
+    column-gap: 0.75rem;
+  }
+
+  /* En teléfono los dos datos se apilan: en una sola línea quedarían
+     apretados contra el borde. Apilados, el filete vertical sobra. */
+  .cinematic-credits__details {
+    flex-direction: column;
+    align-items: start;
+    row-gap: 0.15rem;
+  }
+
+  .cinematic-credits__divider {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cinematic-credits--playing .cinematic-credits__video {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cinematic-credits--prepared
+    :is(
+      .cinematic-credits__label,
+      .cinematic-credits__name,
+      .cinematic-credits__details
+    ) {
+    opacity: 0;
+    translate: 0 8px;
+  }
+
+  .cinematic-credits--prepared .cinematic-credits__line {
+    scale: 0 1;
+  }
+
+  .cinematic-credits--revealed
+    .cinematic-credits__phase--sells
+    :is(.cinematic-credits__label, .cinematic-credits__name) {
+    animation: cinematic-credit-in 550ms var(--credits-ease) both;
+  }
+
+  .cinematic-credits--revealed
+    .cinematic-credits__phase--logistic
+    :is(.cinematic-credits__label, .cinematic-credits__name) {
+    animation: cinematic-credit-in 600ms var(--credits-ease) 200ms both;
+  }
+
+  .cinematic-credits--prepared.cinematic-credits--revealed .cinematic-credits__line {
+    animation: cinematic-credit-rule 650ms var(--credits-ease) 350ms both;
+  }
+
+  .cinematic-credits--prepared.cinematic-credits--revealed .cinematic-credits__details {
+    animation: cinematic-credit-in 550ms var(--credits-ease) 650ms both;
+  }
+}
+
+@keyframes cinematic-credit-in {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+
+  to {
+    opacity: 1;
+    translate: none;
+  }
+}
+
+@keyframes cinematic-credit-rule {
+  from {
+    scale: 0 1;
+  }
+
+  to {
+    scale: 1 1;
+  }
+}
