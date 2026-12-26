@@ -316,17 +316,17 @@ export const projectPhases = [
   {
     title: 'Fase 1',
     photo: {
-      src: `${import.meta.env.BASE_URL}images/galeria-bodega-01-parqueo.webp`,
-      alt: 'Bodega 01 de Portofino con su portón abierto y el parqueo frontal señalizado.',
-      width: 1600,
-      height: 1067,
+      src: `${import.meta.env.BASE_URL}images/fase-01-entrada-complejo.webp`,
+      alt: 'Entrada del parque Portofino con tráileres estacionados junto a las bodegas y el valle al fondo.',
+      width: 1672,
+      height: 941,
     },
   },
   {
     title: 'Fase 2',
     photo: {
-      src: `${import.meta.env.BASE_URL}images/fase-02-entrada-complejo.webp`,
-      alt: 'Entrada del complejo logístico de Portofino con tráileres maniobrando frente a los andenes.',
+      src: `${import.meta.env.BASE_URL}images/fase-02-complejo-camion.webp`,
+      alt: 'Calle interior de Portofino con un tráiler cargando un contenedor en el andén de la bodega 01.',
       width: 1672,
       height: 941,
     },
