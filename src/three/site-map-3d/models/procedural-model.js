@@ -140,7 +140,7 @@ const APRON_DEPTH = BANDS.walkway + BANDS.parking + BANDS.road;
 /** Centro de la vía interna, medido desde la fachada, en metros. */
 const ROAD_CENTER_Z = BANDS.walkway + BANDS.parking + BANDS.road / 2;
 
-/** Medidas del resto del parque, en metros (ver aviso de planos finales). */
+/** Medidas del resto del parque, en metros (ver aviso de cambios finales). */
 const SITE = {
   patioWidth: 34,
   roadRunEast: 116,

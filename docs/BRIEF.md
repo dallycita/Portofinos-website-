@@ -55,7 +55,7 @@ Página `/experiencia-3d`: mapa 3D a pantalla completa con selección de bodegas
 - Fase 2: 4 bodegas, total 4,960.50 m².
 - Bodega 01: 1,146.50 m² · Bodega 02: 1,146.50 m² · Bodega 03: 1,146.50 m² (DISPONIBLE) · Bodega 04: 1,521.00 m².
 - Infraestructura: garita con control de acceso, acceso vehicular de ingreso y salida por Autopista Los Altos, patio de maniobras, vía interna doble sentido, parqueo de clientes.
-- Aviso legal obligatorio junto a metrajes y en el pie: "Imágenes ilustrativas. Áreas sujetas a planos finales."
+- Aviso legal obligatorio junto a metrajes y en el pie: "Imágenes ilustrativas. Áreas sujetas a cambios finales."
 
 ### Datos que NO existen todavía
 

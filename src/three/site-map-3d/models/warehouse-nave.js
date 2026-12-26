@@ -34,7 +34,7 @@ import {
  * Las áreas de cada bodega son dato confirmado del cliente; el fondo no lo es.
  * Se toma de la proporción largo/fondo de la planta de conjunto oficial, que da
  * una nave de unos 30 m de fondo. Es una aproximación ilustrativa, coherente con
- * el aviso "Áreas sujetas a planos finales".
+ * el aviso "Áreas sujetas a cambios finales".
  */
 /** Grano del repello de los muros: tonos casi iguales, solo para el relieve. */
 const WALL_GRAIN = {

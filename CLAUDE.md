@@ -56,7 +56,7 @@ detalle, elegancia sobria). No es un sitio de lujo ni "creativo".
 - **NUNCA inventar datos.** Todo dato faltante va como `[POR CONFIRMAR]` dentro de
   `src/data/`, nunca escrito directamente en el HTML.
 - Aviso legal obligatorio junto a metrajes y en el pie:
-  "Imágenes ilustrativas. Áreas sujetas a planos finales."
+  "Imágenes ilustrativas. Áreas sujetas a cambios finales."
 - **Estado de datos del cliente en `docs/DATOS-CLIENTE.md`**: qué está confirmado
   (vía = "Libramiento de Salcajá", 4 bodegas disponibles, características por
   bodega), qué se decidió (nombre "Portofino", paleta verde) y qué sigue

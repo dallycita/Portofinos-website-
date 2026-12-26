@@ -35,7 +35,7 @@ const STATUS_LABEL = {
  *
  * NO son una propiedad de cada bodega ni dicen cómo es esa bodega en concreto:
  * se reparten por posición, como imagen ilustrativa. Por eso la sección lleva
- * siempre el aviso "Imágenes ilustrativas. Áreas sujetas a planos finales.".
+ * siempre el aviso "Imágenes ilustrativas. Áreas sujetas a cambios finales.".
  * @type {string[]}
  */
 const ILLUSTRATIVE_RENDERS = [

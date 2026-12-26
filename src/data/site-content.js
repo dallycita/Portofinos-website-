@@ -18,7 +18,7 @@ import { TBD } from './warehouses.js';
  * Aviso legal obligatorio. Debe mostrarse junto a los metrajes y en el pie.
  * @type {string}
  */
-export const legalNotice = 'Imágenes ilustrativas. Áreas sujetas a planos finales.';
+export const legalNotice = 'Imágenes ilustrativas. Áreas sujetas a cambios finales.';
 
 /**
  * Un ítem de navegación del menú principal.
@@ -342,7 +342,7 @@ export const securityFeatures = [
  * Beneficios del parque, en el orden del selector.
  *
  * Los metrajes salen del cuadro de bodegas del cliente. El aviso legal
- * ("Imágenes ilustrativas. Áreas sujetas a planos finales.") los acompaña en
+ * ("Imágenes ilustrativas. Áreas sujetas a cambios finales.") los acompaña en
  * la sección de bodegas y en el pie.
  * @type {Benefit[]}
  */

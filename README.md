@@ -97,4 +97,4 @@ Mientras no exista, el panel de portada se apoya sobre el verde de marca.
 
 ## Aviso
 
-Imágenes ilustrativas. Áreas sujetas a planos finales.
+Imágenes ilustrativas. Áreas sujetas a cambios finales.
