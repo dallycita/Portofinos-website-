@@ -5,31 +5,33 @@
  * @module components/brand-symbol
  */
 
-/** Recurso maestro del que sale la P que viaja hasta la navegación. */
+/** Arte maestro utilizado por el resto de la firma de entrada. */
 export const BRAND_LOGO_SOURCE = `${import.meta.env.BASE_URL}images/logo-portofino.webp`;
 
-/** Isotipo independiente, disponible si falla la descarga del recurso maestro. */
+/** El dibujo del favicon corporativo, separado de su fondo verde. */
+const BRAND_SYMBOL = `${import.meta.env.BASE_URL}images/portofino-isotipo.svg`;
 const BRAND_SYMBOL_SOURCE = `${import.meta.env.BASE_URL}images/logo-portofino-p.webp`;
 
 /**
- * Crea el isotipo sobre el mismo arte que se usa en el logotipo completo.
+ * Crea el isotipo de Portofino con su fondo transparente.
  * @returns {HTMLImageElement} Imagen decorativa junto al nombre de marca.
  * @example
  * brandMark.append(createBrandSymbol());
  */
 export function createBrandSymbol() {
   const image = document.createElement('img');
-  image.className = 'brand-symbol';
+  image.className = 'brand-symbol brand-symbol--standalone';
+  image.width = 152;
+  image.height = 119;
   image.alt = '';
   image.fetchPriority = 'high';
   image.addEventListener(
     'error',
     () => {
-      image.classList.add('brand-symbol--standalone');
       image.src = BRAND_SYMBOL_SOURCE;
     },
     { once: true }
   );
-  image.src = BRAND_LOGO_SOURCE;
+  image.src = BRAND_SYMBOL;
   return image;
 }
