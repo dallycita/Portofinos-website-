@@ -1,0 +1,274 @@
+/* Dibujo arquitectónico de la distribución: líneas doradas sobre el verde
+   profundo que ya pone la sección Logistic. No lleva fondo ni acolchado
+   propios, para que el plano descanse directamente sobre el papel oscuro. */
+.blueprint {
+  --bp-stroke-main: 2.1;
+  --bp-stroke-thin: 1.1;
+  --bp-stroke-division: 2.6;
+  --bp-title-size: 26px;
+  --bp-area-size: 20px;
+  --bp-badge-size: 15px;
+  --bp-summary-title-size: 32px;
+  --bp-summary-area-size: 21px;
+  --bp-summary-count-size: 17px;
+  --bp-legend-size: 14px;
+  --bp-ease: cubic-bezier(0.4, 0, 0.3, 1);
+
+  margin: 0;
+  margin-block-start: clamp(0.375rem, 1.2vw, 0.875rem);
+}
+
+.blueprint__drawing {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Trazos de la arquitectura: el contorno manda, el detalle acompaña. */
+.blueprint__trace path {
+  stroke: var(--color-gold-brand);
+  stroke-width: var(--bp-stroke-main);
+}
+
+.blueprint__trace .blueprint__hairline {
+  stroke: color-mix(in srgb, var(--color-gold-brand) 46%, transparent);
+  stroke-width: calc(var(--bp-stroke-thin) * 0.85);
+}
+
+.blueprint__trace .blueprint__thin {
+  stroke: color-mix(in srgb, var(--color-gold-brand) 74%, transparent);
+  stroke-width: var(--bp-stroke-thin);
+}
+
+/* Divisiones: más gruesas y más claras que cualquier trazo secundario. */
+.blueprint__divisions path {
+  stroke: var(--color-champagne);
+  stroke-width: var(--bp-stroke-division);
+  stroke-dasharray: 9 7;
+}
+
+.blueprint__division-reveal {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 16;
+  stroke-linecap: butt;
+}
+
+/* Bodega disponible: dorado translúcido, con la cubierta y la fachada a
+   distinta intensidad para que la perspectiva se siga leyendo. */
+.blueprint__surface {
+  stroke: none;
+}
+
+.blueprint__surface--roof-back {
+  fill: color-mix(in srgb, var(--color-gold-brand) 30%, transparent);
+}
+
+.blueprint__surface--roof-front {
+  fill: color-mix(in srgb, var(--color-gold-brand) 18%, transparent);
+}
+
+.blueprint__surface--facade {
+  fill: color-mix(in srgb, var(--color-gold-brand) 24%, transparent);
+}
+
+.blueprint__surface--gable {
+  fill: color-mix(in srgb, var(--color-gold-brand) 12%, transparent);
+}
+
+/* Líneas indicadoras y sus rótulos. */
+.blueprint__leader {
+  fill: none;
+  stroke: color-mix(in srgb, var(--color-gold-brand) 85%, transparent);
+  stroke-width: var(--bp-stroke-thin);
+}
+
+.blueprint__anchor {
+  fill: var(--color-gold-brand);
+  stroke: none;
+}
+
+.blueprint__label-title {
+  fill: var(--color-button-ivory);
+  font-family: var(--font-display);
+  font-size: var(--bp-title-size);
+  font-weight: var(--weight-medium);
+  letter-spacing: 0.04em;
+}
+
+.blueprint__label-area {
+  fill: var(--color-champagne);
+  font-family: var(--font-data);
+  font-size: var(--bp-area-size);
+  font-variant-numeric: tabular-nums;
+}
+
+.blueprint__badge rect {
+  fill: var(--color-amber);
+  stroke: none;
+}
+
+.blueprint__badge text {
+  fill: var(--color-amber-ink);
+  font-family: var(--font-display);
+  font-size: var(--bp-badge-size);
+  font-weight: var(--weight-medium);
+  letter-spacing: 0.08em;
+  text-anchor: middle;
+}
+
+/* Bloque informativo y leyenda. */
+.blueprint__summary-title {
+  fill: var(--color-button-ivory);
+  font-family: var(--font-display);
+  font-size: var(--bp-summary-title-size);
+  font-weight: var(--weight-medium);
+  letter-spacing: 0.04em;
+}
+
+.blueprint__summary-area {
+  fill: var(--color-champagne);
+  font-family: var(--font-data);
+  font-size: var(--bp-summary-area-size);
+  font-variant-numeric: tabular-nums;
+}
+
+.blueprint__summary-count {
+  fill: color-mix(in srgb, var(--color-champagne) 80%, transparent);
+  font-family: var(--font-data);
+  font-size: var(--bp-summary-count-size);
+}
+
+.blueprint__legend-dash {
+  fill: none;
+  stroke: var(--color-champagne);
+  stroke-width: var(--bp-stroke-division);
+  stroke-dasharray: 9 7;
+}
+
+.blueprint__legend-swatch {
+  fill: color-mix(in srgb, var(--color-gold-brand) 26%, transparent);
+  stroke: var(--color-gold-brand);
+  stroke-width: var(--bp-stroke-thin);
+}
+
+.blueprint__legend-text {
+  fill: var(--color-champagne);
+  font-family: var(--font-data);
+  font-size: var(--bp-legend-size);
+}
+
+/* Dos disposiciones de los textos: la ancha reproduce la del plano original;
+   la estrecha solo mueve los rótulos y acorta sus líneas, sin tocar ni un
+   punto de la arquitectura ni los enganches en la cubierta. */
+.blueprint__annotations--narrow,
+.blueprint__summary--narrow {
+  display: none;
+}
+
+.blueprint__annotations--narrow .blueprint__label-title {
+  text-anchor: end;
+}
+
+/* En estrecho el metraje y el estado viajan dentro del rótulo, con su color. */
+.blueprint__label-figure {
+  fill: var(--color-champagne);
+  font-family: var(--font-data);
+  font-size: var(--bp-area-size);
+  font-variant-numeric: tabular-nums;
+}
+
+.blueprint__label-state {
+  fill: var(--color-amber);
+  font-family: var(--font-display);
+  letter-spacing: 0.06em;
+}
+
+@media (max-width: 48rem) {
+  .blueprint {
+    --bp-stroke-main: 2.6;
+    --bp-stroke-thin: 1.5;
+    --bp-stroke-division: 3.2;
+    --bp-title-size: 42px;
+    --bp-area-size: 34px;
+    --bp-summary-title-size: 54px;
+    --bp-summary-area-size: 40px;
+    --bp-summary-count-size: 32px;
+    --bp-legend-size: 28px;
+
+    /* La lámina se sale del contenedor para ganar papel: el dibujo es lo único
+       de la página que necesita todo el ancho de la pantalla. */
+    margin-inline: calc(max(var(--gutter), env(safe-area-inset-left)) * -1);
+    padding-inline: clamp(0.25rem, 1.5vw, 0.625rem);
+  }
+
+  .blueprint__annotations--wide,
+  .blueprint__summary--wide {
+    display: none;
+  }
+
+  .blueprint__annotations--narrow,
+  .blueprint__summary--narrow {
+    display: block;
+  }
+}
+
+/* El trazado. Todos los recorridos llevan pathLength="1", de modo que nada se
+   mide durante la animación: solo cambia stroke-dashoffset. */
+@media (prefers-reduced-motion: no-preference) {
+  .blueprint--prepared .blueprint__trace path,
+  .blueprint--prepared .blueprint__leader,
+  .blueprint--prepared .blueprint__division-reveal {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+
+  .blueprint--prepared
+    :is(
+      .blueprint__highlight,
+      .blueprint__label,
+      .blueprint__anchor,
+      .blueprint__summary
+    ) {
+    opacity: 0;
+  }
+
+  .blueprint--drawn .blueprint__trace path {
+    animation: blueprint-draw var(--trace-for) var(--bp-ease) var(--trace-at) forwards;
+  }
+
+  .blueprint--drawn .blueprint__division-reveal {
+    animation: blueprint-draw 0.7s var(--bp-ease) 1.5s forwards;
+  }
+
+  .blueprint--drawn .blueprint__highlight {
+    animation: blueprint-fade 0.9s var(--bp-ease) 2s forwards;
+  }
+
+  .blueprint--drawn .blueprint__leader {
+    animation: blueprint-draw 0.3s var(--bp-ease) var(--trace-at) forwards;
+  }
+
+  .blueprint--drawn :is(.blueprint__label, .blueprint__anchor) {
+    animation: blueprint-fade 0.4s var(--bp-ease) var(--fade-at) forwards;
+  }
+
+  .blueprint--drawn .blueprint__summary {
+    animation: blueprint-fade 0.6s var(--bp-ease) var(--fade-at) forwards;
+  }
+}
+
+@keyframes blueprint-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes blueprint-fade {
+  to {
+    opacity: 1;
+  }
+}

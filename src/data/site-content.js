@@ -334,6 +334,34 @@ export const projectPhases = [
 ];
 
 /**
+ * Textos de la lámina de distribución arquitectónica de la Fase 2.
+ *
+ * Los metrajes y los nombres NO viven aquí: salen de `data/warehouses.js`, que
+ * sigue siendo la única fuente de los datos de bodega. Esto es solo lo que
+ * rotula el dibujo. `highlightedWarehouseId` y su rótulo "Disponible" vienen
+ * del plano que entregó el cliente, donde la bodega 04 es la única marcada.
+ * @type {{
+ *   phaseLabel: string,
+ *   countLabel: string,
+ *   availabilityLabel: string,
+ *   highlightedWarehouseId: string,
+ *   legendDivision: string,
+ *   legendAvailable: string,
+ *   description: string,
+ * }}
+ */
+export const warehousePlan = {
+  phaseLabel: 'Fase 02',
+  countLabel: 'bodegas',
+  availabilityLabel: 'Disponible',
+  highlightedWarehouseId: 'bodega-04',
+  legendDivision: 'Límite entre bodegas',
+  legendAvailable: 'Bodega disponible',
+  description:
+    'Distribución de la Fase 2: una nave continua de cuatro bodegas vista en diagonal, con sus andenes, el parqueo al frente y la bodega 04 resaltada.',
+};
+
+/**
  * Ventajas estratégicas de ubicación, talento y conectividad.
  * @type {SecurityFeature[]}
  */

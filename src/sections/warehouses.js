@@ -4,7 +4,8 @@
  * warehouses.js — Sección «Bodegas», como lámina técnica de la línea Logistic.
  *
  * En vez de una cuadrícula de tarjetas, la sección se lee como un plano: la
- * nave dibujada, las especificaciones superiores, el cuadro de bodegas de la fase y
+ * distribución de las cuatro bodegas dibujada en axonometría, las
+ * especificaciones superiores, el cuadro de bodegas de la fase y
  * las características de la línea. Los metrajes y las alturas salen de
  * `data/warehouses.js`, y el aviso legal los acompaña.
  *
@@ -17,10 +18,11 @@ import { legalNotice, productLines } from '../data/site-content.js';
 import { formatSquareMeters } from '../utils/format.js';
 import { prefersReducedMotion } from '../utils/environment.js';
 import { setupLogisticEditorial } from './logistic-editorial.js';
+import { createLogisticDetail } from '../components/logistic-drawings.js';
 import {
-  createLogisticDrawing,
-  createLogisticDetail,
-} from '../components/logistic-drawings.js';
+  createWarehouseBlueprint,
+  setupWarehouseBlueprint,
+} from '../components/warehouse-blueprint.js';
 
 const FEATURES = [
   ['Almacenamiento en altura', 'Infraestructura optimizada para sistemas de racks.'],
@@ -70,15 +72,7 @@ function createArchitecture() {
           }),
         ],
       }),
-      createElement('div', {
-        className: 'facade__viewport',
-        children: [
-          createElement('div', {
-            className: 'facade__camera',
-            children: [createLogisticDrawing()],
-          }),
-        ],
-      }),
+      createWarehouseBlueprint(),
     ],
   });
 }
@@ -241,6 +235,7 @@ function revealLogisticOnce(className, finalClass, options) {
 export function setupLogisticDrawing() {
   const section = document.getElementById('bodegas');
   if (section) setupLogisticEditorial(section, logisticDeliveryYear());
+  setupWarehouseBlueprint();
   if (prefersReducedMotion() || typeof IntersectionObserver === 'undefined') return;
   revealLogisticOnce('logistic__architecture', 'drawn', { threshold: 0.16 });
   revealLogisticOnce('logistic__distribution', 'revealed', {
