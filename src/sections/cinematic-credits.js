@@ -4,7 +4,12 @@ import { createElement } from '../utils/dom.js';
 
 const MEDIA = import.meta.env.BASE_URL;
 const POSTER = `${MEDIA}images/portofino-credits-poster.webp`;
-const VIDEO = `${MEDIA}videos/portofino-credits-1080p.mp4`;
+const VIDEO_FULL_HD = `${MEDIA}videos/portofino-credits-1080p-master.mp4`;
+const VIDEO_QHD = `${MEDIA}videos/portofino-credits-1440p-master.mp4`;
+const VIDEO_UHD = `${MEDIA}videos/portofino-credits-2160p-master.mp4`;
+const UHD_VIEWPORT =
+  '(min-width: 64rem) and (hover: hover) and (pointer: fine), (min-width: 96rem)';
+const QHD_VIEWPORT = '(min-width: 64rem)';
 const CREDIT_ENTRY = 0.2;
 const VIDEO_ENTRY = 0.3;
 
@@ -122,7 +127,11 @@ export function setupCinematicCredits() {
 
     if (!video.hasAttribute('src')) {
       video.poster = POSTER;
-      video.src = VIDEO;
+      video.src = matchMedia(UHD_VIEWPORT).matches
+        ? VIDEO_UHD
+        : matchMedia(QHD_VIEWPORT).matches
+          ? VIDEO_QHD
+          : VIDEO_FULL_HD;
     }
     if (!video.error) void video.play().catch(() => {});
   };
