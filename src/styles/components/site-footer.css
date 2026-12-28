@@ -55,6 +55,47 @@
 }
 
 /* --- Identidad --- */
+
+.site-footer__column--brand {
+  --footer-brand-symbol-width: clamp(2.1rem, 3.6vw, 3rem);
+  --footer-brand-gap: clamp(0.5rem, 1.15vw, 0.75rem);
+  --footer-brand-kicker-size: 0.6875rem;
+
+  position: relative;
+  padding-inline-start: calc(
+    var(--footer-brand-symbol-width) + 2 * var(--footer-brand-gap) + 1px
+  );
+}
+
+/* Centra el símbolo y el filete con los dos renglones sin cambiar la
+   línea de base que el nombre comparte con Ubicación y Contacto. */
+.site-footer__brand-symbol-group {
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-start: calc(
+    (
+        var(--text-xl) * var(--leading-tight) + var(--space-2xs) +
+          var(--footer-brand-kicker-size) * var(--leading-normal)
+      ) /
+      2
+  );
+  display: flex;
+  align-items: center;
+  gap: var(--footer-brand-gap);
+  translate: 0 -50%;
+}
+
+.site-footer__brand-symbol {
+  position: relative;
+  inline-size: var(--footer-brand-symbol-width);
+  aspect-ratio: 152 / 119;
+}
+
+.site-footer__brand-divider {
+  inline-size: 1px;
+  block-size: clamp(0.875rem, 1.65vw, 1.25rem);
+  background-color: var(--color-gold-brand);
+}
 .site-footer__brand-name {
   font-family: var(--font-display);
   font-size: var(--text-xl);
@@ -66,7 +107,7 @@
 
 .site-footer__brand-kicker {
   margin-top: var(--space-2xs);
-  font-size: 0.6875rem;
+  font-size: var(--footer-brand-kicker-size);
   font-weight: var(--weight-label);
   text-transform: uppercase;
   letter-spacing: var(--tracking-label);

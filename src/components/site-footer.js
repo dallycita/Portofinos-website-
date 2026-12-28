@@ -16,6 +16,7 @@
 
 import { createElement } from '../utils/dom.js';
 import { createPendingTag } from './pending-tag.js';
+import { createBrandSymbol } from './brand-symbol.js';
 import { addressLines, contact, footer, legalNotice } from '../data/site-content.js';
 import { parkLocation, parkLocationIsApproximate } from '../data/nearby-places.js';
 import { isPending } from '../data/warehouses.js';
@@ -96,6 +97,10 @@ function createFooterLink({ label, href, external = false, accessibleName }) {
  * @returns {HTMLDivElement} Columna de identidad.
  */
 function createBrandColumn() {
+  const symbol = createBrandSymbol();
+  symbol.loading = 'lazy';
+  symbol.fetchPriority = 'low';
+
   return createElement('div', {
     className: 'site-footer__column site-footer__column--brand',
     children: [
@@ -106,6 +111,17 @@ function createBrandColumn() {
       createElement('p', {
         className: 'site-footer__brand-kicker',
         text: footer.brandKicker,
+      }),
+      createElement('div', {
+        className: 'site-footer__brand-symbol-group',
+        attrs: { 'aria-hidden': 'true' },
+        children: [
+          createElement('span', {
+            className: 'site-footer__brand-symbol',
+            children: [symbol],
+          }),
+          createElement('span', { className: 'site-footer__brand-divider' }),
+        ],
       }),
     ],
   });
