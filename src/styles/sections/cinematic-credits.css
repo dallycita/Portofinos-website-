@@ -29,6 +29,27 @@
   opacity: 1;
 }
 
+/* La toma llega desenfocada, como un fondo, y se aclara de una sola vez
+   cuando la pantalla ya ocupa casi todo el cuadro. El leve acercamiento
+   evita que el desenfoque deje los bordes transparentes. Es una transición
+   única, no un cálculo por fotograma: con movimiento reducido no se prepara
+   y el video nace nítido. */
+@media (prefers-reduced-motion: no-preference) {
+  .cinematic-credits--prepared
+    :is(.cinematic-credits__poster, .cinematic-credits__video) {
+    filter: blur(clamp(0.625rem, 2.2vw, 1.625rem));
+    scale: 1.08;
+    transition:
+      filter 900ms var(--ease-standard),
+      scale 1100ms var(--ease-standard);
+  }
+
+  .cinematic-credits--focused :is(.cinematic-credits__poster, .cinematic-credits__video) {
+    filter: blur(0);
+    scale: 1;
+  }
+}
+
 .cinematic-credits__copy {
   --credits-row-gap: clamp(0.5rem, 1.1vw, 1.125rem);
   --credits-ease: cubic-bezier(0.22, 1, 0.36, 1);

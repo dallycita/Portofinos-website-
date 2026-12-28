@@ -12,6 +12,9 @@ const UHD_VIEWPORT =
 const QHD_VIEWPORT = '(min-width: 64rem)';
 const CREDIT_ENTRY = 0.2;
 const VIDEO_ENTRY = 0.3;
+/** Parte de la pantalla que debe estar en cuadro para que el video enfoque. */
+const FOCUS_ENTRY = 0.72;
+
 
 /** @returns {HTMLElement} Segunda pantalla, entre la portada y la ubicación. */
 export function createCinematicCreditsSection() {
@@ -144,7 +147,10 @@ export function setupCinematicCredits() {
   );
   document.addEventListener('visibilitychange', syncPlayback);
   reduced.addEventListener('change', () => {
-    if (reduced.matches) section.classList.remove('cinematic-credits--prepared');
+    if (reduced.matches) {
+      section.classList.remove('cinematic-credits--prepared');
+      section.classList.remove('cinematic-credits--focused');
+    }
     syncPlayback();
   });
 
@@ -158,6 +164,11 @@ export function setupCinematicCredits() {
             observer.unobserve(copy);
           }
         } else {
+          // El video entra desenfocado y solo se aclara cuando la pantalla
+          // ocupa casi todo el cuadro: hasta entonces es un fondo, no una toma.
+          if (entry.intersectionRatio >= FOCUS_ENTRY) {
+            section.classList.add('cinematic-credits--focused');
+          }
           const inView = entry.intersectionRatio >= VIDEO_ENTRY;
           if (inView === visible) continue;
           visible = inView;
@@ -165,7 +176,7 @@ export function setupCinematicCredits() {
         }
       }
     },
-    { threshold: [CREDIT_ENTRY, VIDEO_ENTRY] }
+    { threshold: [CREDIT_ENTRY, VIDEO_ENTRY, FOCUS_ENTRY] }
   );
   observer.observe(section);
   observer.observe(copy);
