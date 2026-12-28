@@ -87,9 +87,21 @@
   gap: var(--credits-row-gap);
 }
 
+.cinematic-credits__title {
+  display: grid;
+  justify-self: start;
+  inline-size: max-content;
+  row-gap: var(--credits-row-gap);
+}
+
 @supports (grid-template-rows: subgrid) {
   .cinematic-credits__phase {
     grid-row: span 4;
+    grid-template-rows: subgrid;
+  }
+
+  .cinematic-credits__title {
+    grid-row: span 2;
     grid-template-rows: subgrid;
   }
 }
@@ -115,18 +127,14 @@
 
 .cinematic-credits__line {
   display: block;
+  inline-size: 115%;
   block-size: 1px;
   margin-block-start: 0.2rem;
   background: var(--color-gold-brand);
   transform-origin: left;
 }
 
-.cinematic-credits__phase--sells .cinematic-credits__line {
-  inline-size: clamp(2rem, 6.2vw, 5rem);
-}
-
-/* Los dos datos de Logistic van en una sola línea, separados por un filete
-   dorado vertical. Mismo cuerpo de letra para los dos: ninguno manda. */
+/* Los datos de cada fase comparten tamaño y un filete vertical. */
 .cinematic-credits__details {
   display: flex;
   flex-wrap: wrap;
@@ -160,7 +168,7 @@
   }
 
   .cinematic-credits__copy {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 2.65fr);
+    grid-template-columns: minmax(max-content, 1fr) minmax(0, 2.65fr);
     column-gap: 0.75rem;
   }
 

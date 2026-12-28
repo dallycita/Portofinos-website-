@@ -15,6 +15,37 @@ const VIDEO_ENTRY = 0.3;
 /** Parte de la pantalla que debe estar en cuadro para que el video enfoque. */
 const FOCUS_ENTRY = 0.72;
 
+/** @param {string} status */
+function createPhaseDetails(status) {
+  return createElement('p', {
+    className: 'cinematic-credits__details',
+    children: [
+      createElement('span', { text: status }),
+      createElement('span', {
+        className: 'cinematic-credits__divider',
+        attrs: { 'aria-hidden': 'true' },
+      }),
+      createElement('span', {
+        className: 'cinematic-credits__mode',
+        text: 'Modalidad: renta',
+      }),
+    ],
+  });
+}
+
+/** @param {string} name */
+function createPhaseTitle(name) {
+  return createElement('div', {
+    className: 'cinematic-credits__title',
+    children: [
+      createElement('h2', { className: 'cinematic-credits__name', text: name }),
+      createElement('span', {
+        className: 'cinematic-credits__line',
+        attrs: { 'aria-hidden': 'true' },
+      }),
+    ],
+  });
+}
 
 /** @returns {HTMLElement} Segunda pantalla, entre la portada y la ubicación. */
 export function createCinematicCreditsSection() {
@@ -57,14 +88,8 @@ export function createCinematicCreditsSection() {
                 className: 'cinematic-credits__label',
                 text: 'Fase 01',
               }),
-              createElement('h2', {
-                className: 'cinematic-credits__name',
-                text: 'Sells.',
-              }),
-              createElement('span', {
-                className: 'cinematic-credits__line',
-                attrs: { 'aria-hidden': 'true' },
-              }),
+              createPhaseTitle('Sells.'),
+              createPhaseDetails('Disponible'),
             ],
           }),
           createElement('div', {
@@ -74,30 +99,8 @@ export function createCinematicCreditsSection() {
                 className: 'cinematic-credits__label',
                 text: 'Fase 02 — En construcción',
               }),
-              createElement('h2', {
-                className: 'cinematic-credits__name',
-                text: 'Logistic.',
-              }),
-              createElement('span', {
-                className: 'cinematic-credits__line',
-                attrs: { 'aria-hidden': 'true' },
-              }),
-              // La modalidad es un dato de Logistic, no una tipología aparte:
-              // vive bajo su nombre y con el cuerpo de letra de la ficha.
-              createElement('p', {
-                className: 'cinematic-credits__details',
-                children: [
-                  createElement('span', { text: 'Entrega estimada 2027' }),
-                  createElement('span', {
-                    className: 'cinematic-credits__divider',
-                    attrs: { 'aria-hidden': 'true' },
-                  }),
-                  createElement('span', {
-                    className: 'cinematic-credits__mode',
-                    text: 'Modalidad: renta',
-                  }),
-                ],
-              }),
+              createPhaseTitle('Logistic.'),
+              createPhaseDetails('Entrega estimada 2027'),
             ],
           }),
         ],
