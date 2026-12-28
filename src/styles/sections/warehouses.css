@@ -146,6 +146,18 @@
   }
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .logistic__parking--prepared {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+
+  .logistic__parking--drawn g[style] {
+    animation: facade-draw var(--trace-for) cubic-bezier(0.42, 0.08, 0.28, 1)
+      var(--trace-at, 0ms) both;
+  }
+}
+
 @keyframes facade-draw {
   from {
     stroke-dashoffset: 1;

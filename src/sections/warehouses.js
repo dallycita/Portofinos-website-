@@ -238,6 +238,7 @@ export function setupLogisticDrawing() {
   setupWarehouseBlueprint();
   if (prefersReducedMotion() || typeof IntersectionObserver === 'undefined') return;
   revealLogisticOnce('logistic__architecture', 'drawn', { threshold: 0.16 });
+  revealLogisticOnce('logistic__parking', 'drawn', { threshold: 0.16 });
   revealLogisticOnce('logistic__distribution', 'revealed', {
     threshold: 0.2,
     rootMargin: '0px 0px -13% 0px',

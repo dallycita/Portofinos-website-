@@ -158,16 +158,26 @@ const DETAILS = [
   '<path d="M7 37V15L19 8l13 7v22Zm25 0V15l13-7 13 7v22ZM12 37v-9h13v9m13 0v-9h13v9M24 19h15m-12-3-3 3 3 3m9-6 3 3-3 3"/>',
   '<path d="M7 6h50v33H7ZM28 6v16h29M28 31v8M7 27h12m-4-13h7v6h-7zm22 15h14v5H37zM46 6v16m3-12h5v6h-5zM28 31a9 9 0 0 0 9-9"/>',
   '<path d="M6 31h24a13 13 0 0 0 13-13V9m-4 4 4-4 4 4M21 39h17a15 15 0 0 0 15-15V6M7 15h17v10H7Zm17 3h7l4 3v4H24m-11 0v3m16-3v3"/>',
-  // Parqueo lateral: bodega en tres cuartos y dos autos de perfil a su costado.
-  // El orden de los subtrazados es el del dibujo: contorno, cubierta y pared,
-  // marcas del parqueo, siluetas y, al final, ventanas y ruedas.
-  '<path d="M3 39V18H20V39Z M8 39V28H16V39' +
-    ' M3 18L8 5H25L20 18 M25 5V25L20 39' +
-    ' M20 39H46 M25 25H62 M30 11H62' +
-    ' M22 36V32H27L31 27H39L43 32H44V36Z M38 22V18H43L47 13H55L59 18H60V22Z' +
-    ' M27 32H43 M35 32V27 M43 18H59 M51 18V13' +
-    ' M25.5 37a2 2 0 1 0 4 0a2 2 0 1 0-4 0 M36.5 37a2 2 0 1 0 4 0a2 2 0 1 0-4 0' +
-    ' M41.5 23a2 2 0 1 0 4 0a2 2 0 1 0-4 0 M52.5 23a2 2 0 1 0 4 0a2 2 0 1 0-4 0"/>',
+  `
+    <g style="--trace-for: 800ms">
+      <path pathLength="1" d="M4 15 42 9 58 14V26L20 32 4 27Z"/>
+    </g>
+    <g style="--trace-for: 800ms; --trace-at: 180ms">
+      <path pathLength="1" d="M4 15 20 20 58 14 M20 20V32 M8 28.25V21L16 23.5V30.75"/>
+    </g>
+    <g transform="rotate(-9 20 33)">
+      <g style="--trace-for: 750ms; --trace-at: 400ms">
+        <path pathLength="1" d="M21 36V43.5H61V36 M41 36V43.5"/>
+      </g>
+      <g style="--trace-for: 850ms; --trace-at: 620ms">
+        <path pathLength="1" d="M25.5 40H23.5V38Q23.5 37 25 37H27L29.5 34H34.5L37 37H38.5Q39 37 39 38V40H37 M34 40H28.5"/>
+        <path pathLength="1" d="M45.5 40H43.5V38Q43.5 37 45 37H47L49.5 34H54.5L57 37H58.5Q59 37 59 38V40H57 M54 40H48.5"/>
+      </g>
+      <g style="--trace-for: 900ms; --trace-at: 1000ms">
+        <path pathLength="1" d="M27 37H37 M32 34V37 M28.5 40a1.5 1.5 0 1 0-3 0a1.5 1.5 0 1 0 3 0 M37 40a1.5 1.5 0 1 0-3 0a1.5 1.5 0 1 0 3 0"/>
+        <path pathLength="1" d="M47 37H57 M52 34V37 M48.5 40a1.5 1.5 0 1 0-3 0a1.5 1.5 0 1 0 3 0 M57 40a1.5 1.5 0 1 0-3 0a1.5 1.5 0 1 0 3 0"/>
+      </g>
+    </g>`,
   '<path d="M5 39h54M9 39V15L32 6l23 9v24M17 39V24h21v15m-24-15h28l-3-4H17zM19 29h17m-17 4h17m-17 4h17m9 2V28h5v11"/>',
 ];
 
@@ -179,5 +189,7 @@ const DETAILS = [
  * item.append(createLogisticDetail(0));
  */
 export function createLogisticDetail(index) {
-  return makeDrawing('0 0 64 46', 'logistic__detail-drawing', DETAILS[index]);
+  const drawing = makeDrawing('0 0 64 46', 'logistic__detail-drawing', DETAILS[index]);
+  if (index === 4) drawing.classList.add('logistic__parking');
+  return drawing;
 }
