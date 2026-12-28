@@ -107,6 +107,7 @@ export function setupIntroReveal(header) {
   const symbol = destination?.querySelector('.brand-symbol');
   const brandName = header.querySelector('.site-header__brand-name');
   const brandKicker = header.querySelector('.site-header__brand-kicker');
+  const brandDivider = header.querySelector('.site-header__brand-divider');
   const heroMedia = document.querySelector('.hero__media');
   if (
     motion.matches ||
@@ -114,6 +115,7 @@ export function setupIntroReveal(header) {
     !destination ||
     !brandName ||
     !brandKicker ||
+    !brandDivider ||
     !(symbol instanceof HTMLImageElement)
   ) {
     return false;
@@ -185,7 +187,7 @@ export function setupIntroReveal(header) {
       flight.append(symbol);
       context.add(() => {
         gsap.set(flight, { x: from.left, y: from.top, width: from.width });
-        gsap.set([brandName, brandKicker], { opacity: 0, y: 3 });
+        gsap.set([brandName, brandKicker, brandDivider], { opacity: 0, y: 3 });
         const timeline = gsap.timeline({ onComplete: finish, paused: true });
 
         timeline
@@ -272,12 +274,12 @@ export function setupIntroReveal(header) {
           // La P se integra en la palabra en cuanto termina su recorrido.
           .call(() => destination.append(symbol), [], 'completar marca')
           .to(
-            [brandName, brandKicker],
+            [brandName, brandKicker, brandDivider],
             {
               opacity: 1,
               y: 0,
               duration: TIMING.brandNameDuration,
-              stagger: TIMING.brandKickerDelay,
+              stagger: (index) => (index === 1 ? TIMING.brandKickerDelay : 0),
               ease: 'power2.out',
             },
             'completar marca'

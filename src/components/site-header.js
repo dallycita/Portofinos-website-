@@ -47,9 +47,7 @@ const FOCUSABLE_SELECTOR =
  *
  * El monograma dorado y el nombre son piezas separadas: la palabra se escribe
  * completa, con su propia P en la tipografía corporativa, para que el símbolo
- * nunca haga de primera letra. En la portada cinematográfica el monograma se
- * apila sobre el nombre y se retira al bajar (ver `site-header.css`); fuera de
- * ella la marca es solo el nombre.
+ * nunca haga de primera letra. Un filete dorado separa ambos elementos.
  * @param {() => void} onNavigate - Antes de ir al inicio.
  * @returns {HTMLAnchorElement} Enlace de la marca.
  */
@@ -69,6 +67,10 @@ function createBrand(onNavigate) {
       createElement('span', {
         className: 'site-header__brand-mark',
         children: [createBrandSymbol()],
+      }),
+      createElement('span', {
+        className: 'site-header__brand-divider',
+        attrs: { 'aria-hidden': 'true' },
       }),
       createElement('span', {
         className: 'site-header__brand-text',
