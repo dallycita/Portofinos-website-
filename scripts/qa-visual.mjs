@@ -22,7 +22,6 @@ const profiles = [
 const sections = [
   ['01-portada', '#inicio', 0],
   ['01c-cinematic-credits', '#fases-portofino', 0],
-  ['02-masterplan', '#desarrollo', 0.95],
   ['03-conectividad', '#que-hay-cerca', 0],
   ['04-mapa', '[data-entorno-map]', 0],
   ['05-ventajas', '#seguridad', 0.42],
@@ -88,7 +87,7 @@ async function checkLayout(page, width) {
         const { left, right, top, bottom } = button.getBoundingClientRect();
         return { left, right, top, bottom };
       }),
-      masterplanPhases: document.querySelectorAll('.masterplan__chapter').length,
+      cinematicPhases: document.querySelectorAll('.cinematic-credits__phase').length,
       warehouseUnits: document.querySelectorAll('.logistic__unit').length,
       constructionFeatures: document.querySelectorAll('.logistic__feature-list > li')
         .length,
@@ -171,21 +170,6 @@ async function capture(profile, browser) {
         await go(page, '#inicio', 1.1);
         await page.waitForTimeout(1000);
         await shot('01c-portada-anclada');
-        continue;
-      }
-      if (filename === '02-masterplan') {
-        const compact = width <= 1024 && height > width;
-        const distance = compact ? 2.35 : 3;
-        const phases = [
-          ['panorama', 0.36],
-          ['fase-1', 0.6],
-          ['fase-2', 0.91],
-        ];
-        for (const [phaseName, progress] of phases) {
-          await go(page, selector, progress * distance);
-          await page.waitForTimeout(recording ? 1500 : 880);
-          await shot(`${filename}-${phaseName}`);
-        }
         continue;
       }
       if (filename === '04-mapa') {

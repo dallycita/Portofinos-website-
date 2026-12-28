@@ -81,7 +81,7 @@ async function scroll(page, selector, offset = 0) {
 
 async function capture(page, destination) {
   for (const section of [
-    '#desarrollo',
+    '#fases-portofino',
     '#que-hay-cerca',
     '#seguridad',
     '#beneficios',
@@ -102,7 +102,7 @@ async function capture(page, destination) {
     // Algunos navegadores limitan el alto de la superficie al emular un teléfono.
     const sections = [
       '#inicio',
-      '#desarrollo',
+      '#fases-portofino',
       '#que-hay-cerca',
       '#seguridad',
       '#beneficios',
