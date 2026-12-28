@@ -26,7 +26,12 @@
   padding: 0;
   min-height: 100vh;
   min-height: 100svh;
-  overflow: hidden;
+  /* Solo se recorta a lo ancho (el mapa sangra hasta el borde). A lo alto la
+     sección tiene que poder crecer: si la ficha de ubicación no cabe en la
+     pantalla, es preferible que la sección mida algo más que cortarle la
+     dirección y los botones. */
+  overflow-x: clip;
+  overflow-y: visible;
   /* Verde profundo mientras cargan las teselas (y respaldo si el mapa no carga). */
   background: var(--color-green-deep);
   isolation: isolate;

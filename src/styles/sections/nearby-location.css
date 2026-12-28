@@ -10,10 +10,15 @@
  * que el relleno lo alcanza.
  */
 
+/* La ficha va dentro de su propia casilla para poder cruzarse con las otras
+   dos vistas sin empujarlas. Antes flotaba (position: absolute) y su alto no
+   contaba para nada: en pantallas bajas la dirección y los botones quedaban
+   fuera de la sección y se recortaban. Ahora va en el flujo, de modo que la
+   casilla —y con ella la sección— miden lo que mide la ficha. */
 .entorno-location-slot {
   position: relative;
   grid-area: 1 / 1;
-  align-self: stretch;
+  align-self: center;
   min-width: 0;
   pointer-events: none;
 }
@@ -21,15 +26,11 @@
 .entorno__overlay .entorno-location {
   --location-gap: var(--space-sm);
 
-  position: absolute;
-  inset: 0;
   container-type: inline-size;
   justify-content: safe center;
   gap: var(--location-gap);
-  overflow: auto;
   padding: 4px;
   margin: -4px;
-  scrollbar-width: thin;
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
@@ -647,5 +648,32 @@ a.entorno-location__directions:focus-visible {
 @media (max-width: 22.5rem) {
   .entorno--compass .entorno-location {
     column-gap: var(--space-sm);
+  }
+}
+
+/* ===================================================================
+   Pantallas bajas (portátiles de 600–800 px de alto)
+   ===================================================================
+   El panel respira menos para que la ficha completa —galería, nombre,
+   dirección y botones— quepa en una pantalla sin recortar nada y sin
+   obligar a reducir el zoom. No cambia nada por encima de 800 px de
+   alto, ni en la composición de teléfono, que tiene la suya. */
+@media (min-width: 40.0625rem) and (max-height: 50rem) {
+  .entorno__overlay {
+    padding-top: clamp(5.5rem, 4.5rem + 4vh, 7rem);
+    padding-bottom: clamp(1.5rem, 1rem + 2vh, 2.5rem);
+  }
+
+  .entorno__overlay .entorno-location {
+    --location-gap: var(--space-2xs);
+  }
+
+  .entorno-location__gallery {
+    width: min(100%, 22rem);
+  }
+
+  .entorno-location__details {
+    gap: var(--space-sm);
+    margin-top: calc(clamp(1rem, 2.6svh, 1.75rem) - var(--location-gap));
   }
 }
