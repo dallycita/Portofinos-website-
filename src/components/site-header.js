@@ -138,7 +138,7 @@ function createWhatsAppLink(extraClass = '') {
 }
 
 /**
- * Crea la barra de utilidad fina (ubicación · reloj local · WhatsApp),
+ * Crea la barra de utilidad fina (ubicación · reloj local),
  * al estilo editorial de la referencia.
  * @returns {{ bar: HTMLDivElement, clock: HTMLElement }} La barra y su reloj.
  */
@@ -160,10 +160,6 @@ function createUtilityBar() {
     className: 'site-header__utility-right',
     children: [clock],
   });
-
-  // WhatsApp solo si el número está confirmado (nunca un enlace falso).
-  const whatsapp = createWhatsAppLink();
-  if (whatsapp) right.append(whatsapp);
 
   const bar = createElement('div', {
     className: 'site-header__utility',
