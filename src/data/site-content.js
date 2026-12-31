@@ -485,6 +485,19 @@ export const contact = {
 };
 
 /**
+ * Libreta de consultas: la hoja de cálculo donde se apunta cada formulario.
+ *
+ * `endpoint` es la dirección que devuelve Google al publicar el Apps Script
+ * de `scripts/apps-script-consultas.gs` como aplicación web (ver
+ * `docs/HOJA-DE-CONSULTAS.md`). Mientras siga pendiente, el formulario abre
+ * WhatsApp igual pero no apunta nada: nunca se finge que quedó registrado.
+ * @type {{ endpoint: string }}
+ */
+export const leadsInbox = {
+  endpoint: TBD,
+};
+
+/**
  * Un campo del formulario de contacto.
  * @typedef {object} ContactField
  * @property {string} id - Id del control y nombre del dato.
@@ -558,7 +571,11 @@ export const contactFields = [
  *   formHeading: string,
  *   submitLabel: string,
  *   note: string,
+ *   messageGreeting: string,
  *   messageIntro: string,
+ *   messageEmailLabel: string,
+ *   messageQueryLabel: string,
+ *   privacyNote: string,
  *   statusInvalid: string,
  *   statusOpened: string,
  *   statusBlocked: string,
@@ -574,8 +591,12 @@ export const contactSection = {
   formHeading: 'Tus datos',
   submitLabel: 'Enviar consulta',
   note: 'Continuaremos la conversación por WhatsApp.',
+  privacyNote: 'Tus datos se utilizan únicamente para atender esta consulta.',
+  messageGreeting: 'Buen día. Mi nombre es',
   messageIntro:
-    '¡Hola, Portofino! Me gustaría recibir más información sobre sus bodegas.',
+    'Escribo desde el sitio de Parque Industrial Portofino para consultar por las bodegas en renta de la Fase 2 (Logistic).',
+  messageEmailLabel: 'Correo',
+  messageQueryLabel: 'Consulta',
   statusInvalid: 'Revisa los datos marcados para continuar.',
   statusOpened:
     'Abrimos WhatsApp con tu consulta escrita. Revísala y envíala para que nos llegue.',

@@ -19,6 +19,7 @@ import { createElement } from '../utils/dom.js';
 import { contact, contactFields, contactSection } from '../data/site-content.js';
 import { isPending } from '../data/warehouses.js';
 import { buildWhatsappUrl } from '../utils/whatsapp.js';
+import { saveLead } from '../utils/leads.js';
 
 /** Cantidad mínima y máxima de dígitos aceptados en un teléfono internacional. */
 const PHONE_DIGITS = { min: 8, max: 15 };
@@ -162,15 +163,17 @@ function showFieldError(field, message) {
  * @returns {string} Mensaje listo para WhatsApp.
  */
 function buildLeadMessage(values) {
+  // El teléfono NO va en el mensaje: WhatsApp ya muestra el número de quien
+  // escribe. El correo sí, porque no se ve y el asesor lo necesita para
+  // mandar fichas y planos.
   const lines = [
+    `${contactSection.messageGreeting} ${values.nombre.trim()}.`,
     contactSection.messageIntro,
     '',
-    `Nombre: ${values.nombre.trim()}`,
-    `Teléfono: ${values.telefono.trim()}`,
-    `Correo: ${values.correo.trim()}`,
+    `${contactSection.messageEmailLabel}: ${values.correo.trim()}`,
   ];
   if (hasContent(values.mensaje)) {
-    lines.push(`Mensaje: ${values.mensaje.trim()}`);
+    lines.push(`${contactSection.messageQueryLabel}: ${values.mensaje.trim()}`);
   }
   return lines.join('\n');
 }
@@ -243,6 +246,12 @@ function createContactForm() {
     text: contactSection.note,
   });
 
+  // Si se guardan nombre, teléfono y correo, hay que decirlo.
+  const privacy = createElement('p', {
+    className: 'contact-form__note contact-form__note--privacy',
+    text: contactSection.privacyNote,
+  });
+
   const status = createElement('p', {
     className: 'contact-form__status',
     attrs: { id: 'contacto-form-status', role: 'status', 'aria-live': 'polite' },
@@ -254,7 +263,7 @@ function createContactForm() {
   const form = createElement('form', {
     className: 'contact-form',
     attrs: { novalidate: '', 'aria-describedby': 'contacto-form-status' },
-    children: [heading, grid, createSubmitButton(), note, status],
+    children: [heading, grid, createSubmitButton(), note, privacy, status],
   });
 
   /**
@@ -315,6 +324,17 @@ function createContactForm() {
     /** @type {Record<string, string>} */
     const values = {};
     for (const field of fields) values[field.definition.id] = field.control.value;
+
+    // Se apunta en la libreta ANTES de abrir WhatsApp, para no perder la
+    // consulta de quien se arrepienta y cierre la conversación sin enviarla.
+    // No bloquea: la ventana de WhatsApp debe abrirse dentro de este mismo
+    // clic o el navegador la toma por emergente.
+    saveLead({
+      nombre: values.nombre,
+      telefono: values.telefono,
+      correo: values.correo,
+      mensaje: values.mensaje ?? '',
+    });
 
     const url = buildWhatsappUrl(contact.whatsapp, buildLeadMessage(values));
     const opened = window.open(url, '_blank', 'noopener');
